@@ -1,0 +1,46 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 嘉立创 EDA 工程 ----
+# 工程体积大、且属他人设计，不入库
+*.eprj3
+*.esch2
+*.epcb2
+samples/**/*.eprj3
+samples/**/*.esch2
+samples/**/*.epcb2
+
+# ---- 生成物 ----
+out/
+output/
+*.sol
+*.hex
+*.bin
+*.elf
+*.map
+
+# ---- 模型厂商验证记录里的密钥 ----
+*.key
+secrets/
+verification/*/token.*
+
+# ---- 系统 / 编辑器 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
