@@ -11,4 +11,4 @@
 - 有少量引脚没有唯一网络，必须保留为 None，不能猜
 """
 
-from .esch2 import load_project  # noqa: F401
+from .esch2 import Pin, Project, load_project  # noqa: F401
