@@ -109,27 +109,37 @@ python -m pytest tests -q        # 18 passed
 ## 支持的模型厂商
 
 > **口径：跑通才算，没密钥就写没密钥，不写「开发中」。**
-> 依据是 `python scripts/probe_providers.py` 的真实返回，每条都有延迟数据。
+> 依据是**验证记录文件**（`docs/verified/<厂商>.json`），不是手写的表格——
+> 赛制说「以提交作品时的验证记录为准」，那就让记录自己说话。
 
-| 厂商 | 状态 | 证据 |
-|---|---|---|
-| **DeepSeek** | ✅ **实测通过** | `deepseek-chat`，**909 ms**，回复「收到」 |
-| 月之暗面 Kimi | ⏸ 未验证 | 缺 `MOONSHOT_API_KEY` |
-| 智谱 GLM | ⏸ 未验证 | 缺 `ZHIPU_API_KEY`（`glm-4-flash` 有免费额度） |
-| 阿里通义 | ⏸ 未验证 | 缺 `DASHSCOPE_API_KEY` |
-| MiniMax | ⏸ 未验证 | 缺 `MINIMAX_API_KEY` |
-| 硅基流动 | ⏸ 未验证 | 缺 `SILICONFLOW_API_KEY` |
+**同一任务** = `T1-gpio-mode`：给模型 4 个 MCU 引脚（引脚名 + 网络名 + 接了什么），
+要它判断各自的 GPIO 模式，输出 JSON。**4 项全中才算通过**，判分完全确定。
 
-复现：
+| 厂商 | 状态 | 模型 | 结果 |
+|---|---|---|---|
+| **DeepSeek** | ✅ **实测通过** | `deepseek-chat` | **4/4** |
+| 月之暗面 Kimi | ⏸ 未验证 | — | 缺 `MOONSHOT_API_KEY` |
+| 智谱 GLM | ⏸ 未验证 | — | 缺 `ZHIPU_API_KEY` |
+| 阿里通义 | ⏸ 未验证 | — | 缺 `DASHSCOPE_API_KEY` |
+| MiniMax | ⏸ 未验证 | — | 缺 `MINIMAX_API_KEY` |
+| 硅基流动 | ⏸ 未验证 | — | 缺 `SILICONFLOW_API_KEY` |
+
+**怎么加一家**（代码零改动，只填密钥）：
 
 ```bash
+# 1. 把密钥写进 .env
+echo 'ZHIPU_API_KEY=你的key' >> ~/AppData/Local/hermes/.env
+
+# 2. 跑同一任务，自动落盘验证记录
 export PYTHONPATH=src
-python scripts/probe_providers.py            # 探所有有密钥的
-python scripts/probe_providers.py deepseek   # 只探一家
+python benchmarks/t1_gpio_mode.py --provider zhipu
+
+# 3. 看汇总（这张表就是这么来的）
+python scripts/vendor_leaderboard.py
 ```
 
-> 赛事规则：兼容性加分按同一任务**实测通过**的厂商数计，同一厂商只计一次。
-> 所以这张表上「未验证」的，加了密钥跑一次探针就能变「通过」——**不靠写适配代码凑数**。
+> 「未验证」加一把密钥、跑一次任务就能变「通过」——**不靠写适配代码凑数**。
+> 同一厂商只计一次；聚合平台（硅基流动等）算不算独立厂商，**已计划问主办方**。
 
 ## 当前状态
 
