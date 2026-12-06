@@ -137,11 +137,17 @@ def test_mcu_pins_and_codegen(synth_file):
 
 def test_no_mcu_gives_clear_message(synth_file):
     prj = load_netlist(str(synth_file))
+    # 指定位号时只筛该器件的端口引脚
     assert pinmap.mcu_pins(prj, designator="D1") == []
+
+    # 没有端口式引脚名（PA0/PC13）→ 无论型号怎么写都认不出 MCU
     blank = load_netlist(str(synth_file))
+    for p in blank.pins:
+        p.semantic_name = "A" if p.designator == "D1" else "K"
     for c in blank.parts:
         c.parttype = "RES-1K"
         c.symbol = "RES"
+    assert pinmap.mcu_pins(blank) == []
     assert codegen.emit_gpio_init(pinmap.mcu_pins(blank)).startswith("/* 没有可用的 GPIO")
 
 

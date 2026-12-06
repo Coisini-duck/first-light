@@ -32,9 +32,15 @@ from .netlist import (  # noqa: F401
     pin_net_map,
     signal_pins,
 )
+from .cli_pins import (  # noqa: F401
+    load_netlist_json,
+    load_pins_json,
+    merge,
+)
 
 __all__ = ["Pin", "Project", "Component", "load_project",
-           "load_netlist", "signal_pins", "pin_net_map"]
+           "load_netlist", "signal_pins", "pin_net_map",
+           "load_pins_json", "load_netlist_json", "merge"]
 
 
 def load_project(path: str) -> Project:
@@ -54,6 +60,10 @@ def load_project(path: str) -> Project:
     ext = p.suffix.lower()
     if ext == ".net":
         return load_netlist(str(p))
+    if ext == ".json":
+        # 官方 CLI 的两种输出：列表 → pins.js；含 parts 的字典 → eda.js netlist
+        head = p.read_text(encoding="utf-8").lstrip()[:1]
+        return load_pins_json(str(p)) if head == "[" else load_netlist_json(str(p))
     if ext == ".esch2":
         raise NotImplementedError(
             ".esch2 几何解析尚未实现；请改用同目录下的 .net 网表"

@@ -15,14 +15,17 @@ from typing import Dict, List, Optional, Tuple
 
 from ..parser.esch2 import Pin
 
-_PORT_RE = re.compile(r"^P?([A-K])(\d{1,2})$", re.IGNORECASE)
+_PORT_RE = re.compile(r"^P([A-K])(\d{1,2})$", re.IGNORECASE)
 
 
 def split_alias(semantic: Optional[str]) -> List[str]:
-    """`PA0/WKUP/ADC0` → ['PA0', 'WKUP', 'ADC0']"""
+    """`PA0/WKUP` → ['PA0', 'WKUP']；`PA0-WKUP` 同样拆开。
+
+    连字符也要拆：不少库把引脚名写成 `PA0-WKUP` 或 `PB12-SPI2_NSS`。
+    """
     if not semantic:
         return []
-    return [s.strip() for s in re.split(r"[/,]", semantic) if s.strip()]
+    return [s.strip() for s in re.split(r"[/,\-\s]+", semantic) if s.strip()]
 
 
 def parse_port_pin(semantic: Optional[str]) -> Optional[Tuple[str, int]]:
@@ -43,14 +46,31 @@ def mcu_pins(project, designator: Optional[str] = None) -> List[Pin]:
     """筛出 MCU 上**能映射到端口**的引脚。
 
     Args:
-        designator: 指定位号；不给则自动找第一个被识别为 MCU 的器件。
-                     找不到 MCU 时返回空列表（不抛错，调用方自己决定怎么提示）。
+        designator: 指定位号；不给则自动找 MCU。
+
+    识别 MCU 分两步：
+      1. 器件表里 `is_mcu` 为真（型号含 STM32/GD32/CH32…）—— 只有网表来源有型号；
+      2. **回退：按引脚名推断**。`pins.js` 的输出不含器件型号，
+         但 MCU 的引脚名一定是 PA0/PC13 这种端口写法，数一下哪个位号上这类引脚最多即可。
+    第二步是必需的，否则官方 CLI 的 pins 输出会识别不到任何 MCU。
     """
     if designator is None:
         for c in project.parts:
             if getattr(c, "is_mcu", False):
                 designator = c.designator
                 break
+
+    if designator is None:
+        # 回退：按端口式引脚名投票，取命中最多的位号（至少 2 个才算）
+        tally: Dict[str, int] = {}
+        for p in project.pins:
+            if parse_port_pin(p.semantic_name):
+                tally[p.designator] = tally.get(p.designator, 0) + 1
+        if tally:
+            best = max(tally.items(), key=lambda kv: kv[1])
+            if best[1] >= 2:
+                designator = best[0]
+
     if designator is None:
         return []
     out = []
