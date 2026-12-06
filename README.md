@@ -139,7 +139,7 @@ python scripts/probe_providers.py deepseek   # 只探一家
 - [x] GPIO 配置生成器
 - [x] 厂商适配层（DeepSeek **实测通过**，其余待密钥）
 - [x] 验收表与自动化测试（28 项）
-- [ ] 生成代码的编译验证（缺 `arm-none-eabi-gcc`，**未证明能编过**）
+- [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 多厂商适配与验证记录
 - [ ] 演示视频
