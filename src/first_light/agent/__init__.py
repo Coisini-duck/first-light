@@ -34,10 +34,12 @@ PROVIDERS: Dict[str, dict] = {
     },
     "kimi": {
         "base_url": "https://api.moonshot.cn/v1",
-        "model": "moonshot-v1-8k",
+        "model": "kimi-k3",
         "key_env": "MOONSHOT_API_KEY",
+        # kimi-k3 只接受 temperature=1，传 0 会 400（invalid temperature）
+        "temperature": 1,
         "console": "https://platform.kimi.com",   # 老域名 platform.moonshot.cn 已跳转
-        "note": "月之暗面；API 地址不变，控制台换到 platform.kimi.com",
+        "note": "月之暗面；控制台在 platform.kimi.com，API 仍是 api.moonshot.cn（账号只有 kimi-k3 / k3.1-pro）",
     },
     "zhipu": {
         "base_url": "https://open.bigmodel.cn/api/paas/v4",
@@ -158,7 +160,8 @@ def chat(provider: str, prompt: str, system: Optional[str] = None,
     body = json.dumps({
         "model": cfg["model"],
         "messages": msgs,
-        "temperature": 0,
+        # 个别模型把 temperature 钉死（kimi-k3 只收 1），按厂商配置，默认 0
+        "temperature": cfg.get("temperature", 0),
         "max_tokens": max_tokens,
         "stream": False,
     }).encode()

@@ -119,7 +119,7 @@ python -m pytest tests -q        # 18 passed
 |---|---|---|---|
 | **DeepSeek** | ✅ **实测通过** | `deepseek-chat` | **4/4** |
 | **智谱 GLM** | ✅ **实测通过** | `glm-5.3-flash` | **4/4** |
-| 月之暗面 Kimi | ⏸ 未验证 | — | 缺 `MOONSHOT_API_KEY` |
+| **月之暗面 Kimi** | ✅ **实测通过** | `kimi-k3` | **4/4** |
 | **阿里通义** | ✅ **实测通过** | `qwen-flash` | **4/4** |
 | MiniMax | ⏸ 未验证 | — | 缺 `MINIMAX_API_KEY` |
 | 硅基流动 ⚠ 聚合平台 | 🟡 跑通了，**但不算独立厂商** | `moonshotai/Kimi-K2.7-Code` | 4/4 |
@@ -131,12 +131,12 @@ python -m pytest tests -q        # 18 passed
 ### 厂商数怎么算
 
 ```
-厂商：DeepSeek + 智谱 + 通义 = 3 家
+厂商：DeepSeek + 智谱 + 通义 + Kimi = 4 家
 聚合平台：硅基流动 = 1 个（待确认是否计入）
 上限：10 家
 ```
 
-**还没验证的：Kimi、MiniMax** —— 都要各自注册拿密钥。
+**还没验证的：MiniMax** —— 要单独注册拿密钥。
 没有密钥时，只能通过硅基流动跑它们的模型（如上表的 Kimi-K2.7），但那**不等于该厂商官方 API 已验证**。
 
 **怎么加一家**（代码零改动，只填密钥）：

@@ -149,6 +149,29 @@ def test_max_tokens_is_forwarded(monkeypatch):
     assert captured["body"]["max_tokens"] == 1024   # 默认值不是 256
 
 
+def test_temperature_is_per_provider(monkeypatch):
+    """kimi-k3 只接受 temperature=1，传 0 会 400（invalid temperature）。"""
+    captured = {}
+
+    def fake_urlopen(req, timeout=None):
+        captured["body"] = json.loads(req.data.decode())
+        return _FakeResp(json.dumps(
+            {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}).encode())
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", fake_urlopen)
+
+    agent.chat("kimi", "hi")
+    assert captured["body"]["temperature"] == 1
+
+    agent.chat("deepseek", "hi")
+    assert captured["body"]["temperature"] == 0    # 其余厂商仍是 0
+
+
+def test_kimi_declares_fixed_temperature():
+    assert agent.PROVIDERS["kimi"].get("temperature") == 1
+
+
 # ── 探针 ──────────────────────────────────────────────────
 def test_probe_ok(monkeypatch):
     monkeypatch.setattr(agent, "chat", lambda *a, **k: "收到")
