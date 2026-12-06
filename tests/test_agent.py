@@ -13,11 +13,31 @@ from first_light import agent
 
 # ── 注册表 ────────────────────────────────────────────────
 def test_registry_shape():
-    assert len(agent.PROVIDERS) >= 6
+    # 赛制上限 10 家，注册表先备齐 10 个位置
+    assert len(agent.PROVIDERS) == 10
     for name, cfg in agent.PROVIDERS.items():
         assert set(cfg) >= {"base_url", "model", "key_env"}
         assert cfg["base_url"].startswith("https://")
         assert cfg["model"]
+
+
+def test_unconfirmed_models_are_marked_tbd():
+    """模型名没确认的必须显式写 TBD，不能凭印象填一个注定 404 的名字。"""
+    tbd = [n for n, c in agent.PROVIDERS.items() if c["model"] == "TBD"]
+    assert set(tbd) <= {"qianfan", "spark", "hunyuan", "ark", "minimax"}
+    # 已经跑通的四家，模型名必须是实的
+    for name in ("deepseek", "zhipu", "qwen", "kimi"):
+        assert agent.PROVIDERS[name]["model"] != "TBD"
+
+
+def test_tbd_model_refuses_to_call(monkeypatch):
+    """模型名未确认时，宁可当场报错，也不要发一个必然 404 的请求。"""
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    with pytest.raises(RuntimeError) as ei:
+        agent.chat("ark", "hi")
+    msg = str(ei.value)
+    assert "模型名未确认" in msg
+    assert "list_models.py" in msg      # 告诉用户下一步做什么
 
 
 def test_verified_and_unverified_are_consistent():

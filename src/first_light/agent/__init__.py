@@ -59,7 +59,39 @@ PROVIDERS: Dict[str, dict] = {
         "base_url": "https://api.minimax.chat/v1",
         "model": "abab6.5s-chat",
         "key_env": "MINIMAX_API_KEY",
-        "note": "MiniMax",
+        "console": "https://platform.minimaxi.com",
+        "note": "MiniMax；拿 key 后先列模型再定名",
+    },
+    # ── 以下四家：端点已验证可达（401/404 = 活着），但模型名未确认 ──
+    # 按技能要求，**不凭印象写模型名**。model="TBD" 时 chat() 会直接报错
+    # 并让你先跑 scripts/list_models.py，而不是发一个注定 404 的请求。
+    "qianfan": {
+        "base_url": "https://qianfan.baidubce.com/v2",
+        "model": "TBD",
+        "key_env": "QIANFAN_API_KEY",
+        "console": "https://console.bce.baidu.com/qianfan",
+        "note": "百度千帆，走 v2 OpenAI 兼容接口；要先开通模型",
+    },
+    "spark": {
+        "base_url": "https://spark-api-open.xf-yun.com/v1",
+        "model": "TBD",
+        "key_env": "SPARK_API_KEY",
+        # 讯飞鉴权是 APIKey 与 APISecret 拼成 "APIKey:APISecret"
+        "note": "讯飞星火；.env 里要写成 你的APIKey:你的APISecret（含冒号）",
+    },
+    "hunyuan": {
+        "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
+        "model": "TBD",
+        "key_env": "HUNYUAN_API_KEY",
+        "console": "https://console.cloud.tencent.com/hunyuan",
+        "note": "腾讯混元；用腾讯云 API Key",
+    },
+    "ark": {
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+        "model": "TBD",
+        "key_env": "ARK_API_KEY",
+        "console": "https://console.volcengine.com/ark",
+        "note": "火山方舟（豆包）；模型名通常是推理接入点 ID（ep-xxxx），不是模型名",
     },
     "siliconflow": {
         "base_url": "https://api.siliconflow.cn/v1",
@@ -104,16 +136,6 @@ PLATFORMS: set = {"siliconflow"}
 
 _HERMES_ENV = Path.home() / "AppData" / "Local" / "hermes" / ".env"
 
-# 各家控制台地址（注册、建 key 的地方）。2026-12-06 实测域名可达。
-CONSOLES: Dict[str, str] = {
-    "deepseek": "https://platform.deepseek.com",
-    "kimi": "https://platform.kimi.com",
-    "zhipu": "https://open.bigmodel.cn",
-    "qwen": "https://bailian.console.aliyun.com",
-    "minimax": "https://platform.minimaxi.com",
-    "siliconflow": "https://cloud.siliconflow.cn",
-}
-
 
 def _api_key(key_env: str) -> Optional[str]:
     """先查环境变量，再回落到 Hermes 的 .env。"""
@@ -151,6 +173,12 @@ def chat(provider: str, prompt: str, system: Optional[str] = None,
     key = _api_key(cfg["key_env"])
     if not key:
         raise RuntimeError(f"{provider}: 缺密钥 {cfg['key_env']}")
+    if cfg["model"] in ("", "TBD"):
+        raise RuntimeError(
+            f"{provider}: 模型名未确认（{cfg['model']}）。先跑：\n"
+            f"  python scripts/list_models.py --provider {provider}\n"
+            f"再把真实模型名填进 PROVIDERS[{provider!r}]['model']"
+        )
 
     msgs = []
     if system:
