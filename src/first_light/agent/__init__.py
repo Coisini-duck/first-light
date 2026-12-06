@@ -48,9 +48,10 @@ PROVIDERS: Dict[str, dict] = {
     },
     "qwen": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "model": "qwen-plus",
+        "model": "qwen-flash",
         "key_env": "DASHSCOPE_API_KEY",
-        "note": "阿里通义，兼容模式",
+        "console": "https://bailian.console.aliyun.com",
+        "note": "阿里通义；账号可用 195 个模型（含别家），这里只用通义自家的 qwen-flash",
     },
     "minimax": {
         "base_url": "https://api.minimax.chat/v1",
