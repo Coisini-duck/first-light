@@ -36,7 +36,8 @@ PROVIDERS: Dict[str, dict] = {
         "base_url": "https://api.moonshot.cn/v1",
         "model": "moonshot-v1-8k",
         "key_env": "MOONSHOT_API_KEY",
-        "note": "月之暗面",
+        "console": "https://platform.kimi.com",   # 老域名 platform.moonshot.cn 已跳转
+        "note": "月之暗面；API 地址不变，控制台换到 platform.kimi.com",
     },
     "zhipu": {
         "base_url": "https://open.bigmodel.cn/api/paas/v4",
@@ -75,6 +76,16 @@ UNVERIFIED: Dict[str, str] = {
 }
 
 _HERMES_ENV = Path.home() / "AppData" / "Local" / "hermes" / ".env"
+
+# 各家控制台地址（注册、建 key 的地方）。2026-12-06 实测域名可达。
+CONSOLES: Dict[str, str] = {
+    "deepseek": "https://platform.deepseek.com",
+    "kimi": "https://platform.kimi.com",
+    "zhipu": "https://open.bigmodel.cn",
+    "qwen": "https://bailian.console.aliyun.com",
+    "minimax": "https://platform.minimaxi.com",
+    "siliconflow": "https://cloud.siliconflow.cn",
+}
 
 
 def _api_key(key_env: str) -> Optional[str]:
