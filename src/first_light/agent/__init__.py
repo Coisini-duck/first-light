@@ -60,21 +60,44 @@ PROVIDERS: Dict[str, dict] = {
     },
     "siliconflow": {
         "base_url": "https://api.siliconflow.cn/v1",
-        "model": "Qwen/Qwen2.5-7B-Instruct",
+        # 硅基流动自己不造模型，只代理别家。这里默认挑一个 Kimi 的模型，
+        # 是为了在没有 Kimi 官方密钥时也能验证「Kimi 的模型能过 T1」。
+        # ⚠ 这**不等于 Kimi 官方 API 已验证**，记录里必须写清楚。
+        "model": "moonshotai/Kimi-K2.7-Code",
         "key_env": "SILICONFLOW_API_KEY",
-        "note": "硅基流动，聚合多家模型",
+        "console": "https://cloud.siliconflow.cn",
+        "note": "聚合平台（代理 92 个模型）；算不算独立厂商待问主办方",
     },
 }
 
-# 真正调通过的；没有密钥的如实放未验证，不冒充"已验证"
-VERIFIED_PROVIDERS: List[str] = ["deepseek"]
-UNVERIFIED: Dict[str, str] = {
-    "kimi": "缺 MOONSHOT_API_KEY",
-    "zhipu": "缺 ZHIPU_API_KEY",
-    "qwen": "缺 DASHSCOPE_API_KEY",
-    "minimax": "缺 MINIMAX_API_KEY",
-    "siliconflow": "缺 SILICONFLOW_API_KEY",
-}
+# 已验证/未验证**不再手写**——从 docs/verified/*.json 派生。
+# 之前手写列表已经漂过两次（把没有密钥的 Kimi 写成已验证、智谱明明跑通了还挂在未验证），
+# 所以改成"记录在就算数，记录不在就不算"。
+_VERIFIED_DIR = Path(__file__).resolve().parents[3] / "docs" / "verified"
+
+
+def _load_verified() -> List[str]:
+    """读验证记录：只有 pass=True 且任务对得上的才算。"""
+    out: List[str] = []
+    if not _VERIFIED_DIR.is_dir():
+        return out
+    for f in sorted(_VERIFIED_DIR.glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if d.get("task") == "T1-gpio-mode" and d.get("pass") is True:
+            name = d.get("provider")
+            if name in PROVIDERS and name not in out:
+                out.append(name)
+    return out
+
+
+VERIFIED_PROVIDERS: List[str] = _load_verified()
+
+# 聚合平台：自己不造模型，只代理别家。跑通能证明适配层通用，
+# 但**算不算"独立厂商"要问主办方**，不能直接当加分项。
+PLATFORMS: set = {"siliconflow"}
 
 _HERMES_ENV = Path.home() / "AppData" / "Local" / "hermes" / ".env"
 
@@ -99,6 +122,14 @@ def _api_key(key_env: str) -> Optional[str]:
             if line.startswith(key_env + "="):
                 return line.split("=", 1)[1].strip().strip('"').strip("'")
     return None
+
+
+# 放在 _api_key 之后，才能判断"是缺密钥还是没跑过"
+UNVERIFIED: Dict[str, str] = {
+    name: ("有密钥，但还没跑过 T1" if _api_key(cfg["key_env"]) else f"缺 {cfg['key_env']}")
+    for name, cfg in PROVIDERS.items()
+    if name not in VERIFIED_PROVIDERS
+}
 
 
 def chat(provider: str, prompt: str, system: Optional[str] = None,
