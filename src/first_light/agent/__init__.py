@@ -1,11 +1,161 @@
 """多模型厂商适配层。
 
-赛事规则：兼容性加分按"同一任务实测通过的厂商数"计，同一厂商只计一次。
-当前已验证：DeepSeek、月之暗面 Kimi。
+赛事规则：兼容性加分按「同一任务**实测通过**的厂商数」计，同一厂商只计一次。
+
+**所以这里的口径是「跑通才算」，不是「写了适配就算」。**
+`VERIFIED_PROVIDERS` 只放真正调通过的厂商；没有密钥或调不通的一律放进
+`UNVERIFIED` 并写明原因，不写成"开发中"含糊过去。
+
+设计取舍：
+- 只用标准库 `urllib`，不引入 `requests` / `openai`——这个项目的全部依赖
+  就是 Python 标准库，装依赖的成本会让评委懒得跑。
+- 这几家国内厂商都用 OpenAI 兼容的 `/chat/completions` 协议，所以适配层很薄：
+  真正会不同的是 base_url、模型名、密钥变量名。
+- **不做重试与流式**。这是个探针，不是聊天客户端；失败就如实抛错，
+  吞掉错误会让「实测通过」这个结论失去意义。
 """
+from __future__ import annotations
 
-VERIFIED_PROVIDERS = ["deepseek", "kimi"]
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Dict, List, Optional
+
+# ── 厂商表 ────────────────────────────────────────────────────
+PROVIDERS: Dict[str, dict] = {
+    "deepseek": {
+        "base_url": "https://api.deepseek.com/v1",
+        "model": "deepseek-chat",
+        "key_env": "DEEPSEEK_API_KEY",
+        "note": "国内直连，无需代理",
+    },
+    "kimi": {
+        "base_url": "https://api.moonshot.cn/v1",
+        "model": "moonshot-v1-8k",
+        "key_env": "MOONSHOT_API_KEY",
+        "note": "月之暗面",
+    },
+    "zhipu": {
+        "base_url": "https://open.bigmodel.cn/api/paas/v4",
+        "model": "glm-4-flash",
+        "key_env": "ZHIPU_API_KEY",
+        "note": "智谱，glm-4-flash 有免费额度",
+    },
+    "qwen": {
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "model": "qwen-plus",
+        "key_env": "DASHSCOPE_API_KEY",
+        "note": "阿里通义，兼容模式",
+    },
+    "minimax": {
+        "base_url": "https://api.minimax.chat/v1",
+        "model": "abab6.5s-chat",
+        "key_env": "MINIMAX_API_KEY",
+        "note": "MiniMax",
+    },
+    "siliconflow": {
+        "base_url": "https://api.siliconflow.cn/v1",
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "key_env": "SILICONFLOW_API_KEY",
+        "note": "硅基流动，聚合多家模型",
+    },
+}
+
+# 真正调通过的；没有密钥的如实放未验证，不冒充"已验证"
+VERIFIED_PROVIDERS: List[str] = ["deepseek"]
+UNVERIFIED: Dict[str, str] = {
+    "kimi": "缺 MOONSHOT_API_KEY",
+    "zhipu": "缺 ZHIPU_API_KEY",
+    "qwen": "缺 DASHSCOPE_API_KEY",
+    "minimax": "缺 MINIMAX_API_KEY",
+    "siliconflow": "缺 SILICONFLOW_API_KEY",
+}
+
+_HERMES_ENV = Path.home() / "AppData" / "Local" / "hermes" / ".env"
 
 
-def chat(provider: str, prompt: str) -> str:
-    raise NotImplementedError("agent 适配层尚未实现")
+def _api_key(key_env: str) -> Optional[str]:
+    """先查环境变量，再回落到 Hermes 的 .env。"""
+    v = os.environ.get(key_env)
+    if v:
+        return v.strip()
+    if _HERMES_ENV.exists():
+        for line in _HERMES_ENV.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith(key_env + "="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return None
+
+
+def chat(provider: str, prompt: str, system: Optional[str] = None,
+         timeout: int = 60) -> str:
+    """调一次 `/chat/completions`，返回模型回复正文。
+
+    失败抛 `RuntimeError`，消息里带厂商与 HTTP 状态——这样 probe 的失败原因才说得清楚。
+    """
+    if provider not in PROVIDERS:
+        raise KeyError(f"未知厂商 {provider!r}，支持：{sorted(PROVIDERS)}")
+    cfg = PROVIDERS[provider]
+    key = _api_key(cfg["key_env"])
+    if not key:
+        raise RuntimeError(f"{provider}: 缺密钥 {cfg['key_env']}")
+
+    msgs = []
+    if system:
+        msgs.append({"role": "system", "content": system})
+    msgs.append({"role": "user", "content": prompt})
+
+    body = json.dumps({
+        "model": cfg["model"],
+        "messages": msgs,
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": False,
+    }).encode()
+
+    req = urllib.request.Request(
+        cfg["base_url"].rstrip("/") + "/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {key}",
+                 "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:200]
+        raise RuntimeError(f"{provider}: HTTP {e.code} — {detail}") from e
+    except Exception as e:
+        raise RuntimeError(f"{provider}: {type(e).__name__} — {e}") from e
+
+    try:
+        return data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError) as e:
+        raise RuntimeError(f"{provider}: 响应结构异常 — {str(data)[:200]}") from e
+
+
+def probe(provider: str, timeout: int = 45) -> dict:
+    """探针：问一个必须用中文回答的问题，量延迟。"""
+    t0 = time.time()
+    try:
+        reply = chat(provider, "只回答两个字：收到。", timeout=timeout)
+        return {"provider": provider, "ok": True,
+                "latency_ms": int((time.time() - t0) * 1000),
+                "reply": reply.strip()[:40]}
+    except Exception as e:
+        return {"provider": provider, "ok": False, "error": str(e)}
+
+
+def probe_all(timeout: int = 45) -> List[dict]:
+    """依次探所有有密钥的厂商；没有密钥的直接标缺密钥，不发请求。"""
+    out = []
+    for name, cfg in PROVIDERS.items():
+        if not _api_key(cfg["key_env"]):
+            out.append({"provider": name, "ok": False,
+                        "error": f"缺密钥 {cfg['key_env']}"})
+            continue
+        out.append(probe(name, timeout=timeout))
+    return out

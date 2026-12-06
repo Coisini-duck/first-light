@@ -108,13 +108,28 @@ python -m pytest tests -q        # 18 passed
 
 ## 支持的模型厂商
 
-> 同一任务实测通过，逐个补记录。同一厂商只计一次。
+> **口径：跑通才算，没密钥就写没密钥，不写「开发中」。**
+> 依据是 `python scripts/probe_providers.py` 的真实返回，每条都有延迟数据。
 
-| 厂商 | 状态 |
-|---|---|
-| DeepSeek | ✅ 已验证 |
-| 月之暗面 Kimi | ✅ 已验证 |
-| 其他 | 开发中 |
+| 厂商 | 状态 | 证据 |
+|---|---|---|
+| **DeepSeek** | ✅ **实测通过** | `deepseek-chat`，**909 ms**，回复「收到」 |
+| 月之暗面 Kimi | ⏸ 未验证 | 缺 `MOONSHOT_API_KEY` |
+| 智谱 GLM | ⏸ 未验证 | 缺 `ZHIPU_API_KEY`（`glm-4-flash` 有免费额度） |
+| 阿里通义 | ⏸ 未验证 | 缺 `DASHSCOPE_API_KEY` |
+| MiniMax | ⏸ 未验证 | 缺 `MINIMAX_API_KEY` |
+| 硅基流动 | ⏸ 未验证 | 缺 `SILICONFLOW_API_KEY` |
+
+复现：
+
+```bash
+export PYTHONPATH=src
+python scripts/probe_providers.py            # 探所有有密钥的
+python scripts/probe_providers.py deepseek   # 只探一家
+```
+
+> 赛事规则：兼容性加分按同一任务**实测通过**的厂商数计，同一厂商只计一次。
+> 所以这张表上「未验证」的，加了密钥跑一次探针就能变「通过」——**不靠写适配代码凑数**。
 
 ## 当前状态
 
@@ -122,7 +137,8 @@ python -m pytest tests -q        # 18 passed
 - [x] 与官方 CLI 打通（`pins.js` / `eda.js netlist`）
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
-- [x] 验收表与自动化测试（18 项）
+- [x] 厂商适配层（DeepSeek **实测通过**，其余待密钥）
+- [x] 验收表与自动化测试（28 项）
 - [ ] 生成代码的编译验证（缺 `arm-none-eabi-gcc`，**未证明能编过**）
 - [ ] 最小验证固件模板
 - [ ] 多厂商适配与验证记录

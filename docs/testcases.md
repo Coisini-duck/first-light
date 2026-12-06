@@ -1,12 +1,15 @@
 # 验收表 · Testcases
 
 > 每条都要能当场复现。**状态只有两种：通过 / 未覆盖**，没有"基本可用"。
-> 全量 18 项自动化测试，一条命令跑完。
+> 全量 28 项自动化测试，一条命令跑完。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 18 passed
+python -m pytest tests -q        # 28 passed
 ```
+
+> 测试里**不发任何网络请求**：厂商层用 monkeypatch 替掉 `urlopen`，测协议拼接与错误处理。
+> 真实连通性由探针脚本单独验证，见第 4 组。
 
 ---
 
@@ -45,7 +48,30 @@ python -m pytest tests -q        # 18 passed
 
 ---
 
-## 四、明确未覆盖（不隐瞒）
+## 四、厂商层 · 是不是真的跑通了
+
+| 编号 | 验收项 | 判定方法 | 对应测试 / 命令 | 状态 |
+|---|---|---|---|---|
+| TC-19 | 厂商注册表结构完整 | 每家都有 `base_url` / `model` / `key_env`，且用 https | `test_registry_shape` | ✅ |
+| TC-20 | 「已验证」与「未验证」不重叠、不空口 | 未验证的必须写具体原因 | `test_verified_and_unverified_are_consistent` | ✅ |
+| TC-21 | 缺密钥时**明确报出变量名**，不静默失败 | 错误信息含 `DEEPSEEK_API_KEY` | `test_missing_key_raises_with_env_name` | ✅ |
+| TC-22 | 请求符合 OpenAI 兼容协议 | URL 以 `/chat/completions` 结尾、Bearer 鉴权、`stream:false` | `test_chat_builds_openai_compatible_request` | ✅ |
+| TC-23 | HTTP 错误带上状态码，不吞掉 | 401 出现在异常消息里 | `test_chat_http_error_surfaces_status` | ✅ |
+| TC-24 | 响应结构异常时报出原文片段 | 含「结构异常」 | `test_chat_bad_payload_raises` | ✅ |
+| TC-25 | 探针失败不抛异常，只回报 | `ok:false` + 原因 | `test_probe_reports_failure_without_raising` | ✅ |
+| TC-26 | 没有密钥的厂商不发请求 | 全部返回「缺密钥」 | `test_probe_all_skips_vendors_without_keys` | ✅ |
+| TC-27 | **真实连通**：DeepSeek 调得通 | `python scripts/probe_providers.py deepseek` 返回 `ok:true` | 手工实测 | ✅ **909 ms，回复「收到」** |
+| TC-28 | 其余五家 | 缺密钥，未发请求 | 手工 | ⏸ 未验证 |
+
+### 这一组的口径
+
+赛事规则说兼容性加分按「同一任务**实测通过**的厂商数」计，同一厂商只计一次。
+所以表里不能写"已支持 Kimi"——**没有密钥就是没有跑通**。
+加一个密钥、跑一次探针，`未验证` 才会变成 `通过`，**不靠写适配代码凑数**。
+
+---
+
+## 五、明确未覆盖（不隐瞒）
 
 | 项 | 为什么没覆盖 | 影响 |
 |---|---|---|
@@ -54,7 +80,7 @@ python -m pytest tests -q        # 18 passed
 | **多页原理图 / 多板工程** | 手上只有单页样本 | 多页时 `pins.js` 会按页返回，逻辑上支持但未实测 |
 | **非 STM32 系列** | 只有 STM32 的命名规则被验证 | GD32/CH32 的引脚名写法若有差异，需另加用例 |
 
-## 五、复现步骤（全部手工可走一遍）
+## 六、复现步骤（全部手工可走一遍）
 
 ```bash
 # 1. 起桥（隐藏到托盘，不弹窗）

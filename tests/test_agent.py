@@ -1,0 +1,124 @@
+"""厂商适配层测试。
+
+原则：**CI 里不发网络请求**。用 monkeypatch 替掉 `urlopen`，测协议拼接与错误处理；
+真实连通性由 `python scripts/probe_providers.py` 手工验证，结论写进 README。
+"""
+import io
+import json
+
+import pytest
+
+from first_light import agent
+
+
+# ── 注册表 ────────────────────────────────────────────────
+def test_registry_shape():
+    assert len(agent.PROVIDERS) >= 6
+    for name, cfg in agent.PROVIDERS.items():
+        assert set(cfg) >= {"base_url", "model", "key_env"}
+        assert cfg["base_url"].startswith("https://")
+        assert cfg["model"]
+
+
+def test_verified_and_unverified_are_consistent():
+    """已验证的必须在注册表里；未验证的必须给出具体原因，不能空着。"""
+    for p in agent.VERIFIED_PROVIDERS:
+        assert p in agent.PROVIDERS
+    for p, why in agent.UNVERIFIED.items():
+        assert p in agent.PROVIDERS
+        assert why.strip(), f"{p} 未验证但没写原因"
+    # 两边不能重叠
+    assert not (set(agent.VERIFIED_PROVIDERS) & set(agent.UNVERIFIED))
+
+
+# ── 参数与密钥 ────────────────────────────────────────────
+def test_unknown_provider_raises():
+    with pytest.raises(KeyError):
+        agent.chat("no-such-vendor", "hi")
+
+
+def test_missing_key_raises_with_env_name(monkeypatch):
+    monkeypatch.setattr(agent, "_api_key", lambda k: None)
+    with pytest.raises(RuntimeError) as ei:
+        agent.chat("deepseek", "hi")
+    assert "DEEPSEEK_API_KEY" in str(ei.value)
+
+
+# ── 协议正确性（不发网络） ────────────────────────────────
+class _FakeResp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_chat_builds_openai_compatible_request(monkeypatch):
+    captured = {}
+
+    def fake_urlopen(req, timeout=None):
+        captured["url"] = req.full_url
+        captured["body"] = json.loads(req.data.decode())
+        captured["auth"] = req.get_header("Authorization")
+        payload = {"choices": [{"message": {"content": "收到"}}]}
+        return _FakeResp(json.dumps(payload).encode())
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", fake_urlopen)
+
+    out = agent.chat("deepseek", "ping", system="你是助手")
+    assert out == "收到"
+    assert captured["url"].endswith("/chat/completions")
+    assert captured["url"].startswith("https://api.deepseek.com/v1")
+    assert captured["auth"] == "Bearer sk-test"
+    body = captured["body"]
+    assert body["model"] == "deepseek-chat"
+    assert body["stream"] is False
+    assert body["messages"][0] == {"role": "system", "content": "你是助手"}
+    assert body["messages"][1] == {"role": "user", "content": "ping"}
+
+
+def test_chat_http_error_surfaces_status(monkeypatch):
+    import urllib.error
+
+    def boom(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {},
+                                     io.BytesIO(b'{"error":"bad key"}'))
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", boom)
+    with pytest.raises(RuntimeError) as ei:
+        agent.chat("deepseek", "hi")
+    assert "401" in str(ei.value)
+
+
+def test_chat_bad_payload_raises(monkeypatch):
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen",
+                        lambda req, timeout=None: _FakeResp(b'{"unexpected": 1}'))
+    with pytest.raises(RuntimeError) as ei:
+        agent.chat("deepseek", "hi")
+    assert "结构异常" in str(ei.value)
+
+
+# ── 探针 ──────────────────────────────────────────────────
+def test_probe_ok(monkeypatch):
+    monkeypatch.setattr(agent, "chat", lambda *a, **k: "收到")
+    r = agent.probe("deepseek")
+    assert r["ok"] is True and r["reply"] == "收到" and r["latency_ms"] >= 0
+
+
+def test_probe_reports_failure_without_raising(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("deepseek: HTTP 429")
+
+    monkeypatch.setattr(agent, "chat", boom)
+    r = agent.probe("deepseek")
+    assert r["ok"] is False and "429" in r["error"]
+
+
+def test_probe_all_skips_vendors_without_keys(monkeypatch):
+    monkeypatch.setattr(agent, "_api_key", lambda k: None)
+    for r in agent.probe_all():
+        assert r["ok"] is False
+        assert "缺密钥" in r["error"]
