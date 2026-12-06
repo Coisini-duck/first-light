@@ -81,3 +81,31 @@ CubeMX 从「我要用哪些外设」开始——你得先知道自己要什么�
 ## 许可
 
 待定（提交前补 LICENSE）。
+
+## 解析路线：优先读 `.net`（已实现）
+
+嘉立创 EDA 专业版工程目录里本来就有一份 `*_netlist.net`（Protel NETLIST 2.0）。
+**连通性直接读它，不要去啃 `.esch2` 的几何**——原理图源文件里没有显式 NET 记录，
+连通性得靠 WIRE/PIN 的坐标推导，一个像素的偏差就断网。
+
+```python
+from first_light.parser import load_project, pin_net_map
+from first_light import pinmap, codegen
+
+prj = load_project("路径/xxx_netlist.net")
+print(len(prj.parts), len(prj.nets), len(prj.pins))
+print(pin_net_map(prj)["U1-5"])        # → BAT_P
+
+mcu = pinmap.mcu_pins(prj)              # 自动找 STM32/GD32/CH32… 上的端口引脚
+print(codegen.emit_gpio_init(mcu))      # 可直接粘进 main.c 的 MX_GPIO_Init()
+print(codegen.emit_selfcheck(mcu))      # 上电自检清单（Markdown 表）
+```
+
+引脚行形态 `<位号>-<引脚号> <PARTTYPE>-<引脚名> <类型>`，
+第二段含连字符，**必须按该位号的 PARTTYPE 剥前缀**才能取到 `PC13` / `A` 这样的真引脚名。
+
+只用 `.net` 的另一个好处：语义引脚名（PA0/PC13）本来就在里面，
+不需要再去符号库查「引脚号 → 端口」对照表——那张表各家芯片都不一样，硬编码必错。
+
+**当前状态**：解析 / 引脚筛选 / 代码生成三步已实现，9 项测试通过
+（含真实工程 34 元件 25 网络 + 合成 STM32 网表的完整链路）。

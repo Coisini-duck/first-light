@@ -1,15 +1,79 @@
-"""生成初始化代码与最小验证固件。
+"""生成 STM32 HAL 的 GPIO 初始化代码与上电自检清单。
 
-MVP 目标：输出一段可直接粘进 main.c 的 MX_GPIO_Init() 等价函数，
-外加一份"上电自检清单"（每个引脚该看到什么）。
+设计取舍：
+- **只生成 GPIO**。时钟树、串口、定时器这些需要人工确认参数，
+  自动生成出来的 RCC 配置十有八九不是想要的那档频率，反而增加排查成本。
+- 引脚方向按网络名语义判断（含 LED/EN/CTRL/OUT/SIG → 输出，其余输入），
+  **判断依据会写进注释**，让人一眼看出哪条是猜的、哪条有依据。
+- 生成的是可直接粘进 `main.c` 的函数体，不引入新文件，降低接入门槛。
 """
+from __future__ import annotations
+
+import re
+from typing import List
+
+from ..pinmap import by_port, parse_port_pin
+
+_OUTPUT_HINT = re.compile(r"(LED|EN|CTRL|OUT|SIG|DRIVE|GATE|BUZZ|RELAY)", re.IGNORECASE)
 
 
-def emit_gpio_init(pins) -> str:
-    """按引脚用途生成 GPIO 初始化代码。"""
-    raise NotImplementedError("codegen 尚未实现（寒假开发）")
+def _mode_of(net: str) -> str:
+    return "GPIO_MODE_OUTPUT_PP" if _OUTPUT_HINT.search(net or "") else "GPIO_MODE_INPUT"
+
+
+def emit_gpio_init(pins, mcu_name: str = "MCU") -> str:
+    """按引脚用途生成 `MX_GPIO_Init()` 函数体。"""
+    ports = by_port([p for p in pins if p.net])
+    if not ports:
+        return ("/* 没有可用的 GPIO 引脚：未找到 MCU，"
+                "或 MCU 引脚的语义名里不含端口信息（PA0/PB1…）。 */\n")
+
+    L: List[str] = []
+    L.append(f"/* 由 first-light 从网表自动生成 · 目标 {mcu_name} */")
+    L.append("static void MX_GPIO_Init(void)")
+    L.append("{")
+    L.append("  GPIO_InitTypeDef GPIO_InitStruct = {0};")
+    L.append("")
+    for port in sorted(ports):
+        L.append(f"  __HAL_RCC_GPIO{port}_CLK_ENABLE();")
+    L.append("")
+
+    for port in sorted(ports):
+        for num in sorted(ports[port]):
+            pin = ports[port][num]
+            mode = _mode_of(pin.net)
+            L.append(f"  /* {pin.semantic_name} ← {pin.net}"
+                     f"（{'输出' if 'OUTPUT' in mode else '输入'}，按网络名判断） */")
+            L.append("  GPIO_InitStruct.Pin = GPIO_PIN_%d;" % num)
+            L.append("  GPIO_InitStruct.Mode = %s;" % mode)
+            if "OUTPUT" in mode:
+                L.append("  GPIO_InitStruct.Pull = GPIO_NOPULL;")
+                L.append("  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;")
+            else:
+                L.append("  GPIO_InitStruct.Pull = GPIO_PULLDOWN;")
+            L.append("  HAL_GPIO_Init(GPIO%s, &GPIO_InitStruct);" % port)
+            L.append("")
+    L.append("}")
+    return "\n".join(L)
 
 
 def emit_selfcheck(pins) -> str:
-    """生成上电自检清单（Markdown）。"""
-    raise NotImplementedError("codegen 尚未实现（寒假开发）")
+    """生成上电自检清单（Markdown 表）。"""
+    rows = []
+    for p in pins:
+        if not p.net:
+            continue
+        pp = parse_port_pin(p.semantic_name)
+        if not pp:
+            continue
+        port, num = pp
+        mode = "输出" if _OUTPUT_HINT.search(p.net) else "输入"
+        rows.append(f"| {p.semantic_name} | P{port}{num} | {p.net} | {mode} | "
+                    f"{'用万用表量电平' if mode == '输出' else '量外部是否给到电平'} |")
+
+    if not rows:
+        return "| — | — | — | — | 未找到可用引脚 |\n"
+
+    head = ("| 语义名 | 端口 | 网络 | 方向 | 上电后该看到什么 |\n"
+            "|---|---|---|---|---|\n")
+    return head + "\n".join(rows) + "\n"
