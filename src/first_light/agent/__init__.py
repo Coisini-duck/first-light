@@ -41,9 +41,10 @@ PROVIDERS: Dict[str, dict] = {
     },
     "zhipu": {
         "base_url": "https://open.bigmodel.cn/api/paas/v4",
-        "model": "glm-4-flash",
+        "model": "glm-5.3-flash",
         "key_env": "ZHIPU_API_KEY",
-        "note": "智谱，glm-4-flash 有免费额度",
+        "console": "https://open.bigmodel.cn",
+        "note": "智谱；glm-4-flash 已下线，现用 glm-5.3-flash（账号实测可用的 13 个模型之一）",
     },
     "qwen": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
@@ -101,10 +102,14 @@ def _api_key(key_env: str) -> Optional[str]:
 
 
 def chat(provider: str, prompt: str, system: Optional[str] = None,
-         timeout: int = 60) -> str:
+         timeout: int = 60, max_tokens: int = 1024) -> str:
     """调一次 `/chat/completions`，返回模型回复正文。
 
     失败抛 `RuntimeError`，消息里带厂商与 HTTP 状态——这样 probe 的失败原因才说得清楚。
+
+    `max_tokens` 默认给 1024 而不是 256：**推理模型（glm-5.x、deepseek-reasoner）
+    会先花大量 token 在 `reasoning_content` 上**，上限给小了正文会被截空，
+    看起来像"模型没回答"，实际是预算不够。
     """
     if provider not in PROVIDERS:
         raise KeyError(f"未知厂商 {provider!r}，支持：{sorted(PROVIDERS)}")
@@ -122,7 +127,7 @@ def chat(provider: str, prompt: str, system: Optional[str] = None,
         "model": cfg["model"],
         "messages": msgs,
         "temperature": 0,
-        "max_tokens": 256,
+        "max_tokens": max_tokens,
         "stream": False,
     }).encode()
 
@@ -143,9 +148,20 @@ def chat(provider: str, prompt: str, system: Optional[str] = None,
         raise RuntimeError(f"{provider}: {type(e).__name__} — {e}") from e
 
     try:
-        return data["choices"][0]["message"]["content"]
+        msg = data["choices"][0]["message"]
+        content = msg.get("content") or ""
     except (KeyError, IndexError) as e:
         raise RuntimeError(f"{provider}: 响应结构异常 — {str(data)[:200]}") from e
+
+    if not content.strip():
+        # 推理模型把预算烧在 reasoning 上是常见情形，要说清楚而不是返回空串
+        reasoning = (msg.get("reasoning_content") or "").strip()
+        finish = data["choices"][0].get("finish_reason")
+        hint = (f"（{len(reasoning)} 字推理内容被截断，finish_reason={finish}；"
+                f"试着调大 max_tokens）") if reasoning else f"（finish_reason={finish}）"
+        raise RuntimeError(f"{provider}: 正文为空 {hint}")
+
+    return content
 
 
 def probe(provider: str, timeout: int = 45) -> dict:

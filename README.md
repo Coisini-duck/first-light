@@ -118,8 +118,8 @@ python -m pytest tests -q        # 18 passed
 | 厂商 | 状态 | 模型 | 结果 |
 |---|---|---|---|
 | **DeepSeek** | ✅ **实测通过** | `deepseek-chat` | **4/4** |
+| **智谱 GLM** | ✅ **实测通过** | `glm-5.3-flash` | **4/4** |
 | 月之暗面 Kimi | ⏸ 未验证 | — | 缺 `MOONSHOT_API_KEY` |
-| 智谱 GLM | ⏸ 未验证 | — | 缺 `ZHIPU_API_KEY` |
 | 阿里通义 | ⏸ 未验证 | — | 缺 `DASHSCOPE_API_KEY` |
 | MiniMax | ⏸ 未验证 | — | 缺 `MINIMAX_API_KEY` |
 | 硅基流动 | ⏸ 未验证 | — | 缺 `SILICONFLOW_API_KEY` |

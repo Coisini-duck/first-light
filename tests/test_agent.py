@@ -101,6 +101,54 @@ def test_chat_bad_payload_raises(monkeypatch):
     assert "结构异常" in str(ei.value)
 
 
+# ── 推理模型：正文被 reasoning 挤空 ────────────────────────
+def test_empty_content_with_reasoning_explains_itself(monkeypatch):
+    """glm-5.3-flash 这类推理模型会把 token 烧在 reasoning_content 上，
+    预算不够时 content 是空串。**不能返回空串装成功**，要说清原因。"""
+    payload = {
+        "choices": [{
+            "message": {"content": "", "reasoning_content": "思考" * 100, "role": "assistant"},
+            "finish_reason": "length",
+        }]
+    }
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen",
+                        lambda req, timeout=None: _FakeResp(json.dumps(payload).encode()))
+    with pytest.raises(RuntimeError) as ei:
+        agent.chat("zhipu", "hi")
+    msg = str(ei.value)
+    assert "正文为空" in msg
+    assert "max_tokens" in msg          # 给出可操作的建议
+    assert "length" in msg              # 带上 finish_reason
+
+
+def test_empty_content_without_reasoning_still_raises(monkeypatch):
+    payload = {"choices": [{"message": {"content": "  "}, "finish_reason": "stop"}]}
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen",
+                        lambda req, timeout=None: _FakeResp(json.dumps(payload).encode()))
+    with pytest.raises(RuntimeError):
+        agent.chat("deepseek", "hi")
+
+
+def test_max_tokens_is_forwarded(monkeypatch):
+    captured = {}
+
+    def fake_urlopen(req, timeout=None):
+        captured["body"] = json.loads(req.data.decode())
+        return _FakeResp(json.dumps(
+            {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}).encode())
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", fake_urlopen)
+
+    agent.chat("zhipu", "hi", max_tokens=2048)
+    assert captured["body"]["max_tokens"] == 2048
+
+    agent.chat("zhipu", "hi")
+    assert captured["body"]["max_tokens"] == 1024   # 默认值不是 256
+
+
 # ── 探针 ──────────────────────────────────────────────────
 def test_probe_ok(monkeypatch):
     monkeypatch.setattr(agent, "chat", lambda *a, **k: "收到")

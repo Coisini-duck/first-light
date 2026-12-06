@@ -118,7 +118,8 @@ def main() -> int:
 
     print(f"任务 {TASK_ID} · 厂商 {args.provider} · 模型 {model}")
     print("─" * 60)
-    reply = agent.chat(args.provider, build_prompt())
+    # 推理模型会把预算烧在 reasoning_content 上，给足 2048 才不至于正文被截空
+    reply = agent.chat(args.provider, build_prompt(), max_tokens=2048)
     if args.raw:
         print("原始回复：")
         print(reply)
