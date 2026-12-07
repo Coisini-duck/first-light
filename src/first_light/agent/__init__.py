@@ -92,11 +92,16 @@ PROVIDERS: Dict[str, dict] = {
         "note": "讯飞星辰 MaaS；**403 未开通后付费**（模型名 spark-x2.5 已验证正确）",
     },
     "hunyuan": {
-        "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
-        "model": "TBD",
+        # 2026-12-07 实测：TokenHub 的 key 必须走 TokenHub 域名，
+        # 老域名 api.hunyuan.cloud.tencent.com 会 401 Incorrect API key
+        #   base_url  https://tokenhub.tencentmaas.com/v1（中国大陆）
+        #   备用      https://tokenhub.tencentcloudapi.com/v1（就近接入）
+        "base_url": "https://tokenhub.tencentmaas.com/v1",
+        # 160 个模型里大半是 glm/kimi/deepseek/minimax，混元自家是 hy 系列
+        "model": "hy4-flash",
         "key_env": "HUNYUAN_API_KEY",
-        "console": "https://console.cloud.tencent.com/hunyuan",
-        "note": "腾讯混元；用腾讯云 API Key",
+        "console": "https://console.cloud.tencent.com/tokenhub/apikey",
+        "note": "腾讯混元 Hy4（TokenHub，sk- 开头）；只测 hy 系列，其余是代理",
     },
     "ark": {
         "base_url": "https://ark.cn-beijing.volces.com/api/v3",
