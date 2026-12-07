@@ -72,10 +72,12 @@ PROVIDERS: Dict[str, dict] = {
     # 并让你先跑 scripts/list_models.py，而不是发一个注定 404 的请求。
     "qianfan": {
         "base_url": "https://qianfan.baidubce.com/v2",
-        "model": "TBD",
+        # 千帆账号里 29 个模型，大半是 qwen/deepseek/glm/minimax 的。
+        # 只用百度自家的 ernie，否则等于拿别家的模型给百度记一次分。
+        "model": "ernie-5.5-flash-preview",
         "key_env": "QIANFAN_API_KEY",
         "console": "https://console.bce.baidu.com/qianfan",
-        "note": "百度千帆，走 v2 OpenAI 兼容接口；要先开通模型",
+        "note": "百度千帆；只测自家 ernie 系列（qn/glm/ds 都是代理，不算百度）",
     },
     "spark": {
         # 2026-12-07 核官方文档（xfyun.cn/doc/spark/X2-Flash.html）：

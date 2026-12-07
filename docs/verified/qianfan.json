@@ -1,0 +1,31 @@
+{
+  "provider": "qianfan",
+  "model": "ernie-5.5-flash-preview",
+  "task": "T1-gpio-mode",
+  "pass": true,
+  "score": "4/4",
+  "detail": {
+    "PC13": {
+      "want": "output",
+      "got": "output",
+      "ok": true
+    },
+    "PA0": {
+      "want": "input_pullup",
+      "got": "input_pullup",
+      "ok": true
+    },
+    "PA1": {
+      "want": "analog",
+      "got": "analog",
+      "ok": true
+    },
+    "PA9": {
+      "want": "af_pushpull",
+      "got": "af_pushpull",
+      "ok": true
+    }
+  },
+  "prompt_sha": "55d147be5abafda1",
+  "reply_head": "{\"PC13\": \"output\", \"PA0\": \"input_pullup\", \"PA1\": \"analog\", \"PA9\": \"af_pushpull\"}"
+}
