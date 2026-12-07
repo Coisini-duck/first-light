@@ -58,11 +58,14 @@ PROVIDERS: Dict[str, dict] = {
         "note": "阿里通义；账号可用 195 个模型（含别家），这里只用通义自家的 qwen-flash",
     },
     "minimax": {
-        "base_url": "https://api.minimax.chat/v1",
-        "model": "abab6.5s-chat",
+        # 2026-12-07 实测：api.minimaxi.com/v1 可用（老域名 api.minimax.chat 也活着）
+        "base_url": "https://api.minimaxi.com/v1",
+        "model": "MiniMax-M3.1-Flash",
         "key_env": "MINIMAX_API_KEY",
         "console": "https://platform.minimaxi.com",
-        "note": "MiniMax；拿 key 后先列模型再定名",
+        # 现状：密钥有效、/models 能列 10 个模型，但调用返回 402 insufficient_balance
+        # → 不是配置问题，是账户余额为 0。充值才能验证，先挂着。
+        "note": "MiniMax；**账户余额不足（402）**，鉴权与模型列表正常，充值后可跑 T1",
     },
     # ── 以下四家：端点已验证可达（401/404 = 活着），但模型名未确认 ──
     # 按技能要求，**不凭印象写模型名**。model="TBD" 时 chat() 会直接报错
