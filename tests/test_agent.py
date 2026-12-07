@@ -33,6 +33,9 @@ def test_unconfirmed_models_are_marked_tbd():
 def test_tbd_model_refuses_to_call(monkeypatch):
     """模型名未确认时，宁可当场报错，也不要发一个必然 404 的请求。"""
     monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    # 十家现在都有真实模型名了，这里临时把一家改成 TBD 来验证守卫仍在
+    cfg = dict(agent.PROVIDERS["ark"], model="TBD")
+    monkeypatch.setitem(agent.PROVIDERS, "ark", cfg)
     with pytest.raises(RuntimeError) as ei:
         agent.chat("ark", "hi")
     msg = str(ei.value)
@@ -190,6 +193,66 @@ def test_temperature_is_per_provider(monkeypatch):
 
 def test_kimi_declares_fixed_temperature():
     assert agent.PROVIDERS["kimi"].get("temperature") == 1
+
+
+def test_retry_on_declared_transient_code(monkeypatch):
+    """火山方舟开通后节点传播有延迟：同一模型会间歇 404 ModelNotOpen。
+    只对注册表里声明的 retry_codes 重试，且必须最终成功。"""
+    import urllib.error
+    calls = {"n": 0}
+
+    def flaky(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise urllib.error.HTTPError(
+                req.full_url, 404, "Not Found", {},
+                io.BytesIO(b'{"error":{"code":"ModelNotOpen"}}'))
+        return _FakeResp(json.dumps(
+            {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}).encode())
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(agent.time, "sleep", lambda s: None)   # 不真等
+
+    assert agent.chat("ark", "hi") == "ok"
+    assert calls["n"] == 3
+
+
+def test_non_retryable_error_fails_immediately(monkeypatch):
+    """没在 retry_codes 里声明的错误不许重试——否则真配置错会被藏起来。"""
+    import urllib.error
+    calls = {"n": 0}
+
+    def boom(req, timeout=None):
+        calls["n"] += 1
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {},
+                                     io.BytesIO(b'{"error":"bad key"}'))
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", boom)
+    monkeypatch.setattr(agent.time, "sleep", lambda s: None)
+
+    with pytest.raises(RuntimeError):
+        agent.chat("ark", "hi")
+    assert calls["n"] == 1
+
+
+def test_providers_without_retry_codes_never_retry(monkeypatch):
+    import urllib.error
+    calls = {"n": 0}
+
+    def boom(req, timeout=None):
+        calls["n"] += 1
+        raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {},
+                                     io.BytesIO(b'ModelNotOpen'))
+
+    monkeypatch.setattr(agent, "_api_key", lambda k: "sk-test")
+    monkeypatch.setattr(agent.urllib.request, "urlopen", boom)
+    monkeypatch.setattr(agent.time, "sleep", lambda s: None)
+
+    with pytest.raises(RuntimeError):
+        agent.chat("deepseek", "hi")     # deepseek 没声明 retry_codes
+    assert calls["n"] == 1
 
 
 # ── 探针 ──────────────────────────────────────────────────

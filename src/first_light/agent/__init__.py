@@ -105,10 +105,17 @@ PROVIDERS: Dict[str, dict] = {
     },
     "ark": {
         "base_url": "https://ark.cn-beijing.volces.com/api/v3",
-        "model": "TBD",
+        # 2026-12-07 实测：直接填 /models 返回的模型 ID 即可，**不需要 ep- 接入点**
+        # ⚠ Seedance 系列（视频）开通有 200 元门槛；Seed-2.1（文本）没有
+        # ⚠ 开通后各节点传播有延迟：同一模型同一地域，连着两次请求会一次
+        #   ModelNotOpen、一次成功。用 retry_codes 兜住，不当作配置错误。
+        "model": "doubao-seed-2-1-lite-260915",
         "key_env": "ARK_API_KEY",
-        "console": "https://console.volcengine.com/ark",
-        "note": "火山方舟（豆包）；模型名通常是推理接入点 ID（ep-xxxx），不是模型名",
+        "console": "https://console.volcengine.com/ark/region:cn-beijing/openManagement",
+        "retry_codes": ["ModelNotOpen"],
+        "retry_times": 4,
+        "retry_delay": 3,
+        "note": "火山方舟/豆包；只测 doubao-seed 系列（glm/kimi/ds 是代理）；开通后需重试才稳定",
     },
     "siliconflow": {
         "base_url": "https://api.siliconflow.cn/v1",
@@ -218,14 +225,32 @@ def chat(provider: str, prompt: str, system: Optional[str] = None,
                  "Content-Type": "application/json"},
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            data = json.load(r)
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:200]
-        raise RuntimeError(f"{provider}: HTTP {e.code} — {detail}") from e
-    except Exception as e:
-        raise RuntimeError(f"{provider}: {type(e).__name__} — {e}") from e
+    # 个别厂商的"未开通/未生效"是**暂时性**的（火山方舟节点传播延迟：
+    # 同一模型同一地域，两次请求会一次 404 ModelNotOpen、一次成功）。
+    # 只对注册表里显式声明的 retry_codes 重试，其余错误立刻抛出——
+    # 无限重试会把真正的配置错误藏起来。
+    retry_codes = cfg.get("retry_codes") or []
+    attempts = cfg.get("retry_times", 1) if retry_codes else 1
+    delay = cfg.get("retry_delay", 2)
+
+    last_err = None
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:200]
+            retryable = any(c in detail for c in retry_codes)
+            if retryable and attempt + 1 < attempts:
+                last_err = RuntimeError(f"{provider}: HTTP {e.code} — {detail}")
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f"{provider}: HTTP {e.code} — {detail}") from e
+        except Exception as e:
+            raise RuntimeError(f"{provider}: {type(e).__name__} — {e}") from e
+    else:
+        raise last_err or RuntimeError(f"{provider}: 重试 {attempts} 次仍失败")
 
     try:
         msg = data["choices"][0]["message"]
