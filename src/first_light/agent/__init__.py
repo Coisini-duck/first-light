@@ -28,9 +28,11 @@ from typing import Dict, List, Optional
 PROVIDERS: Dict[str, dict] = {
     "deepseek": {
         "base_url": "https://api.deepseek.com/v1",
+        # deepseek-chat 不在 /models 返回里，但作为别名仍可用（2026-12-07 实测 200）
         "model": "deepseek-chat",
         "key_env": "DEEPSEEK_API_KEY",
-        "note": "国内直连，无需代理",
+        "console": "https://platform.deepseek.com",
+        "note": "国内直连；/models 只列 deepseek-flash / deepseek-v4-pro，但 deepseek-chat 别名有效",
     },
     "kimi": {
         "base_url": "https://api.moonshot.cn/v1",
@@ -73,11 +75,14 @@ PROVIDERS: Dict[str, dict] = {
         "note": "百度千帆，走 v2 OpenAI 兼容接口；要先开通模型",
     },
     "spark": {
-        "base_url": "https://spark-api-open.xf-yun.com/v1",
-        "model": "TBD",
+        # 2026-12-07 核官方文档（xfyun.cn/doc/spark/X2-Flash.html）：
+        # OpenAI 兼容路径是 /agent/v1（老版是 /v1，别混），模型名 spark-x
+        "base_url": "https://spark-api-open.xf-yun.com/agent/v1",
+        "model": "spark-x",
         "key_env": "SPARK_API_KEY",
-        # 讯飞鉴权是 APIKey 与 APISecret 拼成 "APIKey:APISecret"
-        "note": "讯飞星火；.env 里要写成 你的APIKey:你的APISecret（含冒号）",
+        "console": "https://console.xfyun.cn",
+        # 鉴权是 Bearer <APIPassword>，单个凭证；不是 APIKey:APISecret 拼接
+        "note": "讯飞星火 X2-flash；Authorization: Bearer <APIPassword>（控制台「服务接口认证信息」里的 APIpassword）",
     },
     "hunyuan": {
         "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
