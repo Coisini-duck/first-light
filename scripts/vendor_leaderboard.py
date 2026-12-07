@@ -18,7 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIED_DIR = ROOT / "docs" / "verified"
 
-# 聚合平台名单（与 first_light.agent.PLATFORMS 保持一致）
+# 聚合平台：代理别家模型，**不计入厂商数**（2026-12-07 用户确认口径）。
+# 记录保留，只用来证明适配层通用；不进加分表的分母也不进分子。
 PLATFORMS = {"siliconflow"}
 
 
@@ -50,22 +51,25 @@ def main() -> int:
     ok, problems = load()
 
     if args.md:
-        print("| 厂商 / 平台 | 模型 | 任务 | 结果 |")
+        print("| 厂商 | 模型 | 任务 | 结果 |")
         print("|---|---|---|---|")
         for d in ok:
-            tag = " ⚠ 聚合平台" if d["provider"] in PLATFORMS else ""
-            print(f"| {d['provider']}{tag} | `{d['model']}` | {d['task']} | ✅ {d['score']} |")
+            if d["provider"] in PLATFORMS:
+                continue
+            print(f"| {d['provider']} | `{d['model']}` | {d['task']} | ✅ {d['score']} |")
         vendors = [d for d in ok if d["provider"] not in PLATFORMS]
-        print(f"\n**厂商 {len(vendors)} 家**"
-              f"（另有聚合平台 {len(ok) - len(vendors)} 家，是否计入待确认）")
+        print(f"\n**实测通过厂商 {len(vendors)} 家**（聚合平台不计入）")
         return 0
 
     vendors = [d for d in ok if d["provider"] not in PLATFORMS]
     platforms = [d for d in ok if d["provider"] in PLATFORMS]
-    print(f"实测通过：厂商 {len(vendors)} 家 + 聚合平台 {len(platforms)} 家")
-    for d in ok:
-        tag = "  ⚠ 聚合平台，算不算独立厂商待问主办方" if d["provider"] in PLATFORMS else ""
-        print(f"  ✅ {d['provider']:12s} {d['model']:30s} {d['score']}{tag}")
+    print(f"实测通过厂商：{len(vendors)} 家")
+    for d in vendors:
+        print(f"  ✅ {d['provider']:12s} {d['model']:30s} {d['score']}")
+    if platforms:
+        print(f"\n聚合平台 {len(platforms)} 家 —— **不计入厂商数**，仅证明适配层通用：")
+        for d in platforms:
+            print(f"  · {d['provider']:12s} {d['model']:30s} {d['score']}")
     if problems:
         print(f"\n未通过 / 记录有问题：{len(problems)} 项")
         for p in problems:
