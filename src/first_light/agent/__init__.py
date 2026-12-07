@@ -80,14 +80,16 @@ PROVIDERS: Dict[str, dict] = {
         "note": "百度千帆；只测自家 ernie 系列（qn/glm/ds 都是代理，不算百度）",
     },
     "spark": {
-        # 2026-12-07 核官方文档（xfyun.cn/doc/spark/X2-Flash.html）：
-        # OpenAI 兼容路径是 /agent/v1（老版是 /v1，别混），模型名 spark-x
-        "base_url": "https://spark-api-open.xf-yun.com/agent/v1",
-        "model": "spark-x",
+        # 2026-12-07 实测：讯飞星辰 MaaS 平台（不是开放平台 console.xfyun.cn）
+        #   base_url  https://maas-api.cn-huabei-1.xf-yun.com/v1
+        #   模型名必须是全小写 spark-x2.5（写 Spark-X2.5 会 400 no category route）
+        #   鉴权 Bearer <ak-xxx>（MaaS 平台的 API Key，不是 APIPassword）
+        # 现状：调用返回 403 code=11200「lacks an active order」→ 页面上要点「开通后付费服务」
+        "base_url": "https://maas-api.cn-huabei-1.xf-yun.com/v1",
+        "model": "spark-x2.5",
         "key_env": "SPARK_API_KEY",
-        "console": "https://console.xfyun.cn",
-        # 鉴权是 Bearer <APIPassword>，单个凭证；不是 APIKey:APISecret 拼接
-        "note": "讯飞星火 X2-flash；Authorization: Bearer <APIPassword>（控制台「服务接口认证信息」里的 APIpassword）",
+        "console": "https://maas.xfyun.cn",
+        "note": "讯飞星辰 MaaS；**403 未开通后付费**（模型名 spark-x2.5 已验证正确）",
     },
     "hunyuan": {
         "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
