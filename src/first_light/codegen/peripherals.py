@@ -46,16 +46,24 @@ class AdcPlan:
 
 
 @dataclass
+class I2cPlan:
+    instance: str                       # "I2C1"
+    scl: Optional[Pin] = None
+    sda: Optional[Pin] = None
+
+
+@dataclass
 class PeripheralPlan:
     mcu: Optional[str] = None
     usarts: Dict[str, UsartPlan] = field(default_factory=dict)
     timers: Dict[str, List[TimerChannel]] = field(default_factory=dict)
     adc: Optional[AdcPlan] = None
+    i2cs: Dict[str, I2cPlan] = field(default_factory=dict)
     unknown: List[Pin] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
 
     def is_empty(self) -> bool:
-        return not (self.usarts or self.timers or self.adc)
+        return not (self.usarts or self.timers or self.adc or self.i2cs)
 
 
 # ── 检测 ────────────────────────────────────────────────────────────────
@@ -152,6 +160,16 @@ def _claim_one(plan: PeripheralPlan, pin, func: str) -> bool:
             u.rx = pin
             return True
         return False
+    if func.startswith("I2C") and "_" in func:
+        inst, role = func.split("_", 1)
+        b = plan.i2cs.setdefault(inst, I2cPlan(instance=inst))
+        if role == "SCL" and b.scl is None:
+            b.scl = pin
+            return True
+        if role == "SDA" and b.sda is None:
+            b.sda = pin
+            return True
+        return False
     if func.startswith("TIM") and "_CH" in func:
         timer, ch = func.split("_CH")
         chans = plan.timers.setdefault(timer, [])
@@ -169,7 +187,12 @@ def _claim_one(plan: PeripheralPlan, pin, func: str) -> bool:
 
 
 def _claim(plan: PeripheralPlan, pin, funcs: List[str]) -> bool:
-    """按优先级把一个引脚登记到某个外设；登记不上返回 False。"""
+    """按优先级把一个引脚登记到某个外设；登记不上返回 False。
+
+    优先级：串口 > I2C > 定时器 > ADC。
+    串口和 I2C 都是**成对使用**的（TX/RX、SCL/SDA），一旦接了就是有意为之；
+    定时器通道和 ADC 通道常常是同一个引脚顺带复用的，排后面。
+    """
     for f in funcs:
         if f.startswith("USART") and "_" in f:
             inst, role = f.split("_", 1)
@@ -179,6 +202,16 @@ def _claim(plan: PeripheralPlan, pin, funcs: List[str]) -> bool:
                 return True
             if role == "RX" and u.rx is None:
                 u.rx = pin
+                return True
+    for f in funcs:
+        if f.startswith("I2C") and "_" in f:
+            inst, role = f.split("_", 1)
+            b = plan.i2cs.setdefault(inst, I2cPlan(instance=inst))
+            if role == "SCL" and b.scl is None:
+                b.scl = pin
+                return True
+            if role == "SDA" and b.sda is None:
+                b.sda = pin
                 return True
     for f in funcs:
         if f.startswith("TIM") and "_CH" in f:
@@ -296,7 +329,18 @@ def emit_timers(plan: PeripheralPlan, freq: int = DEFAULT_TIM_FREQ,
     return "\n".join(L)
 
 
-def emit_adc(plan: PeripheralPlan, sample_cycles: str = "ADC_SAMPLETIME_55CYCLES_5") -> str:
+def emit_adc(plan: PeripheralPlan, sample_cycles: str = "ADC_SAMPLETIME_55CYCLES_5",
+             trigger: Optional[str] = None, adc_div: int = 6,
+             calibrate: bool = True) -> str:
+    """生成 ADC 初始化。
+
+    Args:
+        trigger: 硬件触发源，如 ``"T3_TRGO"``。**给了就配外部触发，不给就是软件启动**——
+            这里不做"顺手加一个"的默认值，因为触发源配错会让采样率悄悄变成别的数。
+        adc_div: ADC 预分频。F103 的 ADC 时钟上限 14 MHz，72 MHz 直连会超规；
+            默认 6 → 12 MHz（与听诊器工程一致）。
+        calibrate: 是否做上电自校准。F1 系列不做校准读数会带固定偏移。
+    """
     if plan.adc is None or not plan.adc.pins:
         return ""
     L: List[str] = []
@@ -307,17 +351,32 @@ def emit_adc(plan: PeripheralPlan, sample_cycles: str = "ADC_SAMPLETIME_55CYCLES
     L.append(f"static void MX_{inst}_Init(void)")
     L.append("{")
     L.append(f"  ADC_ChannelConfTypeDef sConfig = {{0}};")
+    L.append(f"  RCC_PeriphCLKInitTypeDef PeriphClkInit = {{0}};")
+    L.append("")
+    L.append(f"  /* ADC 时钟：{72} MHz / {adc_div} = {72 // adc_div} MHz（F103 上限 14 MHz） */")
+    L.append("  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC;")
+    L.append(f"  PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV{adc_div};")
+    L.append("  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK) { Error_Handler(); }")
+    L.append("")
+    L.append(f"  __HAL_RCC_{inst}_CLK_ENABLE();")
     L.append("")
     L.append(f"  hadc{idx}.Instance = {inst};")
-    # 采样时间 55.5 + 转换 12.5 = 68 ADC 周期；12 MHz ADC 时钟下约 5.67 µs/次
-    L.append(f"  hadc{idx}.Init.ScanConvMode = ADC_SCAN_ENABLE;")
+    L.append(f"  hadc{idx}.Init.ScanConvMode = "
+             + ("ADC_SCAN_ENABLE;" if len(plan.adc.pins) > 1 else "ADC_SCAN_DISABLE;"))
     L.append(f"  hadc{idx}.Init.ContinuousConvMode = DISABLE;")
     L.append(f"  hadc{idx}.Init.DiscontinuousConvMode = DISABLE;")
-    L.append(f"  hadc{idx}.Init.ExternalTrigConv = ADC_SOFTWARE_START;")
+    if trigger:
+        L.append(f"  hadc{idx}.Init.ExternalTrigConv = ADC_EXTERNALTRIGCONV_{trigger};")
+    else:
+        L.append(f"  hadc{idx}.Init.ExternalTrigConv = ADC_SOFTWARE_START;")
     L.append(f"  hadc{idx}.Init.DataAlign = ADC_DATAALIGN_RIGHT;")
     L.append(f"  hadc{idx}.Init.NbrOfConversion = {len(plan.adc.pins)};")
     L.append(f"  if (HAL_ADC_Init(&hadc{idx}) != HAL_OK) {{ Error_Handler(); }}")
     L.append("")
+    if calibrate:
+        L.append("  /* F1 系列必须做自校准，否则读数带固定偏移 */")
+        L.append(f"  if (HAL_ADCEx_Calibration_Start(&hadc{idx}) != HAL_OK) {{ Error_Handler(); }}")
+        L.append("")
     for rank, pin in enumerate(plan.adc.pins, start=1):
         port, num = parse_port_pin(pin.semantic_name)
         ch = _adc_channel_of(pin, port, num)
@@ -326,6 +385,82 @@ def emit_adc(plan: PeripheralPlan, sample_cycles: str = "ADC_SAMPLETIME_55CYCLES
         L.append(f"  sConfig.Rank = ADC_REGULAR_RANK_{rank};")
         L.append(f"  sConfig.SamplingTime = {sample_cycles};")
         L.append(f"  if (HAL_ADC_ConfigChannel(&hadc{idx}, &sConfig) != HAL_OK) {{ Error_Handler(); }}")
+    L.append("}")
+    L.append("")
+    return "\n".join(L)
+
+
+def emit_i2c(plan: PeripheralPlan, speed: int = 100_000) -> str:
+    """生成 I2C 初始化（主机、7 位地址、禁用双地址与通用呼叫）。"""
+    if not plan.i2cs:
+        return ""
+    L: List[str] = []
+    for inst in sorted(plan.i2cs):
+        b = plan.i2cs[inst]
+        idx = inst[-1]
+        if b.scl is not None and b.sda is None:
+            L.append(f"/* {inst}: 只找到 SCL（{b.scl.semantic_name}），SDA 缺失。 */")
+        if b.sda is not None and b.scl is None:
+            L.append(f"/* {inst}: 只找到 SDA（{b.sda.semantic_name}），SCL 缺失。 */")
+        L.append(f"I2C_HandleTypeDef hi2c{idx};")
+        L.append("")
+        L.append(f"static void MX_{inst}_Init(void)")
+        L.append("{")
+        L.append(f"  hi2c{idx}.Instance = {inst};")
+        L.append(f"  hi2c{idx}.Init.ClockSpeed = {speed};")
+        L.append(f"  hi2c{idx}.Init.DutyCycle = I2C_DUTYCYCLE_2;")
+        L.append(f"  hi2c{idx}.Init.OwnAddress1 = 0;")
+        L.append(f"  hi2c{idx}.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;")
+        L.append(f"  hi2c{idx}.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;")
+        L.append(f"  hi2c{idx}.Init.OwnAddress2 = 0;")
+        L.append(f"  hi2c{idx}.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;")
+        L.append(f"  hi2c{idx}.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;")
+        L.append(f"  if (HAL_I2C_Init(&hi2c{idx}) != HAL_OK) {{ Error_Handler(); }}")
+        L.append("}")
+        L.append("")
+    return "\n".join(L)
+
+
+def emit_timer_trigger(timer: str, hz: int, tim_clk_mhz: int = 72,
+                       preload: bool = False) -> str:
+    """生成「定时器当触发源」的初始化（TRGO=UPDATE），不是 PWM。
+
+    用途：拿它去硬件触发 ADC。听诊器工程里 TIM3 @ 50 kHz 干的就是这件事。
+    ``preload=False`` 与手写固件一致——触发源改 ARR 时希望立即生效。
+    """
+    tim_clk = tim_clk_mhz * 1_000_000
+    period = max(1, tim_clk // hz)
+    psc = 0
+    while period > 65535:
+        psc += 1
+        period = tim_clk // ((psc + 1) * hz)
+    name = timer.lower()
+    L: List[str] = []
+    L.append(f"/* {timer}: TRGO=UPDATE @ {hz} Hz → PSC={psc} ARR={period - 1}（{tim_clk_mhz} MHz） */")
+    L.append(f"TIM_HandleTypeDef h{name};")
+    L.append("")
+    L.append(f"static void MX_{timer}_Init(void)")
+    L.append("{")
+    L.append("  TIM_ClockConfigTypeDef sClockSourceConfig = {0};")
+    L.append("  TIM_MasterConfigTypeDef sMasterConfig = {0};")
+    L.append("")
+    L.append(f"  __HAL_RCC_{timer}_CLK_ENABLE();")
+    L.append("")
+    L.append(f"  h{name}.Instance = {timer};")
+    L.append(f"  h{name}.Init.Prescaler = {psc};")
+    L.append(f"  h{name}.Init.CounterMode = TIM_COUNTERMODE_UP;")
+    L.append(f"  h{name}.Init.Period = {period - 1};")
+    L.append(f"  h{name}.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;")
+    L.append(f"  h{name}.Init.AutoReloadPreload = "
+             + ("TIM_AUTORELOAD_PRELOAD_ENABLE;" if preload else "TIM_AUTORELOAD_PRELOAD_DISABLE;"))
+    L.append(f"  if (HAL_TIM_Base_Init(&h{name}) != HAL_OK) {{ Error_Handler(); }}")
+    L.append("")
+    L.append("  sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;")
+    L.append(f"  if (HAL_TIM_ConfigClockSource(&h{name}, &sClockSourceConfig) != HAL_OK) {{ Error_Handler(); }}")
+    L.append("")
+    L.append("  sMasterConfig.MasterOutputTrigger = TIM_TRGO_UPDATE;")
+    L.append("  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;")
+    L.append(f"  if (HAL_TIMEx_MasterConfigSynchronization(&h{name}, &sMasterConfig) != HAL_OK) {{ Error_Handler(); }}")
     L.append("}")
     L.append("")
     return "\n".join(L)
@@ -343,11 +478,21 @@ def emit_peripherals(pins, mcu_name: str = "STM32F103C8Tx",
                      baud: int = DEFAULT_BAUD,
                      freq: int = DEFAULT_TIM_FREQ,
                      duty: int = DEFAULT_TIM_DUTY,
-                     roles: Optional[Dict[str, str]] = None) -> str:
-    """一次性生成串口 + PWM + ADC 的初始化代码。
+                     roles: Optional[Dict[str, str]] = None,
+                     i2c_speed: int = 100_000,
+                     trigger_timers: Optional[Dict[str, int]] = None,
+                     adc_trigger: Optional[str] = None,
+                     adc_div: int = 6,
+                     calibrate: bool = True) -> str:
+    """一次性生成串口 + I2C + PWM + 触发定时器 + ADC 的初始化代码。
 
-    `roles` 指定每个引脚承担什么功能（如 ``{"PA0": "TIM2_CH1"}``）；
-    不指定则按启发式分工并在输出里提示。
+    Args:
+        roles: 指定每个引脚承担什么功能（``{"PA0": "TIM2_CH1"}``）。
+        trigger_timers: 只当触发源、不输出 PWM 的定时器，``{"TIM3": 50000}``。
+            生成顺序在 ADC 之前——触发源没配好，ADC 等的是一个永远不会来的信号。
+        adc_trigger: 传给 ADC 的外部触发源，如 ``"T3_TRGO"``；与 trigger_timers 配套。
+        adc_div: ADC 预分频，F103 用 6（12 MHz）以免超过 14 MHz 上限。
+
     MCU 型号不在支持列表里时返回明确的说明，**不产出任何代码**。
     """
     plan = detect(pins, mcu_name, roles=roles)
@@ -366,9 +511,16 @@ def emit_peripherals(pins, mcu_name: str = "STM32F103C8Tx",
 
     L: List[str] = _header(mcu_name)
     L.append("")
-    body = "\n".join(x for x in (emit_usart(plan, baud),
-                                 emit_timers(plan, freq, duty),
-                                 emit_adc(plan)) if x)
+    parts = [
+        emit_usart(plan, baud),
+        emit_i2c(plan, i2c_speed),
+        emit_timers(plan, freq, duty),
+    ]
+    for timer, hz in sorted((trigger_timers or {}).items()):
+        parts.append(emit_timer_trigger(timer, hz))
+    parts.append(emit_adc(plan, trigger=adc_trigger, adc_div=adc_div, calibrate=calibrate))
+
+    body = "\n".join(x for x in parts if x)
     L.append(body)
     if plan.unknown:
         names = ", ".join((p.semantic_name or "?") for p in plan.unknown)
@@ -384,6 +536,11 @@ def claimed_pins(plan: PeripheralPlan) -> List[Pin]:
             out.append(u.tx)
         if u.rx is not None:
             out.append(u.rx)
+    for b in plan.i2cs.values():
+        if b.scl is not None:
+            out.append(b.scl)
+        if b.sda is not None:
+            out.append(b.sda)
     for chans in plan.timers.values():
         for c in chans:
             if c.pin is not None:
@@ -399,6 +556,9 @@ def summarize(plan: PeripheralPlan) -> str:
     for inst in sorted(plan.usarts):
         u = plan.usarts[inst]
         bits.append(f"{inst}({'TX' if u.tx else ''}{'+' if u.tx and u.rx else ''}{'RX' if u.rx else ''})")
+    for inst in sorted(plan.i2cs):
+        b = plan.i2cs[inst]
+        bits.append(f"{inst}({'SCL' if b.scl else ''}{'+' if b.scl and b.sda else ''}{'SDA' if b.sda else ''})")
     for timer in sorted(plan.timers):
         chans = sorted(c.channel for c in plan.timers[timer])
         bits.append(f"{timer}(" + ",".join(f"CH{c}" for c in chans) + ")")

@@ -115,12 +115,15 @@ def emit_selfcheck(pins) -> str:
 # 后者的正确性依赖 MCU 功能表，风险更高，隔离出来便于单独测试与审视。
 from .peripherals import (        # noqa: E402
     AdcPlan,
+    I2cPlan,
     PeripheralPlan,
     TimerChannel,
     UsartPlan,
     claimed_pins,
     detect,
     emit_adc,
+    emit_i2c,
+    emit_timer_trigger,
     emit_peripherals,
     emit_timers,
     emit_usart,
@@ -130,6 +133,7 @@ from .peripherals import (        # noqa: E402
 __all__ = [
     "emit_gpio_init", "emit_selfcheck",
     "detect", "claimed_pins", "emit_peripherals", "emit_usart", "emit_timers", "emit_adc",
+    "emit_i2c", "emit_timer_trigger",
     "summarize",
-    "PeripheralPlan", "UsartPlan", "TimerChannel", "AdcPlan",
+    "PeripheralPlan", "UsartPlan", "TimerChannel", "AdcPlan", "I2cPlan",
 ]

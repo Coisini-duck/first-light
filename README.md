@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 84 passed
+python -m pytest tests -q        # 96 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -138,7 +138,7 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
 > 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
 > 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
-> 并有 4 个测试（84 项里）钉住这个契约。
+> 并有 4 个测试（96 项里）钉住这个契约。
 
 **没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
 （`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
@@ -209,6 +209,52 @@ python scripts/check_compile_peripherals.py --project E:/MCU/projects/F103_Diag
 
 否则 `MX_GPIO_Init` 会把 PA9 配成普通输入，调用顺序稍有变化就覆盖掉 `HAL_UART_Init` 的复用配置。
 
+### 与真实固件逐项对照（2026-12-08）
+
+光编过不算数，还得和**已经烧进板子跑通的固件**对一遍。
+
+```bash
+python scripts/verify_against_firmware.py --project E:/MCU/projects/F103_Diag
+```
+
+做法：把生成代码的符号加 `FL_` 前缀，和手写版编进**同一个 elf**，再用 objdump 比 HAL 调用序列。
+
+```
+链接成功（手写版 + 生成版共存于同一个 elf）
+    text   23100   data 120   bss 3736
+
+函数                     手写调用  生成调用   结论
+MX_TIM2_Init                10       10     一致
+MX_ADC1_Init                 8        8     一致
+MX_USART1_UART_Init          2        2     一致
+MX_I2C1_Init                 2        2     一致
+MX_TIM3_Init                 6        6     一致
+HAL 调用序列一致：5 个 / 不符 0 个
+```
+
+参数对照：
+
+| 函数 | 结果 |
+|---|---|
+| ADC1 | **完全一致**（55.5 周期采样 / T3_TRGO 触发 / DIV6 时钟 / 自校准） |
+| USART1 | **完全一致**（115200 8N1） |
+| I2C1 | **完全一致**（100 kHz 7 位地址） |
+| TIM2 | 频率相同（1000 Hz），分频选择不同 |
+| TIM3 | 频率相同（50 kHz），分频选择不同 |
+
+#### 分频差异是设计取舍，不是错误
+
+| | 手写版 | 生成版 | 结果 |
+|---|---|---|---|
+| TIM2 1 kHz | PSC=71 / ARR=999 | PSC=1 / ARR=35999 | 都是 1000 Hz |
+| TIM3 50 kHz | PSC=71 / ARR=19 | PSC=0 / ARR=1439 | 都是 50000 Hz |
+| 占空比分辨率 | 1000 步 | 36000 步 | 生成版高 36 倍 |
+
+**手写版固定 PSC=71 是有原因的**：它的 `PWM_Apply()` 要在运行时改频率和占空比，
+固定分频只需改 ARR/CCR，改一次生效一次。生成版追求单点精度，用最小分频换最高分辨率。
+
+两种都对，取舍不同。**这条写进了 README，因为它是真的工程判断，不是参数抄错。**
+
 ### 端到端：生成一个客户端能打开的 .eprj3（原理图 + PCB + 布线）
 
 引脚 → 代码只是半条链。往上走一层，可以生成**完整的 EDA 工程**：
@@ -269,11 +315,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-84 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+96 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 84 passed
+python -m pytest tests -q        # 96 passed
 ```
 
 ## 支持的模型厂商

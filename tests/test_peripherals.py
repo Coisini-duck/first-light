@@ -189,3 +189,93 @@ def test_gpio_skips_pins_claimed_by_peripherals():
     assert "GPIO_PIN_0;" not in code        # PA0 归 TIM2_CH1
     assert "GPIO_PIN_9;" not in code        # PA9 归 USART1_TX
     assert "GPIO_PIN_13;" in code           # PC13 仍是普通 IO
+
+
+# ── I2C / 触发定时器 / ADC 增强（2026-12-08 晚）─────────────────────────
+
+def test_i2c_detected_from_pin_functions():
+    pins = [_pin("PB6"), _pin("PB7")]
+    plan = codegen.detect(pins, roles={"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"})
+    assert "I2C1" in plan.i2cs
+    b = plan.i2cs["I2C1"]
+    assert b.scl is not None and b.scl.semantic_name == "PB6"
+    assert b.sda is not None and b.sda.semantic_name == "PB7"
+
+
+def test_i2c_emit_defaults():
+    plan = codegen.detect([_pin("PB6"), _pin("PB7")],
+                          roles={"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"})
+    code = codegen.emit_i2c(plan)
+    assert "static void MX_I2C1_Init(void)" in code
+    assert "hi2c1.Init.ClockSpeed = 100000;" in code
+    assert "I2C_ADDRESSINGMODE_7BIT" in code
+    assert "I2C_DUALADDRESS_DISABLE" in code
+
+
+def test_i2c_speed_parameterized():
+    plan = codegen.detect([_pin("PB6"), _pin("PB7")],
+                          roles={"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"})
+    assert "ClockSpeed = 400000;" in codegen.emit_i2c(plan, speed=400_000)
+
+
+def test_timer_trigger_50khz_matches_frequency():
+    """50 kHz：72 MHz / 1440 = 50000，PSC 用 0 保持最高分辨率。"""
+    code = codegen.emit_timer_trigger("TIM3", 50_000)
+    assert "htim3.Init.Prescaler = 0;" in code
+    assert "htim3.Init.Period = 1439;" in code
+    assert "TIM_TRGO_UPDATE" in code
+    assert "TIM_AUTORELOAD_PRELOAD_DISABLE" in code      # 与手写固件一致
+
+
+def test_timer_trigger_opens_prescaler_when_period_too_big():
+    """1 Hz 的周期远超 16 位 ARR，必须开分频。"""
+    code = codegen.emit_timer_trigger("TIM4", 1)
+    assert "Prescaler = 0;" not in code
+
+
+def test_adc_external_trigger():
+    plan = codegen.detect([_pin("PA1")], roles={"PA1": "ADC1_IN1"})
+    code = codegen.emit_adc(plan, trigger="T3_TRGO")
+    assert "ADC_EXTERNALTRIGCONV_T3_TRGO;" in code
+    assert "ADC_SOFTWARE_START" not in code
+
+
+def test_adc_software_start_by_default():
+    plan = codegen.detect([_pin("PA1")], roles={"PA1": "ADC1_IN1"})
+    assert "ADC_SOFTWARE_START;" in codegen.emit_adc(plan)
+
+
+def test_adc_clock_and_calibration():
+    plan = codegen.detect([_pin("PA1")], roles={"PA1": "ADC1_IN1"})
+    code = codegen.emit_adc(plan)
+    assert "RCC_ADCPCLK2_DIV6;" in code            # 12 MHz，不超 14 MHz 上限
+    assert "HAL_ADCEx_Calibration_Start" in code   # F1 必须校准
+    assert "ADC_SCAN_DISABLE;" in code             # 单通道不扫描
+
+
+def test_adc_scan_enabled_for_multi_channel():
+    plan = codegen.detect([_pin("PA1"), _pin("PA4")],
+                          roles={"PA1": "ADC1_IN1", "PA4": "ADC1_IN4"})
+    assert "ADC_SCAN_ENABLE;" in codegen.emit_adc(plan)
+
+
+def test_emit_peripherals_orders_trigger_before_adc():
+    """触发源必须在 ADC 之前初始化，否则 ADC 等一个永远不来的信号。"""
+    pins = [_pin("PA1"), _pin("PA9"), _pin("PA10")]
+    code = codegen.emit_peripherals(
+        pins, roles={"PA1": "ADC1_IN1", "PA9": "USART1_TX", "PA10": "USART1_RX"},
+        trigger_timers={"TIM3": 50_000}, adc_trigger="T3_TRGO")
+    assert code.index("MX_TIM3_Init") < code.index("MX_ADC1_Init")
+
+
+def test_summary_includes_i2c():
+    plan = codegen.detect([_pin("PB6"), _pin("PB7")],
+                          roles={"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"})
+    assert "I2C1(SCL+SDA)" in codegen.summarize(plan)
+
+
+def test_claimed_pins_includes_i2c():
+    plan = codegen.detect([_pin("PB6"), _pin("PB7")],
+                          roles={"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"})
+    names = {p.semantic_name for p in codegen.claimed_pins(plan)}
+    assert names == {"PB6", "PB7"}
