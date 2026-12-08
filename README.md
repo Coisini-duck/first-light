@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 96 passed
+python -m pytest tests -q        # 98 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -138,7 +138,7 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
 > 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
 > 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
-> 并有 4 个测试（96 项里）钉住这个契约。
+> 并有 4 个测试（98 项里）钉住这个契约。
 
 **没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
 （`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
@@ -255,6 +255,40 @@ HAL 调用序列一致：5 个 / 不符 0 个
 
 两种都对，取舍不同。**这条写进了 README，因为它是真的工程判断，不是参数抄错。**
 
+
+### 真机闭环：生成代码替换手写固件（2026-12-08 22:45）
+
+编译期等价只是一半。这一版把生成的 5 个外设初始化**真的换进固件、烧进板子**：
+
+```bash
+python scripts/make_replaced_firmware.py --project E:/MCU/projects/F103_Diag
+# → replaced.hex 61,282 字节
+ST-LINK_CLI.exe -c SWD -P replaced.hex -V -Rst
+# Verification...OK  Checksum: 0x0020B868
+```
+
+| 项 | 指令 | 实测 | |
+|---|---|---|---|
+| USART1 | `CMD:INFO` | `INFO:PWM=1000/50 BAUD=115200` | ✅ |
+| TIM2+ADC 1 kHz | `CMD:PWM:1000:50` | 1000.0 Hz / 51.2% / 摆幅 4095 | ✅ |
+| TIM2+ADC 3 kHz | `CMD:PWM:3000:80` | 3000.0 Hz / 79.9% / 摆幅 4091 | ✅ |
+| TIM2+ADC 500 Hz | `CMD:PWM:500:25` | 500.0 Hz / 24.4% / 摆幅 4095 | ✅ |
+| I2C1 扫描 | `CMD:SCAN` | 112 NACK + `I2C:END` | ✅ |
+
+**5/5 通过，行为与手写版一致。**
+
+#### 第一次烧录是失败的——这个坑值得记住
+
+第一版固件串口全通、命令全 OK，但 `CMD:SAMPLE` 采回来全是 0–16。
+根因：生成的 `MX_TIM2_Init` 少了一行 `__HAL_RCC_TIM2_CLK_ENABLE();`，
+时钟没开 → 寄存器写入无效 → PWM 无输出 → ADC 采到 0 V。
+
+**编译通过、链接成功、烧录校验 OK、HAL 调用序列与手写版完全一致**——全都发现不了。
+只有上板采样才暴露。已固化为回归测试
+`test_pwm_timer_opens_its_clock` / `test_trigger_timer_opens_its_clock`。
+
+完整记录见 [docs/验收_生成代码上岗_20261208.md](docs/验收_生成代码上岗_20261208.md)。
+
 ### 端到端：生成一个客户端能打开的 .eprj3（原理图 + PCB + 布线）
 
 引脚 → 代码只是半条链。往上走一层，可以生成**完整的 EDA 工程**：
@@ -315,11 +349,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-96 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+98 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 96 passed
+python -m pytest tests -q        # 98 passed
 ```
 
 ## 支持的模型厂商

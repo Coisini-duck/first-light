@@ -279,3 +279,15 @@ def test_claimed_pins_includes_i2c():
                           roles={"PB6": "I2C1_SCL", "PB7": "I2C1_SDA"})
     names = {p.semantic_name for p in codegen.claimed_pins(plan)}
     assert names == {"PB6", "PB7"}
+
+
+def test_pwm_timer_opens_its_clock():
+    """真机踩过的坑：少了 __HAL_RCC_TIMx_CLK_ENABLE()，寄存器写不进去，
+    PWM 一点输出都没有，但编译、链接、烧录全部正常——只有上板采样才看得出来。"""
+    code = codegen.emit_peripherals([_pin("PA0")], roles={"PA0": "TIM2_CH1"})
+    assert "__HAL_RCC_TIM2_CLK_ENABLE();" in code
+
+
+def test_trigger_timer_opens_its_clock():
+    code = codegen.emit_timer_trigger("TIM3", 50_000)
+    assert "__HAL_RCC_TIM3_CLK_ENABLE();" in code

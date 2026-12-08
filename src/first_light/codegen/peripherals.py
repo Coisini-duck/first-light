@@ -299,6 +299,8 @@ def emit_timers(plan: PeripheralPlan, freq: int = DEFAULT_TIM_FREQ,
         L.append(f"  TIM_MasterConfigTypeDef sMasterConfig = {{0}};")
         L.append(f"  TIM_OC_InitTypeDef sConfigOC = {{0}};")
         L.append("")
+        L.append(f"  __HAL_RCC_{timer}_CLK_ENABLE();")
+        L.append("")
         L.append(f"  h{timer.lower()}.Instance = {timer};")
         L.append(f"  h{timer.lower()}.Init.Prescaler = {psc};")
         L.append(f"  h{timer.lower()}.Init.CounterMode = TIM_COUNTERMODE_UP;")
