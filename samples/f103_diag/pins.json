@@ -1,0 +1,9 @@
+[
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "2",  "name": "PC13", "x": 0, "y": 0, "dir": "right", "net": "LED_PC13"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "10", "name": "PA0",  "x": 0, "y": 0, "dir": "right", "net": "PWM_OUT"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "11", "name": "PA1",  "x": 0, "y": 0, "dir": "right", "net": "ADC_IN"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "30", "name": "PA9",  "x": 0, "y": 0, "dir": "right", "net": "UART1_TX"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "31", "name": "PA10", "x": 0, "y": 0, "dir": "right", "net": "UART1_RX"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "47", "name": "VSS",  "x": 0, "y": 0, "dir": "down",  "net": "GND"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "48", "name": "VDD",  "x": 0, "y": 0, "dir": "up",    "net": "3V3"}
+]

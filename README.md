@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 52 passed
+python -m pytest tests -q        # 71 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -138,19 +138,85 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
 > 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
 > 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
-> 并有 4 个测试（52 项里）钉住这个契约。
+> 并有 4 个测试（71 项里）钉住这个契约。
 
 **没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
 （`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
 
-## 验收表
+### 外设初始化生成（串口 / 定时器 PWM / ADC）
 
-逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-52 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+GPIO 之外，还能生成 USART、TIM PWM、ADC 的初始化代码。命令：
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 52 passed
+# 真实案例：听诊器工程（STM32F103C8T6）
+python scripts/demo_f103_diag.py
+```
+
+输出示例（`samples/f103_diag/pins.json`）：
+
+```
+== 识别结果 ==
+   USART1(TX+RX) TIM2(CH1) ADC1(1 通道)
+   未识别： PC13, VSS, VDD
+```
+
+**关键设计：引脚角色要人指定，工具不猜。**
+
+一块板子上 `PA0` 既可以是 TIM2_CH1（PWM 输出），也可以是 ADC1_IN0（模拟输入）。
+光看引脚名推不出来，所以有 `roles`：
+
+```python
+codegen.emit_peripherals(pins, mcu_name="STM32F103C8Tx",
+                         roles={"PA0": "TIM2_CH1", "PA1": "ADC1_IN1",
+                                "PA9": "USART1_TX", "PA10": "USART1_RX"},
+                         baud=115200, freq=1000, duty=50)
+```
+
+- 指定了引脚不支持的功能 → 进 `unknown` 并写明原因，**不会偷偷换一个凑数**
+- 不指定（走启发式）→ 生成结果附 `notes`，提示该引脚还有别的用途
+- 引脚→功能的对应关系来自 **MCU 功能表**（`src/first_light/mcu/`），来自数据手册，
+  不是解析出来的；表里没有的型号**一行代码都不生成**
+
+### 时间参数是算出来的
+
+TIM 的 `PSC/ARR/CCR` 按目标频率实算，不是写死的：
+
+| 目标 | PSC | ARR | CCR | 与手写固件对比 |
+|---|---|---|---|---|
+| 1000 Hz / 50% | 1 | 35999 | 18000 | ✅ 与听诊器 `MX_TIM2_Init` 完全一致 |
+| 3000 Hz / 80% | 0 | 23999 | 19200 | ✅ |
+
+### 编译校验（真编译器，不是「看起来对」）
+
+```bash
+export PYTHONPATH=src
+python scripts/check_compile_peripherals.py --project E:/MCU/projects/F103_Diag
+# 编译通过 · .o 2160 字节 · 零错误
+# 告警：无（-Wall -Wextra）
+```
+
+用 WSL 里的 `arm-none-eabi-gcc 13.2.1` + 真实 CubeMX HAL 头文件，
+`STM32F103xB` / `USE_HAL_DRIVER` 宏齐全，`-c` 编译不链接。
+
+### GPIO 与外设不打架
+
+串口/定时器/ADC 的引脚会被 GPIO 生成器**跳过**：
+
+```c
+/* 已由外设初始化接管，此处不重复配置（4 个）：PA0, PA1, PA9, PA10 */
+```
+
+否则 `MX_GPIO_Init` 会把 PA9 配成普通输入，调用顺序稍有变化就覆盖掉 `HAL_UART_Init` 的复用配置。
+
+## 验收表
+
+逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
+71 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+
+```bash
+export PYTHONPATH=src
+python -m pytest tests -q        # 71 passed
 ```
 
 ## 支持的模型厂商

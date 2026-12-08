@@ -21,14 +21,25 @@ def _mode_of(net: str) -> str:
     return "GPIO_MODE_OUTPUT_PP" if _OUTPUT_HINT.search(net or "") else "GPIO_MODE_INPUT"
 
 
-def emit_gpio_init(pins, mcu_name: str = "MCU") -> str:
+def _pkey(p):
+    return (p.designator, p.number)
+
+
+def emit_gpio_init(pins, mcu_name: str = "MCU", exclude=None) -> str:
     """按引脚用途生成 `MX_GPIO_Init()` 函数体。
+
+    Args:
+        exclude: 已由外设初始化接管、不该在这里重复配置的引脚
+            （串口/定时器/ADC 的复用引脚）。传 `claimed_pins(plan)` 即可。
 
     没有网络名的引脚**不猜方向**，但也不静默丢弃：会在末尾列出来，
     让人知道"这些引脚被识别到了、只是缺网络名"，而不是以为脚本没读到。
     """
-    usable = [p for p in pins if p.net]
-    skipped = [p for p in pins if not p.net and parse_port_pin(p.semantic_name)]
+    ex = {_pkey(p) for p in (exclude or [])}
+    usable = [p for p in pins if p.net and _pkey(p) not in ex]
+    skipped = [p for p in pins if not p.net and parse_port_pin(p.semantic_name)
+               and _pkey(p) not in ex]
+    taken = [p for p in pins if _pkey(p) in ex]
     ports = by_port(usable)
     if not ports:
         msg = ("/* 没有可用的 GPIO 引脚：未找到 MCU，"
@@ -65,6 +76,10 @@ def emit_gpio_init(pins, mcu_name: str = "MCU") -> str:
                 L.append("  GPIO_InitStruct.Pull = GPIO_PULLDOWN;")
             L.append("  HAL_GPIO_Init(GPIO%s, &GPIO_InitStruct);" % port)
             L.append("")
+    if taken:
+        names = ", ".join(p.semantic_name for p in taken)
+        L.append(f"  /* 已由外设初始化接管，此处不重复配置（{len(taken)} 个）：{names} */")
+        L.append("")
     if skipped:
         names = ", ".join(p.semantic_name for p in skipped)
         L.append(f"  /* 未生成（{len(skipped)} 个引脚无网络名，方向未知，不猜）：{names} */")
@@ -93,3 +108,28 @@ def emit_selfcheck(pins) -> str:
     head = ("| 语义名 | 端口 | 网络 | 方向 | 上电后该看到什么 |\n"
             "|---|---|---|---|---|\n")
     return head + "\n".join(rows) + "\n"
+
+
+# ── 外设初始化生成器（2026-12-08 新增）──────────────────────────────────
+# 单独放一个模块：GPIO 与「串口/定时器/ADC」的输入都是引脚表，但
+# 后者的正确性依赖 MCU 功能表，风险更高，隔离出来便于单独测试与审视。
+from .peripherals import (        # noqa: E402
+    AdcPlan,
+    PeripheralPlan,
+    TimerChannel,
+    UsartPlan,
+    claimed_pins,
+    detect,
+    emit_adc,
+    emit_peripherals,
+    emit_timers,
+    emit_usart,
+    summarize,
+)
+
+__all__ = [
+    "emit_gpio_init", "emit_selfcheck",
+    "detect", "claimed_pins", "emit_peripherals", "emit_usart", "emit_timers", "emit_adc",
+    "summarize",
+    "PeripheralPlan", "UsartPlan", "TimerChannel", "AdcPlan",
+]
