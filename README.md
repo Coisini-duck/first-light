@@ -78,29 +78,7 @@ CubeMX 从「我要用哪些外设」开始——你得先知道自己要什么�
 
 ## 快速开始
 
-```bash
-# 1. 起桥（隐藏到托盘，不弹全窗）
-"E:\lceda-pro\lceda-pro.exe" --owner
-node scripts/eda.js doctor            # 期望 connected: true
-
-# 2. 从 .eprj3 导出引脚表
-node scripts/pins.js --dir "<工程目录>" --json > pins.json
-
-# 3. 生成 GPIO 配置
-export PYTHONPATH=src
-python -c "
-from first_light.parser import load_project
-from first_light import pinmap, codegen
-prj  = load_project('pins.json')
-print(codegen.emit_gpio_init(pinmap.mcu_pins(prj)))
-"
-```
-
-## 三个可运行案例
-
-官方要求仓库至少含 3 个可运行测试案例，并写明安装步骤、运行命令与预期结果。
-
-**安装**（Python 3.9+，无第三方运行时依赖；测试需要 pytest）：
+### 环境
 
 ```bash
 git clone https://github.com/Coisini-duck/first-light.git
@@ -109,16 +87,41 @@ pip install -r requirements.txt
 export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ```
 
-| # | 案例 | 运行命令 | 预期结果 |
-|---|---|---|---|
-| 1 | **网表解析**：读 `.net` / `pins.json`，筛出 MCU 引脚 | `python -m pytest tests/test_netlist.py -q` | `7 passed` —— 解析真实 555 工程得到 34 个器件、107 个引脚 |
-| 2 | **引脚映射与代码生成**：器件引脚 → GPIO 模式 → HAL 初始化代码 | `python -m pytest tests/test_cli_pins.py -q` | `9 passed` —— 生成的 `MX_GPIO_Init` 可直接编译 |
-| 3 | **厂商适配与标准任务**：同一任务打多家模型，按回执判定 | `python -m pytest tests/test_benchmark.py tests/test_agent.py -q` | `30 passed` —— 含 T1 任务的 4/4 判定与错误重试 |
+### 先跑测试（不需要 EDA 客户端，不联网）
 
-全量回归：`python -m pytest tests -q` → `48 passed`。
+```bash
+python -m pytest tests -q        # 48 passed
+```
 
-> 案例 1、2 不需要网络和密钥；案例 3 里的适配层测试全部用 monkeypatch，也不发真实请求。
-> 真正打网络的是 `scripts/probe_providers.py`，没有密钥时它会写「缺密钥」而不是「开发中」。
+三个代表性案例与各自的预期结果见下一节。
+
+### 用自己的工程
+
+需要嘉立创EDA专业版桌面客户端（4.1.70 及以上，CLI 已内置）。
+
+```bash
+# 1. 起桥（隐藏到托盘）
+"E:\lceda-pro\lceda-pro.exe" --owner
+lceda-pro doctor                         # 期望 connected: true
+lceda-pro mode query
+
+# 2. 从工程里读引脚（脚本随仓库提供：scripts/read-pins.js）
+lceda-pro invoke --session <session-id>   --file scripts/read-pins.js   --args '{"refs":["U1","U2"]}' > pins.json
+
+# 3. 生成 GPIO 初始化代码
+python -c "
+from first_light.parser import load_project
+from first_light import pinmap, codegen
+prj = load_project('pins.json')
+print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
+"
+```
+
+> ⚠️ **仓库里的 555 样本是纯模拟板，没有 MCU。**
+> 对它的引脚表调 `mcu_pins()` 会返回空，`emit_gpio_init([])` 会输出一行说明性注释而不是编造代码。
+> 这是刻意的降级行为，有专门测试守着（`test_555_has_no_mcu_and_codegen_degrades`）。
+> 要看完整的「引脚→GPIO 代码」链路，看 `test_end_to_end_cli_json_to_gpio_code`：
+> 它把真实引脚数据改造成一块 STM32 板，走完解析、判角色、生成、断言四步。
 
 ## 验收表
 

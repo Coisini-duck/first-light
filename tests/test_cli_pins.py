@@ -1,8 +1,8 @@
 """官方 CLI 输出的解析测试。
 
 fixtures 是真机导出的：
-- `lceda_555_pins.json`    ← `node scripts/pins.js --dir <555 Blinky> --json`
-- `lceda_555_netlist.json` ← `node scripts/eda.js netlist --dir <555 Blinky> --out netlist.json`
+- `lceda_555_pins.json`    ← `lceda-pro invoke --file scripts/read-pins.js`
+- `lceda_555_netlist.json` ← `lceda-pro invoke`（netlist 类 API，见官方 easyeda-cli-skill）
 
 客户端版本 4.1.123.e61f456f，导出结果 34 器件 / 107 引脚 / 25 网络，
 与 Protel `.net` 解析出的 34 元件 / 25 网络一致。
