@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 71 passed
+python -m pytest tests -q        # 84 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -138,7 +138,7 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
 > 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
 > 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
-> 并有 4 个测试（71 项里）钉住这个契约。
+> 并有 4 个测试（84 项里）钉住这个契约。
 
 **没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
 （`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
@@ -209,14 +209,71 @@ python scripts/check_compile_peripherals.py --project E:/MCU/projects/F103_Diag
 
 否则 `MX_GPIO_Init` 会把 PA9 配成普通输入，调用顺序稍有变化就覆盖掉 `HAL_UART_Init` 的复用配置。
 
+### 端到端：生成一个客户端能打开的 .eprj3（原理图 + PCB + 布线）
+
+引脚 → 代码只是半条链。往上走一层，可以生成**完整的 EDA 工程**：
+原理图放置与连线、PCB 板框与器件位置、铜线，最后交回客户端打开。
+
+工程生成复用官方 `easyeda-eprj3` 工具链（`build.js --design design.json`），
+first-light 负责**把它的产出修成客户端认的格式**——这一步不是可选的，见下。
+
+```bash
+# 1. 生成工程（需要同目录另有 easyeda-eprj3 skill 的 node 脚本）
+node scripts/build.js --design design.json --dir out/proj
+
+# 2. 合规修复（必做，见下表）
+python -c "from first_light.eprj3 import fixup; print(fixup.finalize('out/proj'))"
+
+# 3. 官方校验（不开界面）
+python scripts/verify_eprj3.py --dir out/proj
+
+# 4. 客户端真的打开（隐藏窗口）
+lceda-pro open --path out/proj/<工程名>.eprj3 --headless true
+```
+
+#### 为什么必须做第 2 步
+
+`build.js` 自检报 **0 error、lint 100/100、DRC 100/100**，
+但客户端 4.1.123 的 `format validate` 报 **5 个 schema 错误**：
+
+| 文件 | 错误码 | 缺什么 | 修法 |
+|---|---|---|---|
+| `.epcb2` | SCHEMA_REQUIRED ×5 | PREFERENCE 缺 `preferenceConfig`；PRIMITIVE(DRC/禁止区/板框/分区) 缺 `display` | 补字段，类型来自 `doc format --class-name` |
+| `.esch2` | REF_DANGLING ×1 | 图框里的图片 `OBJ` 引用不存在的 BLOB | 清空引用，保留几何 |
+| `.esch2` | COMPANION_MISSING ×1 | SCH_PAGE 段缺 CANVAS | 按整段判定后补一行 |
+
+字段类型**不是猜的**，是问客户端问出来的：
+
+```bash
+lceda-pro doc format --class-name TPreference   # preferenceConfig: string，必填
+lceda-pro doc format --class-name TPrimitive    # display: boolean，必填
+```
+
+#### 实测结果（2026-12-08）
+
+```
+修复: {"PCB1.epcb2": {"fields": 5, "dangling_blobs": 0, "canvas": 0},
+       "P1.esch2":   {"fields": 0, "dangling_blobs": 1, "canvas": 1}}
+✓ PCB1.epcb2: error 0 · warning 0 · info 1  (244 条记录)
+✓ P1.esch2:   error 0 · warning 0 · info 1  (187 条记录)
+全部通过
+
+lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
+→ 窗口标题变为 ".../ai-resistor-link | 嘉立创EDA(专业版) - V4.1.123"（工程已载入）
+```
+
+> 还没做的：**从器件清单自动生成 design.json**（含布局与布线决策）。
+> 现在这层由人/AI 写 design.json，本项目的贡献是把「生成→合规→可打开」这条链跑通并钉住。
+> 布线与布局的工程判断仍是人的部分，工具链文档也明确要求如此。
+
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-71 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+84 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 71 passed
+python -m pytest tests -q        # 84 passed
 ```
 
 ## 支持的模型厂商
