@@ -22,11 +22,23 @@ def _mode_of(net: str) -> str:
 
 
 def emit_gpio_init(pins, mcu_name: str = "MCU") -> str:
-    """按引脚用途生成 `MX_GPIO_Init()` 函数体。"""
-    ports = by_port([p for p in pins if p.net])
+    """按引脚用途生成 `MX_GPIO_Init()` 函数体。
+
+    没有网络名的引脚**不猜方向**，但也不静默丢弃：会在末尾列出来，
+    让人知道"这些引脚被识别到了、只是缺网络名"，而不是以为脚本没读到。
+    """
+    usable = [p for p in pins if p.net]
+    skipped = [p for p in pins if not p.net and parse_port_pin(p.semantic_name)]
+    ports = by_port(usable)
     if not ports:
-        return ("/* 没有可用的 GPIO 引脚：未找到 MCU，"
-                "或 MCU 引脚的语义名里不含端口信息（PA0/PB1…）。 */\n")
+        msg = ("/* 没有可用的 GPIO 引脚：未找到 MCU，"
+               "或 MCU 引脚的语义名里不含端口信息（PA0/PB1…）。 */\n")
+        if skipped:
+            names = ", ".join(p.semantic_name for p in skipped)
+            msg += ("/* 另有 %d 个端口引脚被识别到，但读不到网络名（%s），无法判断方向。\n"
+                    "   检查 read-pins.js 输出的 net 字段是否有值；或改用 .net 网表输入。 */\n"
+                    % (len(skipped), names))
+        return msg
 
     L: List[str] = []
     L.append(f"/* 由 first-light 从网表自动生成 · 目标 {mcu_name} */")
@@ -53,6 +65,10 @@ def emit_gpio_init(pins, mcu_name: str = "MCU") -> str:
                 L.append("  GPIO_InitStruct.Pull = GPIO_PULLDOWN;")
             L.append("  HAL_GPIO_Init(GPIO%s, &GPIO_InitStruct);" % port)
             L.append("")
+    if skipped:
+        names = ", ".join(p.semantic_name for p in skipped)
+        L.append(f"  /* 未生成（{len(skipped)} 个引脚无网络名，方向未知，不猜）：{names} */")
+        L.append("")
     L.append("}")
     return "\n".join(L)
 

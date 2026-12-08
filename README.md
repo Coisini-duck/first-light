@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 48 passed
+python -m pytest tests -q        # 52 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -123,14 +123,34 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 要看完整的「引脚→GPIO 代码」链路，看 `test_end_to_end_cli_json_to_gpio_code`：
 > 它把真实引脚数据改造成一块 STM32 板，走完解析、判角色、生成、断言四步。
 
+#### `pins.json` 的格式
+
+`scripts/read-pins.js` 输出**每引脚一行**的扁平数组：
+
+```json
+[{"sheet":"Schematic1/P1","ref":"U1","pin":"5","name":"BAT",
+  "x":390,"y":760,"dir":"right","net":"BAT_P"}]
+```
+
+`name`（PA0 / PC13 这类端口名）是生成 GPIO 代码的关键，**必须存在**。
+`net` 是**尽力而为**：取不到就留空串，解析器按 NC 处理，**不会猜一个网络名**。
+
+> 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
+> 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
+> 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
+> 并有 4 个测试（52 项里）钉住这个契约。
+
+**没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
+（`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
+
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-48 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+52 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 48 passed
+python -m pytest tests -q        # 52 passed
 ```
 
 ## 支持的模型厂商

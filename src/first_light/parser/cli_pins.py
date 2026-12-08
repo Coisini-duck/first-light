@@ -25,23 +25,59 @@ from typing import Dict, List, Optional
 from .esch2 import Pin, Project
 
 
+def _flatten_pins(raw: List[dict]) -> List[dict]:
+    """把两种 pins JSON 统一成「每引脚一行」。
+
+    形态 A —— **当前 `scripts/read-pins.js` 的输出**（按器件分组）::
+
+        [{"ref":"U1","id":"...","pins":[{"number":"5","name":"BAT","x":390,"y":760}]}]
+
+    形态 B —— 早期 `pins.js --json` 的输出（每引脚一行）::
+
+        [{"sheet":"Schematic1/P1","ref":"U1","pin":"5","name":"BAT","x":390,"y":760,"net":"BAT_P"}]
+
+    形态 A 里引脚名与位号齐全，**但没有网络名**——够生成「引脚→端口」映射，
+    不够做连通性校验。两形态都必须能吃，否则 README 的快速开始会静默产出空工程。
+    """
+    flat: List[dict] = []
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        nested = row.get("pins")
+        if isinstance(nested, list):
+            ref = str(row.get("ref", "")).strip()
+            for p in nested:
+                if not isinstance(p, dict):
+                    continue
+                flat.append({
+                    "sheet": row.get("sheet"),
+                    "ref": ref,
+                    "pin": p.get("number", p.get("pin")),
+                    "name": p.get("name", p.get("pinName")),
+                    "x": p.get("x"),
+                    "y": p.get("y"),
+                    "dir": p.get("dir"),
+                    "net": p.get("net") or p.get("netName"),
+                })
+        else:
+            flat.append(row)
+    return flat
+
+
 def load_pins_json(path: str) -> Project:
-    """吃 `pins.js --json` 的输出。
+    """吃 `read-pins.js` / `pins.js --json` 的输出。
 
-    输入形如::
-
-        [{"sheet":"Schematic1/P1","ref":"U1","pin":"5","name":"BAT",
-          "x":390,"y":760,"dir":"right","net":"BAT_P"}, ...]
+    两种形态都接受，见 :func:`_flatten_pins`。
 
     `net` 为空串表示该引脚未连（NC），保留 None 而不是猜一个网络名。
     """
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, list):
-        raise ValueError("pins.js --json 的输出应当是数组；请确认没有传 --dir 之外多余的参数")
+        raise ValueError("pins JSON 的顶层应当是数组；请确认没有传多余的参数")
 
     pins: List[Pin] = []
     seen_parts: Dict[str, dict] = {}
-    for row in raw:
+    for row in _flatten_pins(raw):
         ref = str(row.get("ref", "")).strip()
         num = str(row.get("pin", "")).strip()
         if not ref or not num:

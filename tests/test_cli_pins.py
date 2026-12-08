@@ -117,3 +117,88 @@ def test_end_to_end_cli_json_to_gpio_code(tmp_path):
     assert "GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;" in code
     # PA0 接按键 → 输入
     assert "GPIO_PIN_0;\n  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;" in code
+
+
+# ── read-pins.js 的两种输出形态（2026-12-08）─────────────────────────────
+# 背景：scripts/read-pins.js 一度改成按器件分组的嵌套结构，而 load_pins_json
+# 只认扁平结构，导致 README 快速开始静默产出空工程。解析器现在两种都吃。
+
+def _nested_shape():
+    """read-pins.js（按器件分组）的输出形态。"""
+    return [
+        {"ref": "U1", "id": "prim-1", "pins": [
+            {"number": "1", "name": "PA0", "x": 100, "y": 200},
+            {"number": "2", "name": "PA1", "x": 110, "y": 200},
+            {"number": "3", "name": "PC13", "x": 120, "y": 200},
+        ]},
+    ]
+
+
+def _flat_shape():
+    """早期 pins.js --json（每引脚一行）的输出形态。"""
+    return [
+        {"sheet": "S1/P1", "ref": "U1", "pin": "1", "name": "PA0",
+         "x": 100, "y": 200, "dir": "right", "net": "LED_A"},
+        {"sheet": "S1/P1", "ref": "U1", "pin": "2", "name": "PA1",
+         "x": 110, "y": 200, "dir": "right", "net": ""},
+        {"sheet": "S1/P1", "ref": "U1", "pin": "3", "name": "PC13",
+         "x": 120, "y": 200, "dir": "right", "net": "KEY"},
+    ]
+
+
+def test_nested_read_pins_shape_is_accepted(tmp_path):
+    """新版 read-pins.js 的嵌套结构必须能解析，否则 README 快速开始是空的。"""
+    p = tmp_path / "nested.json"
+    p.write_text(json.dumps(_nested_shape(), ensure_ascii=False), encoding="utf-8")
+
+    prj = load_pins_json(str(p))
+    assert len(prj.pins) == 3
+    assert {x.semantic_name for x in prj.pins} == {"PA0", "PA1", "PC13"}
+    assert {x.number for x in prj.pins} == {"1", "2", "3"}
+    assert {x.designator for x in prj.pins} == {"U1"}
+
+    # 嵌套结构没有网络名 → net 一律 None，不猜
+    assert all(x.net is None for x in prj.pins)
+
+    # 仍然能认出 MCU 并生成代码
+    pins = pinmap.mcu_pins(prj)
+    assert {x.semantic_name for x in pins} == {"PA0", "PA1", "PC13"}
+
+
+def test_flat_and_nested_shapes_agree(tmp_path):
+    """两种形态解析出的引脚集合必须一致（除了 net）。"""
+    a = tmp_path / "flat.json"
+    a.write_text(json.dumps(_flat_shape(), ensure_ascii=False), encoding="utf-8")
+    b = tmp_path / "nested.json"
+    b.write_text(json.dumps(_nested_shape(), ensure_ascii=False), encoding="utf-8")
+
+    flat = load_pins_json(str(a))
+    nested = load_pins_json(str(b))
+    key = lambda prj: {(x.designator, x.number, x.semantic_name) for x in prj.pins}
+    assert key(flat) == key(nested)
+
+
+def test_codegen_does_not_silently_drop_pins_without_net(tmp_path):
+    """无网络名的引脚不猜方向，但必须在注释里点名，不能静默消失。"""
+    p = tmp_path / "nested.json"
+    p.write_text(json.dumps(_nested_shape(), ensure_ascii=False), encoding="utf-8")
+    prj = load_pins_json(str(p))
+    code = codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name="STM32F103C8Tx")
+
+    # 一个都生成不出来时，也要说明"识别到了但没有网络名"
+    assert "没有可用的 GPIO 引脚" in code
+    assert "3 个端口引脚被识别到" in code
+    assert "PA0" in code and "PC13" in code
+
+
+def test_codegen_lists_skipped_pins_when_some_have_net(tmp_path):
+    """部分引脚有网络名时，其余引脚也要在末尾列出。"""
+    rows = _flat_shape()          # PA0=LED_A, PA1='', PC13=KEY
+    p = tmp_path / "mixed.json"
+    p.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    prj = load_pins_json(str(p))
+    code = codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name="STM32F103C8Tx")
+
+    assert "GPIO_InitStruct.Pin = GPIO_PIN_0;" in code     # PA0 → LED_A 输出
+    assert "未生成（1 个引脚无网络名" in code
+    assert "PA1" in code
