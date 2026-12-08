@@ -1,7 +1,7 @@
 # 首板点亮 · First Light
 
 > 从嘉立创 EDA 工程到板子跑起来
-> 参赛话题：`#嘉立创EDA AI生态热身赛`
+> 参赛话题：`#嘉立创EDA CLI API AI硬件开发工具生态热身赛`
 
 ---
 
@@ -96,14 +96,38 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj)))
 "
 ```
 
+## 三个可运行案例
+
+官方要求仓库至少含 3 个可运行测试案例，并写明安装步骤、运行命令与预期结果。
+
+**安装**（Python 3.9+，无第三方运行时依赖；测试需要 pytest）：
+
+```bash
+git clone https://github.com/Coisini-duck/first-light.git
+cd first-light
+pip install -r requirements.txt
+export PYTHONPATH=src        # Windows: set PYTHONPATH=src
+```
+
+| # | 案例 | 运行命令 | 预期结果 |
+|---|---|---|---|
+| 1 | **网表解析**：读 `.net` / `pins.json`，筛出 MCU 引脚 | `python -m pytest tests/test_netlist.py -q` | `7 passed` —— 解析真实 555 工程得到 34 个器件、107 个引脚 |
+| 2 | **引脚映射与代码生成**：器件引脚 → GPIO 模式 → HAL 初始化代码 | `python -m pytest tests/test_cli_pins.py -q` | `9 passed` —— 生成的 `MX_GPIO_Init` 可直接编译 |
+| 3 | **厂商适配与标准任务**：同一任务打多家模型，按回执判定 | `python -m pytest tests/test_benchmark.py tests/test_agent.py -q` | `30 passed` —— 含 T1 任务的 4/4 判定与错误重试 |
+
+全量回归：`python -m pytest tests -q` → `48 passed`。
+
+> 案例 1、2 不需要网络和密钥；案例 3 里的适配层测试全部用 monkeypatch，也不发真实请求。
+> 真正打网络的是 `scripts/probe_providers.py`，没有密钥时它会写「缺密钥」而不是「开发中」。
+
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-18 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+48 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 18 passed
+python -m pytest tests -q        # 48 passed
 ```
 
 ## 支持的模型厂商
@@ -185,7 +209,7 @@ python scripts/vendor_leaderboard.py
 - 赛事：嘉立创 EDA AI 驱动硬件开发工具生态热身赛
 - 赛道：AI Agent
 - 项目：首板点亮：从工程到板子跑起来
-- 话题：`#嘉立创EDA AI生态热身赛`
+- 话题：`#嘉立创EDA CLI API AI硬件开发工具生态热身赛`
 
 ## 许可
 
