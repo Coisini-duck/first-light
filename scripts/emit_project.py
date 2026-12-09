@@ -45,7 +45,7 @@ def main() -> int:
     ap.add_argument("--pins", required=True)
     ap.add_argument("--sdk", required=True, help="含 Drivers/ 与 Core/Startup 的 CubeMX 工程目录")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--mcu", default="STM32F103C8Tx")
+    ap.add_argument("--mcu", default=None, help="不给则按网表器件型号自动识别")
     ap.add_argument("--llm", default=None, help="厂商名；给了就让模型判规则认不出的引脚")
     ap.add_argument("--build", action="store_true", help="生成后调用 make 编译")
     args = ap.parse_args()
@@ -55,6 +55,9 @@ def main() -> int:
                         use_llm=args.llm)
 
     print(f"输出目录   : {info['out']}")
+    print(f"目标型号   : {info.get('target')} —— {info.get('target_note')}")
+    if info.get("package_problems"):
+        print(f"⚠️ 封装问题 : {'; '.join(info['package_problems'][:5])}")
     print(f"引脚/器件  : {info['pins']} / {info['parts']}")
     print(f"识别外设   : {info['peripherals']}")
     print(f"外设占用脚 : {', '.join(info['claimed']) or '（无）'}")

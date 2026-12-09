@@ -96,7 +96,7 @@ def main() -> int:
     ap.add_argument("--pins", required=True)
     ap.add_argument("--sdk", required=True)
     ap.add_argument("--out", default="build/e2e_out")
-    ap.add_argument("--mcu", default="STM32F103C8Tx")
+    ap.add_argument("--mcu", default=None, help="不给则按网表器件型号自动识别")
     ap.add_argument("--llm", default=None)
     ap.add_argument("--flash", action="store_true", help="烧录（会覆盖板子 Flash）")
     ap.add_argument("--verify", action="store_true", help="烧录后读串口自检")
@@ -108,6 +108,9 @@ def main() -> int:
     info = emit_project(args.pins, args.sdk, str(out), mcu_name=args.mcu,
                         sdk_for_makefile=wsl_path(args.sdk), use_llm=args.llm)
     print(f"   {info['pins']} 引脚 / {info['parts']} 器件 / {info['peripherals']}")
+    print(f"   目标型号：{info.get('target')} —— {info.get('target_note')}")
+    if info.get("package_problems"):
+        print(f"   ⚠️ 封装问题：{'; '.join(info['package_problems'][:5])}")
     if info["missing"]:
         print(f"   ⚠️ SDK 缺：{', '.join(info['missing'])}")
     if info["llm"]:

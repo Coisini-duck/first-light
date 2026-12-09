@@ -149,6 +149,82 @@ GPIO 之外，还能生成 USART、TIM PWM、ADC 的初始化代码。命令：
 
 ```bash
 export PYTHONPATH=src
+# 端到端：网表 → 可编译工程 → 烧录 → 自检
+
+`codegen` 产出代码片段（粘进已有工程），`project` 产出**完整工程**（`make` 就是 hex）。
+两者都要有：片段能嵌入，工程能证明链路真的通。
+
+```bash
+python scripts/e2e.py --pins samples/f103_diag/pins.json --sdk E:/MCU/projects/F103_Diag
+# [1] 生成工程  [2] 编译  →  ✅ app.hex 147,068 字节，0 warning
+
+python scripts/e2e.py ... --flash --verify      # 加这两步才会碰板子
+```
+
+实测（WSL arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**）：
+
+| 项 | 结果 |
+|---|---|
+| text / data / bss | 48,804 / 12 / 1,796 |
+| app.hex | 147,068 字节 |
+| 编译告警 | **0** |
+
+## 生成固件带自检横幅
+
+有串口时，生成的 `main.c` 会自动把 `printf` 重定向到 USART1，上电打印：
+
+```
+[first-light] OK mcu=STM32F103C8 pins=9 periph=USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1,CH2)
+```
+
+这条横幅让脚本能自动判定"**真的在跑**"，而不是只证明"能编译"。
+
+## 自己生成复用引脚配置（关键）
+
+`emit_peripherals()` 只生成外设控制器本身，不碰 GPIO：PA9 要 `AF_PP`、
+PB6/PB7 要 `AF_OD`、ADC 脚要 `ANALOG`。不配这些，**代码能编过但外设一个都不工作**。
+所以工程生成器补了 `MX_Periph_GPIO_Init()`，并在 `MX_GPIO_Init` 里排除这些脚，
+避免 AF 配置被覆盖。
+
+## 踩过的四个坑
+
+| 坑 | 现象 | 正解 |
+|---|---|---|
+| HAL 文件名 | 找不到 `stm32f1xx_rcc.c` | 是 `stm32f1xx_hal_rcc.c` |
+| 扩展模块 | `TIMEx_*` / `HAL_RCCEx_*` 未定义 | 要编 `tim_ex.c` / `rcc_ex.c` / `adc_ex.c` |
+| SDK 的 it.c | 链接报 `hadc1` 未定义 | 它引用原工程句柄，改为自己生成最小中断实现 |
+| `make \| tail` | 编译失败却报成功 | 管道退出码是 tail 的，要 `set -o pipefail` |
+
+---
+
+# 型号识别：引脚名相同 ≠ 同一个芯片
+
+真实教训：那块四层徽章板的 MCU 引脚名是 `PA13/SWDIO`、`PA0/WKUP/ADC0`，
+和 STM32F103 一模一样，工具就按 STM32 生成了 HAL 代码。
+但网表 `PARTTYPE` 写的是 **CH32V203C8T6**——RISC-V。
+**生成 STM32 代码给它：编得过、烧不进、跑不对。**
+
+现在的行为：
+
+| 情况 | 行为 |
+|---|---|
+| `STM32F103C8 / C6 / CB`（同 die 同 LQFP48） | 生成 |
+| `STM32F103RB`（LQFP64）、`STM32F4xx` | **拒绝**，说明缺什么 |
+| `CH32V203` / `GD32F103` / `APM32` / `AT32` | **拒绝**，说明引脚兼容但库不同 |
+| 网表无 PARTTYPE（CLI 读出的 pins.json） | 按默认型号生成，但标注"⚠️ 未识别" |
+
+```console
+$ python scripts/emit_project.py --pins samples/555_badge/badge4.net --sdk ...
+无法生成：器件型号为 CH32V203C8T6：CH32V203 是 RISC-V 内核，引脚名与 STM32F103 相同
+但指令集与固件库完全不同；生成 STM32 HAL 代码能编过，却烧不进、跑不对
+如果确认要用 STM32F103 生成，加 --mcu STM32F103C8Tx 显式指定（正确性由你负责）。
+```
+
+还有封装校验：LQFP48 只引出 PA0-15 / PB0-15 / PC13-15，
+网表里出现 `PC0` 会被报出来，而不是硬生成一个不存在的脚。
+
+---
+
 # 引脚角色：禁区 → 规则 → 大模型
 
 ## 先说一个会让板子锁死的真 bug

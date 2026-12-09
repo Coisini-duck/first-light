@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import codegen
+from .mcu import detect_target, validate_package
 from .parser import load_netlist, load_pins_json
 from .pinmap import mcu_pins, parse_port_pin
 from .pinmap.roles_llm import refine
@@ -341,12 +342,36 @@ clean:
 
 
 def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
-                 mcu_name: str = "STM32F103C8Tx", sdk_for_makefile: Optional[str] = None,
-                 use_llm: Optional[str] = None) -> dict:
-    """生成完整工程。`use_llm` 传厂商名则让模型参与角色判定。"""
+                 mcu_name: Optional[str] = None, sdk_for_makefile: Optional[str] = None,
+                 use_llm: Optional[str] = None, allow_unsupported: bool = False) -> dict:
+    """生成完整工程。
+
+    `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
+    就**拒绝**，除非调用方显式 `allow_unsupported=True`——因为生成 STM32 代码给
+    RISC-V 芯片，编得过、烧不进，比报错更浪费时间。
+
+    `use_llm` 传厂商名则让模型参与角色判定。
+    """
     pins_path = str(pins_path)
     prj = (load_netlist(pins_path) if pins_path.lower().endswith(".net")
            else load_pins_json(pins_path))
+
+    detected, why, hard_block = detect_target(prj)
+    if mcu_name:
+        target = mcu_name
+        target_note = f"用户指定 {mcu_name}" + (f"；网表识别：{why}" if detected != mcu_name else "")
+    else:
+        if detected is None:
+            if hard_block and not allow_unsupported:
+                raise SystemExit(
+                    f"无法生成：{why}\n"
+                    "如果确认要用 STM32F103 生成，加 --mcu STM32F103C8Tx 显式指定"
+                    "（正确性由你负责）。")
+            target, target_note = "STM32F103C8", f"⚠️ 未识别（{why}），按 STM32F103C8 生成"
+        else:
+            target, target_note = detected, why
+    mcu_name = target
+    pkg_problems = validate_package(mcu_name, prj.pins)
 
     mcu = mcu_pins(prj)
     if not mcu:
@@ -384,7 +409,8 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
         shutil.copy2(src, d / Path(rel).name)
         copied.append(rel)
 
-    main_c = compose_main(prj, mcu_name, plan, gpio, periph, emit_periph_gpio(plan))
+    main_c = compose_main(prj, mcu_name, plan, gpio, periph,
+                          emit_periph_gpio(plan), board=target_note)
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")
@@ -394,6 +420,9 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
 
     return {
         "out": str(out),
+        "target": mcu_name,
+        "target_note": target_note,
+        "package_problems": pkg_problems,
         "pins": len(prj.pins),
         "parts": len(prj.parts),
         "mcu_pins": len(mcu),
