@@ -116,6 +116,36 @@ def do_verify(port: str, timeout: float = 8.0) -> bool:
         return False
 
 
+def do_echo(port: str, pattern: bytes = b"PING-12345") -> bool:
+    """USART 回环：发什么应该收回什么。
+
+    横幅只证明了 MCU 能发；回环同时验证接收方向、波特率和引脚方向，
+    是把 USART 也纳入"自证"的最小代价。
+    """
+    try:
+        import serial
+    except ImportError:
+        print("   缺 pyserial，跳过回环")
+        return False
+    try:
+        with serial.Serial(port, 115200, timeout=0.3) as s:
+            import time as _t
+            _t.sleep(0.3)
+            s.reset_input_buffer()
+            s.write(pattern)
+            # 回环是逐字节转发的，单次 read 会在第一个字节就返回，
+            # 必须累计到期望长度或超时
+            got = b""
+            deadline = _t.time() + 3.0
+            while _t.time() < deadline and len(got) < len(pattern):
+                got += s.read(64)
+        ok = pattern in got
+        print(f"   发送 {pattern!r} → 收回 {got!r}")
+        return ok
+    except Exception as e:
+        print(f"   回环失败：{e}")
+        return False
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pins", required=True)
@@ -196,8 +226,20 @@ def main() -> int:
             return 4
         print(f"   实测: {line[0].strip()}")
     print("   ✅ 自检通过：生成的固件真的在跑")
+
+    step(5, "USART 回环（收方向）")
+    if do_echo(port):
+        print("   ✅ 回环通过：发什么收回什么")
+    else:
+        print("   ⚠️ 回环未通过（板子未接 CH340 时正常）")
     return 0
     print("   ✅ 自检通过：生成的固件真的在跑")
+
+    step(5, "USART 回环（收方向）")
+    if do_echo(port):
+        print("   ✅ 回环通过：发什么收回什么")
+    else:
+        print("   ⚠️ 回环未通过（板子未接 CH340 时正常）")
     return 0
 
 

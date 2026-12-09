@@ -170,3 +170,12 @@ def test_pwm_is_actually_started(fake_sdk, tmp_path):
             if "HAL_TIM_PWM_Start" in l and not l.strip().startswith("/*")]
     assert live, "找不到真正执行的 HAL_TIM_PWM_Start"
     assert any("TIM_CHANNEL_1" in l for l in live)
+
+
+def test_uart_echo_loop_present(fake_sdk, tmp_path):
+    """主循环里要有 USART 回环：横幅只证明能发，回环才证明收也通。"""
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "HAL_UART_Receive(&huart1" in src
+    assert "HAL_UART_Transmit(&huart1, &rx" in src

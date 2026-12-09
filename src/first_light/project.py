@@ -260,6 +260,24 @@ def emit_sysclock(target_mhz: int = 72) -> str:
                .replace("{{APB2_DIV}}", str(ck.apb2_div))
                .replace("{{LATENCY}}", str(ck.latency)))
 
+def echo_body(plan) -> str:
+    """主循环里的 UART 回环：收到什么原样发回去。
+
+    为什么需要它：自测目前只证明了 PWM 输出和 ADC 输入，USART 只证明了"能发"
+    （打印横幅）。回环让**接收方向**也被验证——主机发一个模式，收回同样的字节，
+    说明波特率、引脚方向、中断/轮询逻辑三者都对。
+    """
+    usart = list((plan.usarts or {}).keys())
+    if not usart:
+        return ""
+    h = "h" + usart[0].lower().replace("usart", "uart")
+    L = []
+    L.append("    uint8_t rx;")
+    L.append("    if (HAL_UART_Receive(&" + h + ", &rx, 1, 10) == HAL_OK) {")
+    L.append("      HAL_UART_Transmit(&" + h + ", &rx, 1, 100);")
+    L.append("    }")
+    return chr(10).join(L) + chr(10)
+
 def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
                  periph_gpio_code: str = "", board: str = "",
                  selftest_code: str = "", selftest_call: str = "",
@@ -301,6 +319,7 @@ int __io_putchar(int ch)
         banner_call = "  /* 没有串口，无法打印自检横幅 */"
 
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
+    echo = echo_body(plan)
     head = f"""/* 由 first-light 从网表自动生成
  *
  * 目标：{mcu_name}
@@ -352,7 +371,7 @@ int main(void)
 
   while (1)
   {{
-    /* 业务逻辑由你填；外设已初始化并启动 */
+    {echo}    /* 业务逻辑由你填；外设已初始化并启动 */
   }}
 }}
 """
