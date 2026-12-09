@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 101 passed
+python -m pytest tests -q        # 151 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -138,7 +138,7 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
 > 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
 > 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
-> 并有 4 个测试（101 项里）钉住这个契约。
+> 并有 4 个测试（151 项里）钉住这个契约。
 
 **没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
 （`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
@@ -149,6 +149,59 @@ GPIO 之外，还能生成 USART、TIM PWM、ADC 的初始化代码。命令：
 
 ```bash
 export PYTHONPATH=src
+# 引脚角色：禁区 → 规则 → 大模型
+
+## 先说一个会让板子锁死的真 bug
+
+原实现判断方向只有一个正则：命中 `LED|EN|CTRL|OUT|SIG|…` 算输出，其余输入。
+在真实的四层徽章板上，18 个有网络的 MCU 引脚里**它判对了 0 个**，后果不是难看：
+
+| 引脚 | 网络 | 旧判定 | 真实后果 |
+|---|---|---|---|
+| PA13 / PA14 | SWDIO / SWCLK | 配成输入 | **SWD 下载口失效，板子锁死** |
+| PA11 / PA12 | USB_DM / USB_DP | 配成输入 | USB 无法枚举 |
+| OSC_IN / OSC_OUT | — | 输入 / **输出** | 晶振不起振 |
+| PB12–PB15 | IMU_CS/SCK/MISO/MOSI | 全配成输入 | SPI 从机不响应 |
+
+现在判定顺序是**安全优先**：
+
+1. **禁区**（确定性，不问模型）：SWD / USB / 振荡器 / BOOT / 电源 / 复位
+   → 一律不生成，注释写明原因。这六类判定不经过模型，模型也无法推翻。
+2. **规则**（确定性、免费、可测）：`LED/EN/CS/MOSI/SCK` → 输出，
+   `KEY/BTN/INT` → 输入（自动上拉），`ADC/POT/SENSE` → 模拟。
+3. **大模型**：只处理第 2 步判不出的引脚（通常是中文网络名）。
+
+## 大模型到底做了什么（有数字）
+
+测试集 24 条网络名，中英文各半，判"驱动 / 读取 / 采样"——不涉参数，判定客观：
+
+| 方式 | 正确率 |
+|---|---|
+| 纯规则 | **9/24 = 37.5%**（9 条英文全对，15 条中文全错） |
+| 规则 + 大模型（DeepSeek） | **24/24 = 100%** |
+
+```bash
+python scripts/bench_roles.py                     # 37.5%
+python scripts/bench_roles.py --provider deepseek # 100%
+```
+
+模型只被喂 15 条规则判不出的，**采纳 15/15**，一次调用约 1 秒。
+这不是"接了个大模型"，是**只在规则死区里用它**——省钱、可控、可量化。
+
+## 模型挂了会怎样
+
+| 情况 | 行为 |
+|---|---|
+| 没配 API key | 不调用，直接用规则结果 |
+| 超时 / 402 / 网络错 | 捕获，退回规则结果，报告里写明原因 |
+| 回复不是合法 JSON | 丢弃，退回规则结果 |
+| 回复里角色名不合法 | 丢弃该条，不猜 |
+| 想改禁区引脚 | 禁区**根本没进提示词**，无从改起 |
+
+四条都有测试钉住（`tests/test_roles_llm.py`）。
+
+---
+
 # 真实案例 2：四层徽章板（294 器件，含 STM32）
 
 从 `555_blinky` 那个真实四层板工程里用官方 CLI 读出，**不是手工整理的样例**：
@@ -418,11 +471,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-101 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+151 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 101 passed
+python -m pytest tests -q        # 151 passed
 ```
 
 ## 支持的模型厂商
