@@ -101,11 +101,28 @@ def emit_periph_gpio(plan) -> str:
                 "static void MX_Periph_GPIO_Init(void)\n{\n}\n")
 
     ports = sorted({p for p, *_ in items})
-    L = ["/* 外设复用引脚配置 —— 不配这些，外设能初始化但不会工作 */",
+
+    # 外设自己的时钟也必须开：HAL_xxx_Init 会调弱函数 HAL_xxx_MspInit，
+    # CubeMX 工程里那是它负责的事。我们没复制 mspInit，就必须在这里补上——
+    # 否则是往"时钟没开"的寄存器写配置：不报错、不工作、串口一个字都不发。
+    clocks: List[str] = ["__HAL_RCC_AFIO_CLK_ENABLE();"]
+    for name in (plan.usarts or {}):
+        clocks.append(f"__HAL_RCC_{name}_CLK_ENABLE();")
+    for name in (plan.i2cs or {}):
+        clocks.append(f"__HAL_RCC_{name}_CLK_ENABLE();")
+    for name in (plan.timers or {}):
+        clocks.append(f"__HAL_RCC_{name}_CLK_ENABLE();")
+    if getattr(plan, "adc", None):
+        clocks.append("__HAL_RCC_ADC1_CLK_ENABLE();")
+
+    L = ["/* 外设复用引脚配置 + 外设时钟使能 —— 少了这些，外设能初始化但不工作 */",
          "static void MX_Periph_GPIO_Init(void)",
          "{",
          "  GPIO_InitTypeDef GPIO_InitStruct = {0};",
          ""]
+    for c in dict.fromkeys(clocks):        # 去重且保序
+        L.append(f"  {c}")
+    L.append("")
     for p in ports:
         L.append(f"  __HAL_RCC_GPIO{p}_CLK_ENABLE();")
     L.append("")

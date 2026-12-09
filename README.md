@@ -225,6 +225,35 @@ $ python scripts/emit_project.py --pins samples/555_badge/badge4.net --sdk ...
 
 ---
 
+## 真机验证（2026-12-09，不是编译通过，是跑起来了）
+
+```
+[1] 生成工程   9 引脚 / 1 器件 / USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1,CH2)
+[2] 编译       ✅ app.hex 147,277 字节，0 warning
+[3] 烧录       ✅ Verification...OK  Checksum 0x004F4F9A
+[4] 上电自检   ✅ [first-light] OK mcu=STM32F103C8 pins=9 periph=USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1,CH2)
+```
+
+硬件：蓝板 STM32F103C8T6 + ST-Link V2 + CH340（PA9/PA10，115200 8N1）。
+
+### 这一步挖出一个"编译器永远发现不了"的 bug
+
+第一次烧录后串口**只收到 1 个 0x00 字节**。用已知能工作的固件（听诊器 v4）做对照，
+串口应答正常 —— 说明接线没问题，问题在自己的生成代码。
+
+原因：`HAL_UART_Init()` 会调用弱函数 `HAL_UART_MspInit()`，
+**CubeMX 工程里那里才有 `__HAL_RCC_USART1_CLK_ENABLE()`**。
+工程生成器没复制 `stm32f1xx_hal_msp.c` 也没生成它，于是往**时钟没开**的寄存器写配置：
+不报错、不工作、串口一个字都不发。编译零告警，上板才发现。
+
+修法：`MX_Periph_GPIO_Init()` 里补齐外设时钟（AFIO + USART/I2C/TIM/ADC），
+并加了一条测试钉住——这个坑不会再回来。
+
+> 教训写在这里：**"零告警编译通过"离"能跑"还差一次上板。**
+> 这也是为什么端到端脚本宁可多花 5 秒烧一次，也不满足于 `make` 成功。
+
+---
+
 # 引脚角色：禁区 → 规则 → 大模型
 
 ## 先说一个会让板子锁死的真 bug

@@ -103,3 +103,31 @@ def test_it_c_does_not_reference_project_globals(fake_sdk, tmp_path):
     it = (out / "Core" / "Src" / "stm32f1xx_it.c").read_text(encoding="utf-8")
     assert "hadc1" not in it and "huart1" not in it
     assert "SysTick_Handler" in it and "HAL_IncTick" in it
+
+
+def test_peripheral_clocks_are_enabled(fake_sdk, tmp_path):
+    """真机踩过的坑：外设时钟没开 → HAL_xxx_Init 往没上电的寄存器写配置，
+    不报错、不工作、串口一个字都不发（2026-12-09 实测，板子上只收到 1 个 0x00）。
+
+    CubeMX 工程里这是 HAL_xxx_MspInit 干的活，我们不复制 msp 文件，就必须自己补。
+    """
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "__HAL_RCC_USART1_CLK_ENABLE" in src
+    assert "__HAL_RCC_I2C1_CLK_ENABLE" in src
+    assert "__HAL_RCC_TIM2_CLK_ENABLE" in src
+    assert "__HAL_RCC_AFIO_CLK_ENABLE" in src
+    # 这个样本没有 ADC，不该凭空开 ADC 时钟
+    assert "__HAL_RCC_ADC1_CLK_ENABLE" not in src
+
+
+def test_banner_emitted_when_usart_present(fake_sdk, tmp_path):
+    """有串口就要有自检横幅，否则端到端无法判定"真的在跑"。"""
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "[first-light] OK" in src
+    assert "__io_putchar" in src
+    # 句柄名必须是 huart1，不是 husart1
+    assert "husart1" not in src

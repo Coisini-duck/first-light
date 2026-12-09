@@ -60,8 +60,17 @@ def do_flash(hex_path: Path) -> bool:
         print(f"   找不到 ST-LINK_CLI：{STLINK}")
         return False
     cmd = [STLINK, "-c", "SWD", "-P", str(hex_path), "-V", "-Rst"]
-    p = subprocess.run(cmd, capture_output=True, text=True)
-    out = (p.stdout or "") + (p.stderr or "")
+    # ST-LINK_CLI 在中文 Windows 上输出 GBK，按 UTF-8 解码会 UnicodeDecodeError，
+    # 而且是在子进程的读线程里炸，主流程只看到"失败"没有原因。
+    p = subprocess.run(cmd, capture_output=True)
+    def _d(b):
+        for enc in ("utf-8", "gbk"):
+            try:
+                return b.decode(enc)
+            except UnicodeDecodeError:
+                continue
+        return b.decode("utf-8", "replace")
+    out = _d(p.stdout or b"") + _d(p.stderr or b"")
     print("\n".join(l for l in out.splitlines() if l.strip())[-800:])
     return "Verification...OK" in out or "Verification OK" in out
 
@@ -74,7 +83,12 @@ def do_verify(port: str, timeout: float = 8.0) -> bool:
         return False
     try:
         with serial.Serial(port, 115200, timeout=0.3) as s:
+            # 横幅是上电/复位时打一次。烧录结束时已经打印过了，
+            # 所以要**先开端口、再复位**，否则永远只读到 0 字节。
+            time.sleep(0.3)
             s.reset_input_buffer()
+            if Path(STLINK).exists():
+                subprocess.run([STLINK, "-c", "SWD", "-Rst"], capture_output=True)
             deadline = time.time() + timeout
             buf = b""
             while time.time() < deadline:
