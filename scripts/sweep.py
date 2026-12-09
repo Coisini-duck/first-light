@@ -1,0 +1,245 @@
+"""多点扫描 + 自动生成报告页。
+
+为什么要扫描
+------------
+单点测"1000 Hz/50% → 999/51%"只能证明一次对。评委真正会问的是：
+**换个参数还对吗？范围有多宽？**
+
+所以这里做两组扫描：
+1. **占空比线性度**：固定 1 kHz，扫 20/40/60/80%，看实测是否跟着线性变化；
+2. **频率精度**：固定 50%，扫 100 Hz → 10 kHz，跨两个数量级看误差。
+
+每次都是完整链路：生成 → 编译 → 烧录 → 固件自测 → 主机解析。
+
+产出
+----
+- `docs/sweep.json`：原始数据（可复现、可再渲染）
+- `docs/report.html`：自包含报告页（无外部依赖、无 CDN），可直接内嵌演示
+
+用法::
+
+    python scripts/sweep.py --port COM9
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from first_light.project import emit_project        # noqa: E402
+import e2e                                          # noqa: E402
+
+PINS = str(ROOT / "samples" / "f103_diag" / "pins.json")
+SDK = r"E:/MCU/projects/F103_Diag"
+SDK_WSL = "/mnt/e/MCU/projects/F103_Diag"
+BUILD = ROOT / "build" / "sweep"
+STLINK = e2e.STLINK
+
+DUTY_POINTS = [20, 40, 60, 80]
+FREQ_POINTS = [100, 2000, 10000]
+BASE_HZ = 1000
+BASE_DUTY = 50
+
+
+def build(out: Path) -> bool:
+    r = e2e.sh(f"set -o pipefail; cd {e2e.wsl_path(out)} && make -j8 >/dev/null 2>&1 && echo OK")
+    return "OK" in (r.stdout or "")
+
+
+def measure(hz: int, duty: int, port: str) -> dict:
+    """跑一次完整链路，返回实测结果。"""
+    import shutil
+    shutil.rmtree(BUILD, ignore_errors=True)
+    emit_project(PINS, SDK, str(BUILD), roles={"PA1": "ADC1_IN1"}, selftest=True,
+                 pwm_freq=hz, pwm_duty=duty, sdk_for_makefile=SDK_WSL)
+    if not build(BUILD):
+        return {"error": "build"}
+    if not e2e.do_flash(BUILD / "build" / "app.hex"):
+        return {"error": "flash"}
+    text = e2e.do_verify(port)
+    m = re.search(r"SELFTEST design=(\d+)Hz/(\d+)% measured=(\d+)Hz/(\d+)% "
+                  r"amp=(\d+) fs=(\d+)Hz sysclk=(\d+)MHz", text or "")
+    if not m:
+        return {"error": "noselftest"}
+    return {"designed_hz": hz, "designed_duty": duty,
+            "measured_hz": int(m.group(3)), "measured_duty": int(m.group(4)),
+            "amp": int(m.group(5)), "fs": int(m.group(6)), "sysclk": int(m.group(7))}
+
+
+def pct(a, b) -> float:
+    return abs(a - b) / b * 100 if b else 0.0
+
+
+def svg_scatter(points: list, w: int = 520, h: int = 300) -> str:
+    """设计值 vs 实测值散点图，对角线 = 完美。"""
+    if not points:
+        return ""
+    pad, n = 42, 100
+    vals = [p["designed_duty"] for p in points] + [p["measured_duty"] for p in points]
+    lo, hi = min(vals + [0]) - 5, max(vals + [100]) + 5
+
+    def X(v): return pad + (v - lo) / (hi - lo) * (w - 2 * pad)
+    def Y(v): return h - pad - (v - lo) / (hi - lo) * (h - 2 * pad)
+
+    out = [f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">']
+    out.append(f'<rect x="0" y="0" width="{w}" height="{h}" fill="none"/>')
+    # 网格
+    for i in range(5):
+        v = lo + (hi - lo) * i / 4
+        out.append(f'<line x1="{X(lo):.1f}" y1="{Y(v):.1f}" x2="{X(hi):.1f}" y2="{Y(v):.1f}" '
+                   f'stroke="currentColor" stroke-opacity="0.12"/>')
+        out.append(f'<text x="{pad-8}" y="{Y(v)+4:.1f}" font-size="11" text-anchor="end" '
+                   f'fill="currentColor" opacity="0.6">{v:.0f}</text>')
+        out.append(f'<text x="{X(v):.1f}" y="{h-pad+16}" font-size="11" text-anchor="middle" '
+                   f'fill="currentColor" opacity="0.6">{v:.0f}</text>')
+    # 对角参考线
+    out.append(f'<line x1="{X(lo):.1f}" y1="{Y(lo):.1f}" x2="{X(hi):.1f}" y2="{Y(hi):.1f}" '
+               f'stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="5 4"/>')
+    # 点
+    for p in points:
+        cx, cy = X(p["designed_duty"]), Y(p["measured_duty"])
+        d = abs(p["measured_duty"] - p["designed_duty"])
+        color = "#18a058" if d <= 2 else "#e8912d" if d <= 4 else "#d03050"
+        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5.5" fill="{color}"/>')
+        out.append(f'<text x="{cx+9:.1f}" y="{cy-7:.1f}" font-size="10" fill="currentColor" '
+                   f'opacity="0.7">{p["measured_duty"]}%</text>')
+    out.append(f'<text x="{w/2}" y="{h-8}" font-size="12" text-anchor="middle" '
+               f'fill="currentColor" opacity="0.7">设计占空比 %</text>')
+    out.append(f'<text x="14" y="{h/2}" font-size="12" text-anchor="middle" fill="currentColor" '
+               f'opacity="0.7" transform="rotate(-90 14 {h/2})">实测 %</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def render(duty_rows: list, freq_rows: list, stamp: str) -> str:
+    def row_duty(r):
+        err = abs(r["measured_duty"] - r["designed_duty"])
+        cls = "ok" if err <= 2 else "warn" if err <= 4 else "bad"
+        return (f'<tr><td>{r["designed_hz"]} Hz</td><td>{r["designed_duty"]}%</td>'
+                f'<td>{r["measured_duty"]}%</td><td class="{cls}">{err} 点</td>'
+                f'<td>{r["amp"]}</td><td>{r["fs"]:,}</td></tr>')
+
+    def row_freq(r):
+        e = pct(r["measured_hz"], r["designed_hz"])
+        cls = "ok" if e <= 1 else "warn" if e <= 3 else "bad"
+        return (f'<tr><td>{r["designed_hz"]:,} Hz</td><td>{r["designed_duty"]}%</td>'
+                f'<td>{r["measured_hz"]:,} Hz</td><td class="{cls}">{e:.2f}%</td>'
+                f'<td>{r["fs"]:,}</td></tr>')
+
+    duty_ok = sum(1 for r in duty_rows if abs(r["measured_duty"] - r["designed_duty"]) <= 2)
+    freq_ok = sum(1 for r in freq_rows if pct(r["measured_hz"], r["designed_hz"]) <= 1)
+    total_ok, total = duty_ok + freq_ok, len(duty_rows) + len(freq_rows)
+    sysclk = (duty_rows + freq_rows)[0]["sysclk"] if (duty_rows or freq_rows) else "?"
+
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>first-light · 上板实测报告</title>
+<style>
+:root {{ --fg: #1a1a1a; --muted: #666; --line: #e5e5e5; --card: #fafafa;
+        --ok: #18a058; --warn: #e8912d; --bad: #d03050; }}
+@media (prefers-color-scheme: dark) {{
+  :root {{ --fg: #e8e8e8; --muted: #9a9a9a; --line: #333; --card: #1b1b1b; }}
+}}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; padding: 28px 32px; background: transparent; color: var(--fg);
+        font: 15px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }}
+h1 {{ font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }}
+.sub {{ color: var(--muted); font-size: 13px; margin-bottom: 22px; }}
+.grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }}
+@media (max-width: 900px) {{ .grid {{ grid-template-columns: 1fr; }} }}
+.card {{ border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: var(--card); }}
+.card h2 {{ font-size: 14px; margin: 0 0 12px; font-weight: 600; }}
+table {{ width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }}
+th, td {{ text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }}
+th {{ color: var(--muted); font-weight: 500; }}
+td.ok {{ color: var(--ok); }} td.warn {{ color: var(--warn); }} td.bad {{ color: var(--bad); }}
+.verdict {{ display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px;
+            padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+            background: rgba(24,160,88,.12); color: var(--ok); }}
+.foot {{ margin-top: 26px; color: var(--muted); font-size: 12px; }}
+code {{ background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px; font-size: 12px; }}
+</style></head><body>
+
+<h1>first-light · 上板实测报告</h1>
+<div class="sub">生成时间 {stamp}　·　STM32F103C8T6 蓝板　·　PA0→PA1 硬件回环　·　sysclk={sysclk} MHz</div>
+
+<div class="verdict">✓ {total_ok}/{total} 个测试点在容差内</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>占空比线性度（固定 1 kHz）</h2>
+    <table><thead><tr><th>设计频率</th><th>设计占空比</th><th>实测</th><th>误差</th>
+    <th>摆幅</th><th>采样率</th></tr></thead><tbody>
+    {''.join(row_duty(r) for r in duty_rows) or '<tr><td colspan=6>无数据</td></tr>'}
+    </tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>设计 vs 实测（点越靠虚线越准）</h2>
+    {svg_scatter(duty_rows)}
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>频率精度（固定 50% 占空比，跨两个数量级）</h2>
+    <table><thead><tr><th>设计频率</th><th>占空比</th><th>实测</th><th>误差</th>
+    <th>采样率</th></tr></thead><tbody>
+    {''.join(row_freq(r) for r in freq_rows) or '<tr><td colspan=5>无数据</td></tr>'}
+    </tbody></table>
+  </div>
+</div>
+
+<div class="foot">
+数据由 <code>scripts/sweep.py</code> 自动采集：每条都是一次完整链路
+（生成 → 编译 → 烧录 → 固件自测 → 主机解析）。原始值见 <code>docs/sweep.json</code>。<br>
+测量原理：固件按 fs 采样 PA1（与 PA0 短接），数上升沿求频率、用均值与摆幅求占空比。<br>
+容差：占空比 ±2 个点、频率 ±1%。超出时标黄/红，不修饰。
+</div>
+</body></html>"""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", default="COM9")
+    ap.add_argument("--skip-duty", action="store_true")
+    ap.add_argument("--skip-freq", action="store_true")
+    args = ap.parse_args()
+
+    duty_rows, freq_rows = [], []
+    tasks = []
+    if not args.skip_duty:
+        tasks += [("duty", BASE_HZ, d) for d in DUTY_POINTS]
+    if not args.skip_freq:
+        tasks += [("freq", f, BASE_DUTY) for f in FREQ_POINTS]
+
+    for i, (kind, hz, duty) in enumerate(tasks, 1):
+        print(f"[{i}/{len(tasks)}] {kind}: {hz} Hz / {duty}% ...", end=" ", flush=True)
+        r = measure(hz, duty, args.port)
+        if "error" in r:
+            print(f"失败（{r['error']}）")
+            continue
+        print(f"实测 {r['measured_hz']} Hz / {r['measured_duty']}%")
+        (duty_rows if kind == "duty" else freq_rows).append(r)
+
+    out = ROOT / "docs"
+    out.mkdir(exist_ok=True)
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    (out / "sweep.json").write_text(
+        json.dumps({"stamp": stamp, "duty": duty_rows, "freq": freq_rows},
+                   ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "report.html").write_text(render(duty_rows, freq_rows, stamp), encoding="utf-8")
+    print(f"\n报告：{out / 'report.html'}")
+    print(f"数据：{out / 'sweep.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

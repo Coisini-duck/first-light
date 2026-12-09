@@ -1,0 +1,70 @@
+{
+ "stamp": "2026-12-09 23:11",
+ "duty": [
+  {
+   "designed_hz": 1000,
+   "designed_duty": 20,
+   "measured_hz": 999,
+   "measured_duty": 20,
+   "amp": 4091,
+   "fs": 20333,
+   "sysclk": 72
+  },
+  {
+   "designed_hz": 1000,
+   "designed_duty": 40,
+   "measured_hz": 999,
+   "measured_duty": 41,
+   "amp": 4091,
+   "fs": 20333,
+   "sysclk": 72
+  },
+  {
+   "designed_hz": 1000,
+   "designed_duty": 60,
+   "measured_hz": 999,
+   "measured_duty": 60,
+   "amp": 4091,
+   "fs": 20333,
+   "sysclk": 72
+  },
+  {
+   "designed_hz": 1000,
+   "designed_duty": 80,
+   "measured_hz": 999,
+   "measured_duty": 80,
+   "amp": 4092,
+   "fs": 20333,
+   "sysclk": 72
+  }
+ ],
+ "freq": [
+  {
+   "designed_hz": 100,
+   "designed_duty": 50,
+   "measured_hz": 99,
+   "measured_duty": 50,
+   "amp": 4093,
+   "fs": 20033,
+   "sysclk": 72
+  },
+  {
+   "designed_hz": 2000,
+   "designed_duty": 50,
+   "measured_hz": 1996,
+   "measured_duty": 50,
+   "amp": 4091,
+   "fs": 20671,
+   "sysclk": 72
+  },
+  {
+   "designed_hz": 10000,
+   "designed_duty": 50,
+   "measured_hz": 9997,
+   "measured_duty": 49,
+   "amp": 4091,
+   "fs": 103448,
+   "sysclk": 72
+  }
+ ]
+}

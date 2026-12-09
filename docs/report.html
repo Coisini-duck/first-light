@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>first-light · 上板实测报告</title>
+<style>
+:root { --fg: #1a1a1a; --muted: #666; --line: #e5e5e5; --card: #fafafa;
+        --ok: #18a058; --warn: #e8912d; --bad: #d03050; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e8e8e8; --muted: #9a9a9a; --line: #333; --card: #1b1b1b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 32px; background: transparent; color: var(--fg);
+        font: 15px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: var(--card); }
+.card h2 { font-size: 14px; margin: 0 0 12px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+td.ok { color: var(--ok); } td.warn { color: var(--warn); } td.bad { color: var(--bad); }
+.verdict { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px;
+            padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+            background: rgba(24,160,88,.12); color: var(--ok); }
+.foot { margin-top: 26px; color: var(--muted); font-size: 12px; }
+code { background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style></head><body>
+
+<h1>first-light · 上板实测报告</h1>
+<div class="sub">生成时间 2026-12-09 23:11　·　STM32F103C8T6 蓝板　·　PA0→PA1 硬件回环　·　sysclk=72 MHz</div>
+
+<div class="verdict">✓ 7/7 个测试点在容差内</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>占空比线性度（固定 1 kHz）</h2>
+    <table><thead><tr><th>设计频率</th><th>设计占空比</th><th>实测</th><th>误差</th>
+    <th>摆幅</th><th>采样率</th></tr></thead><tbody>
+    <tr><td>1000 Hz</td><td>20%</td><td>20%</td><td class="ok">0 点</td><td>4091</td><td>20,333</td></tr><tr><td>1000 Hz</td><td>40%</td><td>41%</td><td class="ok">1 点</td><td>4091</td><td>20,333</td></tr><tr><td>1000 Hz</td><td>60%</td><td>60%</td><td class="ok">0 点</td><td>4091</td><td>20,333</td></tr><tr><td>1000 Hz</td><td>80%</td><td>80%</td><td class="ok">0 点</td><td>4092</td><td>20,333</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>设计 vs 实测（点越靠虚线越准）</h2>
+    <svg viewBox="0 0 520 300" width="520" height="300" role="img"><rect x="0" y="0" width="520" height="300" fill="none"/><line x1="42.0" y1="258.0" x2="478.0" y2="258.0" stroke="currentColor" stroke-opacity="0.12"/><text x="34" y="262.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.6">-5</text><text x="42.0" y="274" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.6">-5</text><line x1="42.0" y1="204.0" x2="478.0" y2="204.0" stroke="currentColor" stroke-opacity="0.12"/><text x="34" y="208.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.6">22</text><text x="151.0" y="274" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.6">22</text><line x1="42.0" y1="150.0" x2="478.0" y2="150.0" stroke="currentColor" stroke-opacity="0.12"/><text x="34" y="154.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.6">50</text><text x="260.0" y="274" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.6">50</text><line x1="42.0" y1="96.0" x2="478.0" y2="96.0" stroke="currentColor" stroke-opacity="0.12"/><text x="34" y="100.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.6">78</text><text x="369.0" y="274" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.6">78</text><line x1="42.0" y1="42.0" x2="478.0" y2="42.0" stroke="currentColor" stroke-opacity="0.12"/><text x="34" y="46.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.6">105</text><text x="478.0" y="274" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.6">105</text><line x1="42.0" y1="258.0" x2="478.0" y2="42.0" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="5 4"/><circle cx="141.1" cy="208.9" r="5.5" fill="#18a058"/><text x="150.1" y="201.9" font-size="10" fill="currentColor" opacity="0.7">20%</text><circle cx="220.4" cy="167.7" r="5.5" fill="#18a058"/><text x="229.4" y="160.7" font-size="10" fill="currentColor" opacity="0.7">41%</text><circle cx="299.6" cy="130.4" r="5.5" fill="#18a058"/><text x="308.6" y="123.4" font-size="10" fill="currentColor" opacity="0.7">60%</text><circle cx="378.9" cy="91.1" r="5.5" fill="#18a058"/><text x="387.9" y="84.1" font-size="10" fill="currentColor" opacity="0.7">80%</text><text x="260.0" y="292" font-size="12" text-anchor="middle" fill="currentColor" opacity="0.7">设计占空比 %</text><text x="14" y="150.0" font-size="12" text-anchor="middle" fill="currentColor" opacity="0.7" transform="rotate(-90 14 150.0)">实测 %</text></svg>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>频率精度（固定 50% 占空比，跨两个数量级）</h2>
+    <table><thead><tr><th>设计频率</th><th>占空比</th><th>实测</th><th>误差</th>
+    <th>采样率</th></tr></thead><tbody>
+    <tr><td>100 Hz</td><td>50%</td><td>99 Hz</td><td class="ok">1.00%</td><td>20,033</td></tr><tr><td>2,000 Hz</td><td>50%</td><td>1,996 Hz</td><td class="ok">0.20%</td><td>20,671</td></tr><tr><td>10,000 Hz</td><td>50%</td><td>9,997 Hz</td><td class="ok">0.03%</td><td>103,448</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="foot">
+数据由 <code>scripts/sweep.py</code> 自动采集：每条都是一次完整链路
+（生成 → 编译 → 烧录 → 固件自测 → 主机解析）。原始值见 <code>docs/sweep.json</code>。<br>
+测量原理：固件按 fs 采样 PA1（与 PA0 短接），数上升沿求频率、用均值与摆幅求占空比。<br>
+容差：占空比 ±2 个点、频率 ±1%。超出时标黄/红，不修饰。
+</div>
+</body></html>

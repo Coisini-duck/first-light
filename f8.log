@@ -1,0 +1,26 @@
+STM32 ST-LINK CLI v3.0.0.0
+STM32 ST-LINK Command Line Interface
+
+ST-LINK SN : 920080000900463241423836
+ST-LINK Firmware version : V2J29S7
+Connected via SWD.
+SWD Frequency = 4000K.
+Target voltage = 3.3 V.
+Connection mode : Normal.
+Device ID:0x410 
+Device flash Size : 64 Kbytes
+Device family :STM32F10xx Medium-density
+
+Loading file...
+Flash Programming:
+  File : E:\MCU\projects\F103_Diag\Ã˝’Ô∆˜_v4.hex
+  Address : 0x08000000
+Memory programming...
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±± 0% 0%€€€€€€€€€€€€€€€€€ 35%€€€€€€€€€€€€€€€€€€ 70%€€€€€€€€€€€€€€€ 100%
+Memory programmed in 1s and 718ms.
+Verification...OK
+Programming Complete.
+Programmed memory Checksum: 0x0020BC8E
+
+MCU Reset.
+
