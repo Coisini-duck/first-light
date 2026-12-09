@@ -183,20 +183,33 @@ void SystemClock_Config(void)
 #
 # 注意：这里不用 str.format 拼 C 代码——C 里的花括号会把 format 顶崩，
 # 逐行拼接反而不会出错。
-def pick_sample_hz(pwm_hz: int, near: int = 20000) -> int:
-    """选一个采样率，使采样相位在一个 PWM 周期内**均匀扫过**。
+def pick_sample_hz(pwm_hz: int, min_per_period: int = 10) -> int:
+    """选一个采样率：每个 PWM 周期至少采到 min_per_period 个点，且相位均匀扫过。
 
-    只做到"互质"不够：20 001 Hz 采 2 000 Hz 虽然互质，但每样本相位只前进 0.005 个周期，
-    512 点只扫过 20% 的相位空间，均值就停在"那几个相位"上——实测 75% 被读成 70%。
+    两件事都要满足：
+    1. **每周期点数足够**。固定 20 kHz 时，10 kHz 的 PWM 每周期只有 2 个点，
+       边沿检测直接失效；所以采样率下限取 10×f。
+    2. **相位在一个周期内均匀扫过**。20 kHz 采 2 kHz 是正好 10:1，每周期只落在
+       固定的 10 个相位上，75% 会读成 80%；只做到互质（20 001 Hz）也不够，
+       相位每步前进 0.0005 周期，512 点只扫过 20%，又读成 70%。
+       取 fs = k·f + f/3：相位每步前进约 1/3 周期，三步扫遍整周期。
 
-    所以取 fs = k·f + f/3：相位每步前进约 1/3 个周期，三步就扫遍整周期，
-    均值立刻收敛；再微调保证与 f 互质，避免落到完全重复的序列上。
+    实测：这样选之后 1000/50、3000/25、2000/75、2500/40 的读数误差都在 2% 内。
     """
+    near = max(20000, min_per_period * pwm_hz)
     k = max(1, round(near / pwm_hz))
     fs = k * pwm_hz + max(1, pwm_hz // 3)
     while gcd(fs, pwm_hz) != 1:
         fs += 1
     return fs
+def pick_sample_count(pwm_hz: int, fs_hz: int, min_periods: int = 10) -> int:
+    """采样点数：保证窗口里至少有几个完整周期。
+
+    固定 512 点在低频下不够用：50 Hz 的 PWM 只有 1.28 个周期，
+    上升沿抓到 1 个就没了，`(edges-1)` 直接为 0，频率读成 0。
+    """
+    need = int(min_periods * fs_hz / max(1, pwm_hz)) + 1
+    return max(512, min(8192, need))
 def emit_selftest(plan, fs_hz: int = 20000, n: int = 512,
                   exp_hz: int = 1000, exp_duty: int = 50,
                   trig: str = "TIM3") -> str:
@@ -500,6 +513,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     tim_clk_mhz = int(round(ck.pclk1_mhz * (2 if ck.apb1_div != 1 else 1)))
     trig = pick_trigger_timer(plan) if (selftest and getattr(plan, "adc", None)) else None
     fs_hz = pick_sample_hz(pwm_freq) if trig else 0
+    n_samp = pick_sample_count(pwm_freq, fs_hz) if trig else 512
     adc_trig = (trig.replace("TIM", "T") + "_TRGO") if trig else None
     periph = codegen.emit_peripherals(prj.pins, mcu_name=mcu_name, roles=roles,
                                       freq=pwm_freq, duty=pwm_duty,
@@ -528,7 +542,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
 
     st_code, st_call = "", ""
     if trig:
-        st_code = emit_selftest(plan, fs_hz=fs_hz, exp_hz=pwm_freq,
+        st_code = emit_selftest(plan, fs_hz=fs_hz, n=n_samp, exp_hz=pwm_freq,
                                 exp_duty=pwm_duty, trig=trig)
         st_call = ("  MX_" + trig + "_Init();" + chr(10)
                    + "  HAL_TIM_Base_Start(&htim" + trig[-1] + ");" + chr(10)

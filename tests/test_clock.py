@@ -77,3 +77,20 @@ def test_naive_coprime_is_not_enough():
     step = (20001 / 2000) % 1
     assert step < 0.01
     assert pick_sample_hz(2000) != 20001
+
+
+def test_sample_count_covers_periods():
+    """低频时必须加采样点数：50 Hz 用固定 512 点只有 1.28 个周期，频率读成 0。"""
+    from first_light.project import pick_sample_count
+    for f in (50, 100, 500):
+        fs = pick_sample_hz(f)
+        n = pick_sample_count(f, fs)
+        periods = n / fs * f
+        assert periods >= 9.5, f"f={f} 时窗口只有 {periods:.1f} 个周期"
+        assert n <= 8192, "点数上限要守住 RAM"
+
+
+def test_sample_count_stays_small_at_normal_freq():
+    from first_light.project import pick_sample_count
+    fs = pick_sample_hz(1000)
+    assert pick_sample_count(1000, fs) == 512
