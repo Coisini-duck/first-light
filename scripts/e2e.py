@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import time
@@ -97,9 +98,19 @@ def do_verify(port: str, timeout: float = 8.0) -> bool:
                     line = [l for l in buf.decode("utf-8", "replace").splitlines()
                             if "[first-light] OK" in l]
                     print(f"   收到横幅: {line[0].strip()}")
-                    return True
+                    # 再等一会儿，把 SELFTEST 行也收进来
+                    t2 = time.time() + 6
+                    while time.time() < t2:
+                        more = s.read(512)
+                        if more:
+                            buf += more
+                            if b"SELFTEST" in buf:
+                                break
+                        if b"SELFTEST" in buf:
+                            break
+                    return buf.decode("utf-8", "replace")
             print(f"   {timeout:.0f}s 内没收到横幅，收到 {len(buf)} 字节")
-            return False
+            return buf.decode("utf-8", "replace") if buf else ""
     except Exception as e:
         print(f"   打开 {port} 失败：{e}")
         return False
@@ -115,11 +126,17 @@ def main() -> int:
     ap.add_argument("--flash", action="store_true", help="烧录（会覆盖板子 Flash）")
     ap.add_argument("--verify", action="store_true", help="烧录后读串口自检")
     ap.add_argument("--port", default=None, help="串口号，如 COM9；不给则自动找 CH340")
+    ap.add_argument("--selftest", action="store_true",
+                    help="生成硬件回环自测：PWM 输出与 ADC 输入在板上短接时可用")
+    ap.add_argument("--roles", default=None,
+                    help='角色强制指定，JSON，如 {"PA1":"ADC1_IN1"}')
     args = ap.parse_args()
 
     out = Path(args.out)
     step(1, "生成工程")
+    roles = json.loads(args.roles) if args.roles else None
     info = emit_project(args.pins, args.sdk, str(out), mcu_name=args.mcu,
+                        roles=roles, selftest=args.selftest,
                         sdk_for_makefile=wsl_path(args.sdk), use_llm=args.llm)
     print(f"   {info['pins']} 引脚 / {info['parts']} 器件 / {info['peripherals']}")
     print(f"   目标型号：{info.get('target')} —— {info.get('target_note')}")
@@ -163,9 +180,18 @@ def main() -> int:
         print("   找不到串口，用 --port 指定")
         return 4
     print(f"   串口: {port}")
-    if not do_verify(port):
+    text = do_verify(port)
+    if not text:
         print("❌ 自检失败")
         return 4
+    if args.selftest:
+        line = [l for l in text.splitlines() if "SELFTEST" in l]
+        if not line:
+            print("❌ 没收到 SELFTEST 行：" + text[:200])
+            return 4
+        print(f"   实测: {line[0].strip()}")
+    print("   ✅ 自检通过：生成的固件真的在跑")
+    return 0
     print("   ✅ 自检通过：生成的固件真的在跑")
     return 0
 

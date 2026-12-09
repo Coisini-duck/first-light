@@ -1,0 +1,45 @@
+/* ---- 硬件回环自测：PWM 输出脚与 ADC 输入脚在板上短接 ----
+ * {{FS}} Hz 采样 {{N}} 点：上升沿求频率，均值与摆幅求占空比。
+ * 频率用首尾上升沿的间隔算——只数边沿个数会被窗长量化（512 点 / 20 kHz 一档 39 Hz）。
+ */
+static uint16_t g_st_buf[{{N}}];
+
+static void selftest_run(void)
+{
+  uint32_t i = 0, sum = 0, edges = 0, first_e = 0, last_e = 0;
+  uint16_t vmin = 4095, vmax = 0, prev = 0;
+
+  HAL_ADC_Start(&{{HADC}});
+  for (i = 0; i < {{N}}u; i++) {
+    if (HAL_ADC_PollForConversion(&{{HADC}}, 20) != HAL_OK) break;
+    uint16_t v = (uint16_t)HAL_ADC_GetValue(&{{HADC}});
+    g_st_buf[i] = v;
+    sum += v;
+    if (v < vmin) vmin = v;
+    if (v > vmax) vmax = v;
+    if (i > 0 && prev < 2048 && v >= 2048) {
+      if (edges == 0) first_e = i;
+      last_e = i;
+      edges++;
+    }
+    prev = v;
+  }
+  HAL_ADC_Stop(&{{HADC}});
+
+  if (i == 0) {
+    printf("[first-light] SELFTEST no-samples\r\n");
+    return;
+  }
+
+  uint32_t amp  = (uint32_t)vmax - (uint32_t)vmin;
+  uint32_t mean = sum / i;
+  uint32_t duty = amp ? (((mean - vmin) * 100u) / amp) : 0;
+  uint32_t freq = 0;
+  if (edges >= 2 && last_e > first_e) {
+    freq = (uint32_t)(((uint64_t)(edges - 1) * {{FS}}u) / (last_e - first_e));
+  }
+
+  printf("[first-light] SELFTEST design={{EXP_HZ}}Hz/{{EXP_DUTY}}%% "
+         "measured=%luHz/%lu%% amp=%lu\r\n",
+         (unsigned long)freq, (unsigned long)duty, (unsigned long)amp);
+}

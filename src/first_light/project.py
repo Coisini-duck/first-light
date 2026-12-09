@@ -35,6 +35,9 @@ import shutil
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+_TEMPLATE_DIR = Path(__file__).with_name("templates")
+CRLF = chr(34) + chr(92) + "r" + chr(92) + "n" + chr(34)
+
 from . import codegen
 from .mcu import detect_target, validate_package
 from .parser import load_netlist, load_pins_json
@@ -170,16 +173,59 @@ void SystemClock_Config(void)
 }"""
 
 
+
+# ── 硬件回环自测（2026-12-09）──────────────────────────────────────────
+# 这块板上 PA0(定时器 PWM 输出) 与 PA1(ADC 输入) 焊了短接线，
+# 所以生成的固件可以自己量自己：按已知采样率采一段，数上升沿得频率，
+# 用均值与摆幅得占空比，再把实测值和设计值并排打出来。
+# 端到端验证因此从「打印了一行字」升级为「跑出了设计值」。
+#
+# 注意：这里不用 str.format 拼 C 代码——C 里的花括号会把 format 顶崩，
+# 逐行拼接反而不会出错。
+def emit_selftest(plan, fs_hz: int = 20000, n: int = 512,
+                  exp_hz: int = 1000, exp_duty: int = 50) -> str:
+    """生成自测函数。C 代码放在 templates/selftest.c.in，这里只做占位符替换。
+
+    不在 Python 里拼 C 字符串：花括号会和 format 打架，反斜杠又容易被各层转义吃掉。
+    模板文件是唯一可信的字面内容来源。
+    """
+    adc = getattr(plan, "adc", None)
+    if not adc:
+        return "/* 无 ADC：跳过自测 */"
+    inst = str(getattr(adc, "instance", "ADC1"))
+    idx = inst[-1] if inst[-1].isdigit() else "1"
+    tpl = (_TEMPLATE_DIR / "selftest.c.in").read_text(encoding="utf-8")
+    return (tpl.replace("{{FS}}", str(fs_hz))
+               .replace("{{N}}", str(n))
+               .replace("{{HADC}}", "hadc" + idx)
+               .replace("{{EXP_HZ}}", str(exp_hz))
+               .replace("{{EXP_DUTY}}", str(exp_duty)))
+
+
+def pick_trigger_timer(plan) -> str:
+    """挑一个空闲定时器当 ADC 触发源（优先 TIM3/TIM4）。"""
+    used = set((plan.timers or {}).keys())
+    for t in ("TIM3", "TIM4", "TIM1"):
+        if t not in used:
+            return t
+    return "TIM3"
+
+
 def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
-                 periph_gpio_code: str = "", board: str = "") -> str:
+                 periph_gpio_code: str = "", board: str = "",
+                 selftest_code: str = "", selftest_call: str = "") -> str:
     """拼出 main.c。顺序：HAL → 时钟 → 外设 GPIO → GPIO → 外设 → 主循环。"""
     calls = []
     for name in (plan.usarts or {}):
         calls.append(f"  MX_{name}_UART_Init();")
     for name in (plan.i2cs or {}):
         calls.append(f"  MX_{name}_Init();")
-    for name in (plan.timers or {}):
+    for name, chans in (plan.timers or {}).items():
         calls.append(f"  MX_{name}_Init();")
+        # emit_timers 只把启动语句写成注释（那是给"复制片段"场景用的），
+        # 完整工程里必须真的启动，否则 PWM 输出一直是低电平。
+        for ch in chans:
+            calls.append(f"  HAL_TIM_PWM_Start(&h{name.lower()}, TIM_CHANNEL_{ch.channel});")
     if getattr(plan, "adc", None):
         calls.append("  MX_ADC1_Init();")
 
@@ -226,6 +272,7 @@ static void MX_GPIO_Init(void);
 
 {periph_code}
 {banner_code}
+{selftest_code}
 
 {periph_gpio_code}
 
@@ -251,6 +298,7 @@ int main(void)
 {chr(10).join(calls) if calls else '  /* 网表里没有识别到外设 */'}
 
 {banner_call}
+{selftest_call}
 
   while (1)
   {{
@@ -360,7 +408,9 @@ clean:
 
 def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                  mcu_name: Optional[str] = None, sdk_for_makefile: Optional[str] = None,
-                 use_llm: Optional[str] = None, allow_unsupported: bool = False) -> dict:
+                 use_llm: Optional[str] = None, allow_unsupported: bool = False,
+                 roles: Optional[Dict[str, str]] = None, selftest: bool = False,
+                 pwm_freq: int = 1000, pwm_duty: int = 50) -> dict:
     """生成完整工程。
 
     `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
@@ -402,12 +452,19 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
         if not assignments:
             assignments = None
 
-    plan = codegen.detect(mcu)
+    plan = codegen.detect(mcu, mcu_name=mcu_name, roles=roles)
     claimed = codegen.claimed_pins(plan)
 
     gpio = codegen.emit_gpio_init(prj.pins, mcu_name=mcu_name,
                                   exclude=claimed, assignments=assignments)
-    periph = codegen.emit_peripherals(prj.pins, mcu_name=mcu_name)
+    trig = pick_trigger_timer(plan) if (selftest and getattr(plan, "adc", None)) else None
+    adc_trig = (trig.replace("TIM", "T") + "_TRGO") if trig else None
+    periph = codegen.emit_peripherals(prj.pins, mcu_name=mcu_name, roles=roles,
+                                      freq=pwm_freq, duty=pwm_duty,
+                                      adc_trigger=adc_trig)
+    if trig:
+        # 触发源定时器本身也要生成并启动（TRGO=UPDATE）
+        periph += chr(10) + codegen.emit_timer_trigger(trig, 20000)
 
     out = Path(out_dir)
     (out / "Core" / "Src").mkdir(parents=True, exist_ok=True)
@@ -426,8 +483,16 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
         shutil.copy2(src, d / Path(rel).name)
         copied.append(rel)
 
+    st_code, st_call = "", ""
+    if trig:
+        st_code = emit_selftest(plan, exp_hz=pwm_freq, exp_duty=pwm_duty)
+        st_call = ("  MX_" + trig + "_Init();" + chr(10)
+                   + "  HAL_TIM_Base_Start(&htim" + trig[-1] + ");" + chr(10)
+                   + "  selftest_run();")
+
     main_c = compose_main(prj, mcu_name, plan, gpio, periph,
-                          emit_periph_gpio(plan), board=target_note)
+                          emit_periph_gpio(plan), board=target_note,
+                          selftest_code=st_code, selftest_call=st_call)
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")

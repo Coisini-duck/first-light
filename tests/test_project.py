@@ -131,3 +131,42 @@ def test_banner_emitted_when_usart_present(fake_sdk, tmp_path):
     assert "__io_putchar" in src
     # 句柄名必须是 huart1，不是 husart1
     assert "husart1" not in src
+
+
+def test_selftest_template_renders():
+    """自测 C 代码靠模板文件渲染，不能留占位符，也不能漏掉关键语句。"""
+    from first_light import codegen
+    from first_light.parser import load_pins_json
+    from first_light.pinmap import mcu_pins
+    from first_light.project import emit_selftest
+
+    prj = load_pins_json(str(FIXTURE_PINS))
+    plan = codegen.detect(mcu_pins(prj), roles={"PA1": "ADC1_IN1"})
+    code = emit_selftest(plan, exp_hz=3000, exp_duty=25)
+    assert "{{" not in code, "模板占位符没替换干净"
+    assert "selftest_run" in code and "HAL_ADC_Start(&hadc1)" in code
+    assert "design=3000Hz/25%" in code
+    assert "last_e - first_e" in code      # 用首尾边沿算频率，不是数个数
+
+
+def test_selftest_skipped_without_adc():
+    from first_light.project import emit_selftest
+
+    class NoAdc:
+        adc = None
+    assert "跳过自测" in emit_selftest(NoAdc())
+
+
+def test_pwm_is_actually_started(fake_sdk, tmp_path):
+    """生成的外设代码里 PWM 启动是注释掉的（给"复制片段"用），
+    完整工程必须在 main 里真的启动，否则输出一直是低电平。
+    2026-12-09 实测：没启动时 ADC 只看到 amp=14 的噪声。"""
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    # 注释里也会出现这行（那是给"复制片段"场景的提示），
+    # 所以要找**未被注释的执行语句**
+    live = [l for l in src.splitlines()
+            if "HAL_TIM_PWM_Start" in l and not l.strip().startswith("/*")]
+    assert live, "找不到真正执行的 HAL_TIM_PWM_Start"
+    assert any("TIM_CHANNEL_1" in l for l in live)
