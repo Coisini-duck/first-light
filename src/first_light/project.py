@@ -289,12 +289,19 @@ def echo_body(plan, n_samp: int = 512) -> str:
             "  printf(" + chr(34) + "I2C:END:%lu:%lu" + chr(34) + " " + CRLF + ", (unsigned long)ack, (unsigned long)nack);",
             "}",
         ])
-        scan_call = "  if (rx == 83) { probe_i2c_scan(); return; }   /* 83 = ASCII S */"
+        scan_call = "    if (rx == 83) { probe_i2c_scan(); continue; }   /* 83 = ASCII S */"
     tpl = (_TEMPLATE_DIR / "probe.c.in").read_text(encoding="utf-8")
-    return (tpl.replace("{{HUART}}", h)
-               .replace("{{N}}", str(n_samp))
-               .replace("{{SCAN_FN}}", scan_fn)
-               .replace("{{SCAN_CALL}}", scan_call))
+    probe = (tpl.replace("{{HUART}}", h)
+                .replace("{{N}}", str(n_samp))
+                .replace("{{SCAN_FN}}", scan_fn)
+                .replace("{{SCAN_CALL}}", scan_call))
+
+    irq = (_TEMPLATE_DIR / "irq_rx.c.in").read_text(encoding="utf-8")
+    irq = (irq.replace("{{UART_INSTANCE}}", usart[0])
+              .replace("{{IRQ_HANDLER}}", usart[0] + "_IRQHandler")
+              .replace("{{IRQN}}", usart[0] + "_IRQn")
+              .replace("{{HUART}}", h))
+    return irq + chr(10) + probe
 
 def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
                  periph_gpio_code: str = "", board: str = "",
@@ -339,6 +346,7 @@ int __io_putchar(int ch)
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
     echo = echo_body(plan, n_samp)
     echo_poll = 'probe_poll();' if echo else ''
+    echo_start = '  probe_rx_start();   /* 开中断接收 + 环形缓冲 */' if echo else ''
     head = f"""/* 由 first-light 从网表自动生成
  *
  * 目标：{mcu_name}
@@ -388,6 +396,7 @@ int main(void)
 
 {banner_call}
 {selftest_call}
+{echo_start}
 
   while (1)
   {{

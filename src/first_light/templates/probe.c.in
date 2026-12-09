@@ -23,13 +23,41 @@ static void probe_dump_wave(void)
 static void probe_poll(void)
 {
   uint8_t rx;
-  if (HAL_UART_Receive(&{{HUART}}, &rx, 1, 10) != HAL_OK) {
-    return;
-  }
-  if (rx == 'D') {
-    probe_dump_wave();
-    return;
-  }
+  while (probe_rx_pop(&rx)) {
+    if (rx == 'D') {
+      probe_dump_wave();
+      continue;
+    }
+    if (rx == 'O') {
+      printf("RXOVF:%lu\r\n", (unsigned long)g_rx_overflow);
+      continue;
+    }
+    if (rx == 'C') {
+      /* 计数与字节和：主机不必逐字节对齐也能验完整性 */
+      printf("RXSTAT:%lu:%lu:%lu\r\n", (unsigned long)g_rx_count,
+             (unsigned long)g_rx_sum, (unsigned long)g_rx_overflow);
+      continue;
+    }
+    if (rx == 'R') {
+      /* 压测前清零：否则计数是跨会话累加的，比对永远对不上 */
+      g_rx_head = 0u; g_rx_tail = 0u;
+      g_rx_count = 0u; g_rx_sum = 0u; g_rx_overflow = 0u;
+      printf("RST:OK\r\n");
+      continue;
+    }
+    if (rx == 'E') {
+      g_echo_on = 1u;                     /* 绝对值，不是切换：命令字节数才可预期 */
+      printf("ECHO:1\r\n");
+      continue;
+    }
+    if (rx == 'F') {
+      g_echo_on = 0u;                     /* 压测时关回显，隔离接收路径 */
+      printf("ECHO:0\r\n");
+      continue;
+    }
 {{SCAN_CALL}}
-  HAL_UART_Transmit(&{{HUART}}, &rx, 1, 100);
+    if (g_echo_on) {
+      HAL_UART_Transmit(&{{HUART}}, &rx, 1, 100);
+    }
+  }
 }

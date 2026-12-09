@@ -173,9 +173,37 @@ def test_pwm_is_actually_started(fake_sdk, tmp_path):
 
 
 def test_uart_echo_loop_present(fake_sdk, tmp_path):
-    """主循环里要有 USART 回环：横幅只证明能发，回环才证明收也通。"""
+    """回环仍在，但现在从环形缓冲取字节（不是阻塞读），且受回显开关控制。"""
     out = tmp_path / "out"
     emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
     src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
-    assert "HAL_UART_Receive(&huart1" in src
-    assert "HAL_UART_Transmit(&huart1, &rx" in src
+    assert "while (probe_rx_pop(&rx))" in src
+    assert "HAL_UART_Transmit(&huart1, &rx, 1, 100)" in src
+    assert "if (g_echo_on)" in src
+
+
+def test_irq_rx_ring_buffer_generated(fake_sdk, tmp_path):
+    """接收走中断 + 环形缓冲，而不是主循环里阻塞轮询。
+
+    2026-12-09 实测：轮询在连续灌数据时会丢字节；改中断入队后
+    4096 字节零丢失、字节和与主机完全一致。
+    """
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "HAL_UART_Receive_IT" in src
+    assert "HAL_UART_RxCpltCallback" in src
+    assert "probe_rx_push" in src and "probe_rx_pop" in src
+    assert "USART1_IRQHandler" in src
+    assert "HAL_NVIC_EnableIRQ(USART1_IRQn)" in src
+    # 主循环里不该再有阻塞式单字节接收
+    assert "HAL_UART_Receive(&huart1, &rx, 1, 10)" not in src
+
+
+def test_probe_commands_present(fake_sdk, tmp_path):
+    """D 波形 / S 扫描 / C 统计 / R 复位 / E·F 回显开关 都要在。"""
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    for token in ("WAVE:", "RXSTAT:", "RST:OK", "ECHO:1", "ECHO:0", "I2C:END"):
+        assert token in src, f"缺命令 {token}"

@@ -1,0 +1,61 @@
+/* ---- 中断接收 + 环形缓冲（2026-12-09）----
+ * 为什么不用轮询：主循环里 HAL_UART_Receive(...,10ms) 是阻塞的，
+ * 主机连续灌数据时，两次轮询之间的字节会直接丢在 DR 寄存器里被覆盖。
+ * 轮询在低速下看不出问题，一压就露馅——丢了多少是能量化的。
+ *
+ * 这里中断只做一件事：把字节塞进环形缓冲，然后立刻重新武装接收。
+ * 真正的处理（回显、命令）在主循环里做，不在中断里做耗时操作。
+ */
+#define RXBUF_SZ 1024
+
+static volatile uint8_t  g_rx_ring[RXBUF_SZ];
+static volatile uint16_t g_rx_head;
+static volatile uint16_t g_rx_tail;
+static volatile uint32_t g_rx_overflow;
+static volatile uint32_t g_rx_count;      /* 收到的字节数 */
+static volatile uint32_t g_rx_sum;        /* 字节和，用于免对齐校验 */
+static volatile uint8_t  g_echo_on = 1;   /* 'E' 切换：压测时关掉回显 */
+static uint8_t g_rx_byte;
+
+static void probe_rx_push(uint8_t b)
+{
+  uint16_t next = (uint16_t)((g_rx_head + 1u) % RXBUF_SZ);
+  if (next == g_rx_tail) {
+    g_rx_overflow++;      /* 缓冲满：计数而不阻塞，让上层能看见丢了多少 */
+    return;
+  }
+  g_rx_ring[g_rx_head] = b;
+  g_rx_head = next;
+  g_rx_count++;
+  g_rx_sum += b;
+}
+
+static int probe_rx_pop(uint8_t *b)
+{
+  if (g_rx_tail == g_rx_head) {
+    return 0;
+  }
+  *b = g_rx_ring[g_rx_tail];
+  g_rx_tail = (uint16_t)((g_rx_tail + 1u) % RXBUF_SZ);
+  return 1;
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+  if (huart->Instance == {{UART_INSTANCE}}) {
+    probe_rx_push(g_rx_byte);
+    HAL_UART_Receive_IT(huart, &g_rx_byte, 1);
+  }
+}
+
+void {{IRQ_HANDLER}}(void)
+{
+  HAL_UART_IRQHandler(&{{HUART}});
+}
+
+static void probe_rx_start(void)
+{
+  HAL_NVIC_SetPriority({{IRQN}}, 1, 0);
+  HAL_NVIC_EnableIRQ({{IRQN}});
+  HAL_UART_Receive_IT(&{{HUART}}, &g_rx_byte, 1);
+}
