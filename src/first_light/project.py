@@ -260,28 +260,46 @@ def emit_sysclock(target_mhz: int = 72) -> str:
                .replace("{{APB2_DIV}}", str(ck.apb2_div))
                .replace("{{LATENCY}}", str(ck.latency)))
 
-def echo_body(plan) -> str:
-    """主循环里的 UART 回环：收到什么原样发回去。
+def echo_body(plan, n_samp: int = 512) -> str:
+    """生成主循环里的在线探针（回环 / 波形导出 / I2C 扫描）。
 
-    为什么需要它：自测目前只证明了 PWM 输出和 ADC 输入，USART 只证明了"能发"
-    （打印横幅）。回环让**接收方向**也被验证——主机发一个模式，收回同样的字节，
-    说明波特率、引脚方向、中断/轮询逻辑三者都对。
+    横幅证明能发，自测证明跑对了，探针证明能把证据交出来：
+    发 D 吐波形、发 S 扫总线，主机不用示波器也能拿到数据。
     """
     usart = list((plan.usarts or {}).keys())
     if not usart:
         return ""
     h = "h" + usart[0].lower().replace("usart", "uart")
-    L = []
-    L.append("    uint8_t rx;")
-    L.append("    if (HAL_UART_Receive(&" + h + ", &rx, 1, 10) == HAL_OK) {")
-    L.append("      HAL_UART_Transmit(&" + h + ", &rx, 1, 100);")
-    L.append("    }")
-    return chr(10).join(L) + chr(10)
+    i2cs = list((plan.i2cs or {}).keys())
+    scan_fn, scan_call = "", ""
+    if i2cs:
+        hi = "h" + i2cs[0].lower()
+        scan_fn = chr(10).join([
+            "static void probe_i2c_scan(void)",
+            "{",
+            "  uint32_t ack = 0, nack = 0;",
+            "  for (uint16_t a = 0x08; a <= 0x77; a++) {",
+            "    if (HAL_I2C_IsDeviceReady(&" + hi + ", (uint16_t)(a << 1), 1, 5) == HAL_OK) {",
+            "      printf(" + chr(34) + "I2C:ACK:0x%02X" + chr(34) + " " + CRLF + ", (unsigned)a);",
+            "      ack++;",
+            "    } else {",
+            "      nack++;",
+            "    }",
+            "  }",
+            "  printf(" + chr(34) + "I2C:END:%lu:%lu" + chr(34) + " " + CRLF + ", (unsigned long)ack, (unsigned long)nack);",
+            "}",
+        ])
+        scan_call = "  if (rx == 83) { probe_i2c_scan(); return; }   /* 83 = ASCII S */"
+    tpl = (_TEMPLATE_DIR / "probe.c.in").read_text(encoding="utf-8")
+    return (tpl.replace("{{HUART}}", h)
+               .replace("{{N}}", str(n_samp))
+               .replace("{{SCAN_FN}}", scan_fn)
+               .replace("{{SCAN_CALL}}", scan_call))
 
 def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
                  periph_gpio_code: str = "", board: str = "",
                  selftest_code: str = "", selftest_call: str = "",
-                 sysclock_code: str = "") -> str:
+                 sysclock_code: str = "", n_samp: int = 512) -> str:
     """拼出 main.c。顺序：HAL → 时钟 → 外设 GPIO → GPIO → 外设 → 主循环。"""
     calls = []
     for name in (plan.usarts or {}):
@@ -319,7 +337,8 @@ int __io_putchar(int ch)
         banner_call = "  /* 没有串口，无法打印自检横幅 */"
 
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
-    echo = echo_body(plan)
+    echo = echo_body(plan, n_samp)
+    echo_poll = 'probe_poll();' if echo else ''
     head = f"""/* 由 first-light 从网表自动生成
  *
  * 目标：{mcu_name}
@@ -342,6 +361,7 @@ static void MX_GPIO_Init(void);
 {periph_code}
 {banner_code}
 {selftest_code}
+{echo}
 
 {periph_gpio_code}
 
@@ -371,7 +391,7 @@ int main(void)
 
   while (1)
   {{
-    {echo}    /* 业务逻辑由你填；外设已初始化并启动 */
+    {echo_poll}    /* 业务逻辑由你填；外设已初始化并启动 */
   }}
 }}
 """
@@ -570,7 +590,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     main_c = compose_main(prj, mcu_name, plan, gpio, periph,
                           emit_periph_gpio(plan), board=target_note,
                           selftest_code=st_code, selftest_call=st_call,
-                          sysclock_code=emit_sysclock(sysclk_mhz))
+                          sysclock_code=emit_sysclock(sysclk_mhz), n_samp=n_samp)
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")

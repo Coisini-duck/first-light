@@ -55,6 +55,33 @@ def build(out: Path) -> bool:
     return "OK" in (r.stdout or "")
 
 
+def probe(port: str, cmd: bytes, until: bytes, timeout: float = 12.0) -> str:
+    """发一个字节命令，收一段文本（用于 D=波形 / S=I2C 扫描）。"""
+    import serial
+    try:
+        with serial.Serial(port, 115200, timeout=0.3) as s:
+            time.sleep(0.3)
+            s.reset_input_buffer()
+            s.write(cmd)
+            buf = b""
+            deadline = time.time() + timeout
+            while time.time() < deadline:
+                buf += s.read(4096)
+                if until in buf:
+                    break
+            return buf.decode("utf-8", "replace")
+    except Exception as e:
+        print(f"(探针 {cmd!r} 失败: {e})")
+        return ""
+
+
+def parse_wave(text: str) -> list:
+    for line in (text or "").splitlines():
+        if line.startswith("WAVE:"):
+            return [int(v) for v in line[5:].split(",") if v.strip().isdigit()]
+    return []
+
+
 def measure(hz: int, duty: int, port: str) -> dict:
     """跑一次完整链路，返回实测结果。"""
     import shutil
@@ -70,9 +97,18 @@ def measure(hz: int, duty: int, port: str) -> dict:
                   r"amp=(\d+) fs=(\d+)Hz sysclk=(\d+)MHz", text or "")
     if not m:
         return {"error": "noselftest"}
+
+    wave = parse_wave(probe(port, b"D", b"WAVE:", 12))
+    scan = probe(port, b"S", b"I2C:END", 20)
+    i2c = ""
+    for line in scan.splitlines():
+        if line.startswith("I2C:END"):
+            i2c = line.strip()
+
     return {"designed_hz": hz, "designed_duty": duty,
             "measured_hz": int(m.group(3)), "measured_duty": int(m.group(4)),
-            "amp": int(m.group(5)), "fs": int(m.group(6)), "sysclk": int(m.group(7))}
+            "amp": int(m.group(5)), "fs": int(m.group(6)), "sysclk": int(m.group(7)),
+            "wave": wave, "i2c": i2c}
 
 
 def pct(a, b) -> float:
@@ -120,6 +156,27 @@ def svg_scatter(points: list, w: int = 520, h: int = 300) -> str:
     return "".join(out)
 
 
+def svg_wave(wave: list, w: int = 1060, h: int = 150) -> str:
+    """把固件吐回来的真实采样点画成折线。不是示波器截图，是数据。"""
+    if not wave:
+        return '<div style="opacity:.6;font-size:13px">未采到波形</div>'
+    pad, n = 8, len(wave)
+    lo, hi = min(wave), max(wave)
+    rng = max(1, hi - lo)
+    step = (w - 2 * pad) / max(1, n - 1)
+
+    pts = " ".join(
+        f"{pad + i * step:.1f},{h - pad - (v - lo) / rng * (h - 2 * pad):.1f}"
+        for i, v in enumerate(wave)
+    )
+    return (f'<svg viewBox="0 0 {w} {h}" width="100%" height="{h}" role="img" '
+            f'preserveAspectRatio="none">'
+            f'<polyline points="{pts}" fill="none" stroke="currentColor" '
+            f'stroke-width="1.4" stroke-opacity="0.9"/>'
+            f'<text x="{pad}" y="14" font-size="11" fill="currentColor" opacity="0.55">'
+            f'{n} 点 · {lo}–{hi}</text></svg>')
+
+
 def render(duty_rows: list, freq_rows: list, stamp: str) -> str:
     def row_duty(r):
         err = abs(r["measured_duty"] - r["designed_duty"])
@@ -139,6 +196,13 @@ def render(duty_rows: list, freq_rows: list, stamp: str) -> str:
     freq_ok = sum(1 for r in freq_rows if pct(r["measured_hz"], r["designed_hz"]) <= 1)
     total_ok, total = duty_ok + freq_ok, len(duty_rows) + len(freq_rows)
     sysclk = (duty_rows + freq_rows)[0]["sysclk"] if (duty_rows or freq_rows) else "?"
+    _first = (duty_rows + freq_rows)[0] if (duty_rows or freq_rows) else {}
+    _i2c = _first.get("i2c") or ""
+    if _i2c.startswith("I2C:END:"):
+        _p = _i2c.split(":")
+        i2c_line = f"ACK {_p[2]} / NACK {_p[3]}（共 112 个地址）"
+    else:
+        i2c_line = "未采到"
 
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -189,6 +253,11 @@ code {{ background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px;
   </div>
 
   <div class="card" style="grid-column: 1 / -1;">
+    <h2>固件吐回来的原始波形（'D' 探针，PA0→PA1 回环）</h2>
+    {svg_wave((duty_rows[1] if len(duty_rows) > 1 else (duty_rows[0] if duty_rows else {})).get("wave", []))}
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
     <h2>频率精度（固定 50% 占空比，跨两个数量级）</h2>
     <table><thead><tr><th>设计频率</th><th>占空比</th><th>实测</th><th>误差</th>
     <th>采样率</th></tr></thead><tbody>
@@ -201,6 +270,8 @@ code {{ background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px;
 数据由 <code>scripts/sweep.py</code> 自动采集：每条都是一次完整链路
 （生成 → 编译 → 烧录 → 固件自测 → 主机解析）。原始值见 <code>docs/sweep.json</code>。<br>
 测量原理：固件按 fs 采样 PA1（与 PA0 短接），数上升沿求频率、用均值与摆幅求占空比。<br>
+I2C 总线扫描（'S' 探针）：{i2c_line} —— 总线上没有从机时全 NACK 才是对的，
+能扫完 112 个地址本身就说明 I2C 外设真的在发时钟。<br>
 容差：占空比 ±2 个点、频率 ±1%。超出时标黄/红，不修饰。
 </div>
 </body></html>"""

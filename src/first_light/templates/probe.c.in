@@ -1,0 +1,35 @@
+/* ---- 在线探针：主机发字符，固件回数据 ----
+ * 'D' → 把刚才自测采到的波形原样吐出来（逗号分隔），报告页用它画曲线
+ * 'S' → 扫 I2C 总线 0x08–0x77，报每个 ACK 的地址
+ * 其他字符 → 原样回显（回环测试用）
+ *
+ * 这三个动作合起来把"固件跑对了"变成"固件能把证据交出来"：
+ * 主机不用示波器、不用逻辑分析仪，串口就够。
+ */
+static void probe_dump_wave(void)
+{
+  printf("WAVE:");
+  for (uint32_t i = 0; i < {{N}}u; i++) {
+    printf("%u", (unsigned)g_st_buf[i]);
+    if (i + 1u < {{N}}u) {
+      printf(",");
+    }
+  }
+  printf("\r\n");
+}
+
+{{SCAN_FN}}
+
+static void probe_poll(void)
+{
+  uint8_t rx;
+  if (HAL_UART_Receive(&{{HUART}}, &rx, 1, 10) != HAL_OK) {
+    return;
+  }
+  if (rx == 'D') {
+    probe_dump_wave();
+    return;
+  }
+{{SCAN_CALL}}
+  HAL_UART_Transmit(&{{HUART}}, &rx, 1, 100);
+}
