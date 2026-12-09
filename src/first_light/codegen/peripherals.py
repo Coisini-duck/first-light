@@ -485,7 +485,8 @@ def emit_peripherals(pins, mcu_name: str = "STM32F103C8Tx",
                      trigger_timers: Optional[Dict[str, int]] = None,
                      adc_trigger: Optional[str] = None,
                      adc_div: int = 6,
-                     calibrate: bool = True) -> str:
+                     calibrate: bool = True,
+                     tim_clk_mhz: int = 72) -> str:
     """一次性生成串口 + I2C + PWM + 触发定时器 + ADC 的初始化代码。
 
     Args:
@@ -494,6 +495,9 @@ def emit_peripherals(pins, mcu_name: str = "STM32F103C8Tx",
             生成顺序在 ADC 之前——触发源没配好，ADC 等的是一个永远不会来的信号。
         adc_trigger: 传给 ADC 的外部触发源，如 ``"T3_TRGO"``；与 trigger_timers 配套。
         adc_div: ADC 预分频，F103 用 6（12 MHz）以免超过 14 MHz 上限。
+    tim_clk_mhz: 定时器输入时钟（MHz）。**不能写死 72**：APB1 分频后定时器时钟
+        是 PCLK1 的 2 倍，主频一改这里就要跟着改，否则 PWM 频率和采样率
+        会整体偏一个倍数（实测 48 MHz 下 2000 Hz 的 PWM 被生成成 1333 Hz）。
 
     MCU 型号不在支持列表里时返回明确的说明，**不产出任何代码**。
     """
@@ -516,10 +520,10 @@ def emit_peripherals(pins, mcu_name: str = "STM32F103C8Tx",
     parts = [
         emit_usart(plan, baud),
         emit_i2c(plan, i2c_speed),
-        emit_timers(plan, freq, duty),
+        emit_timers(plan, freq, duty, tim_clk_mhz=tim_clk_mhz),
     ]
     for timer, hz in sorted((trigger_timers or {}).items()):
-        parts.append(emit_timer_trigger(timer, hz))
+        parts.append(emit_timer_trigger(timer, hz, tim_clk_mhz=tim_clk_mhz))
     parts.append(emit_adc(plan, trigger=adc_trigger, adc_div=adc_div, calibrate=calibrate))
 
     body = "\n".join(x for x in parts if x)

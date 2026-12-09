@@ -32,13 +32,14 @@ HAL / CMSIS 的头和源**不复制**，由 Makefile 的 `SDK_DIR` 指过去—�
 from __future__ import annotations
 
 import shutil
+from math import gcd
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 _TEMPLATE_DIR = Path(__file__).with_name("templates")
 CRLF = chr(34) + chr(92) + "r" + chr(92) + "n" + chr(34)
 
-from . import codegen
+from . import clock, codegen
 from .mcu import detect_target, validate_package
 from .parser import load_netlist, load_pins_json
 from .pinmap import mcu_pins, parse_port_pin
@@ -182,8 +183,23 @@ void SystemClock_Config(void)
 #
 # 注意：这里不用 str.format 拼 C 代码——C 里的花括号会把 format 顶崩，
 # 逐行拼接反而不会出错。
+def pick_sample_hz(pwm_hz: int, near: int = 20000) -> int:
+    """选一个采样率，使采样相位在一个 PWM 周期内**均匀扫过**。
+
+    只做到"互质"不够：20 001 Hz 采 2 000 Hz 虽然互质，但每样本相位只前进 0.005 个周期，
+    512 点只扫过 20% 的相位空间，均值就停在"那几个相位"上——实测 75% 被读成 70%。
+
+    所以取 fs = k·f + f/3：相位每步前进约 1/3 个周期，三步就扫遍整周期，
+    均值立刻收敛；再微调保证与 f 互质，避免落到完全重复的序列上。
+    """
+    k = max(1, round(near / pwm_hz))
+    fs = k * pwm_hz + max(1, pwm_hz // 3)
+    while gcd(fs, pwm_hz) != 1:
+        fs += 1
+    return fs
 def emit_selftest(plan, fs_hz: int = 20000, n: int = 512,
-                  exp_hz: int = 1000, exp_duty: int = 50) -> str:
+                  exp_hz: int = 1000, exp_duty: int = 50,
+                  trig: str = "TIM3") -> str:
     """生成自测函数。C 代码放在 templates/selftest.c.in，这里只做占位符替换。
 
     不在 Python 里拼 C 字符串：花括号会和 format 打架，反斜杠又容易被各层转义吃掉。
@@ -198,8 +214,10 @@ def emit_selftest(plan, fs_hz: int = 20000, n: int = 512,
     return (tpl.replace("{{FS}}", str(fs_hz))
                .replace("{{N}}", str(n))
                .replace("{{HADC}}", "hadc" + idx)
+               .replace("{{HTRIG}}", "h" + trig.lower())
                .replace("{{EXP_HZ}}", str(exp_hz))
-               .replace("{{EXP_DUTY}}", str(exp_duty)))
+               .replace("{{EXP_DUTY}}", str(exp_duty))
+               .replace("{{FS}}", str(fs_hz)))
 
 
 def pick_trigger_timer(plan) -> str:
@@ -211,9 +229,28 @@ def pick_trigger_timer(plan) -> str:
     return "TIM3"
 
 
+def emit_sysclock(target_mhz: int = 72) -> str:
+    """按时钟推导结果生成 SystemClock_Config（替代原来硬编码的 ×9）。"""
+    ck = clock.plan(target_mhz)
+    tpl = (_TEMPLATE_DIR / "sysclock.c.in").read_text(encoding="utf-8")
+    if ck.source == "HSE":
+        osc, hse, src = "HSE", "RCC_HSE_ON", "RCC_PLLSOURCE_HSE"
+    else:
+        osc, hse, src = "HSI", "RCC_HSI_OFF", "RCC_PLLSOURCE_HSI_DIV2"
+    return (tpl.replace("{{SUMMARY}}", ck.summary())
+               .replace("{{OSC_TYPE}}", osc)
+               .replace("{{HSE_STATE}}", hse)
+               .replace("{{PLL_SOURCE}}", src)
+               .replace("{{PLL_MUL}}", str(ck.pll_mul))
+               .replace("{{AHB_DIV}}", str(ck.ahb_div))
+               .replace("{{APB1_DIV}}", str(ck.apb1_div))
+               .replace("{{APB2_DIV}}", str(ck.apb2_div))
+               .replace("{{LATENCY}}", str(ck.latency)))
+
 def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
                  periph_gpio_code: str = "", board: str = "",
-                 selftest_code: str = "", selftest_call: str = "") -> str:
+                 selftest_code: str = "", selftest_call: str = "",
+                 sysclock_code: str = "") -> str:
     """拼出 main.c。顺序：HAL → 时钟 → 外设 GPIO → GPIO → 外设 → 主循环。"""
     calls = []
     for name in (plan.usarts or {}):
@@ -276,7 +313,7 @@ static void MX_GPIO_Init(void);
 
 {periph_gpio_code}
 
-{SYSCLOCK}
+{sysclock_code or SYSCLOCK}
 
 /* 外设初始化接管过的引脚在这个函数里被排除，避免 MX_GPIO_Init 覆盖 AF 配置 */
 {gpio_code}
@@ -410,7 +447,8 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                  mcu_name: Optional[str] = None, sdk_for_makefile: Optional[str] = None,
                  use_llm: Optional[str] = None, allow_unsupported: bool = False,
                  roles: Optional[Dict[str, str]] = None, selftest: bool = False,
-                 pwm_freq: int = 1000, pwm_duty: int = 50) -> dict:
+                 pwm_freq: int = 1000, pwm_duty: int = 50,
+                 sysclk_mhz: int = 72) -> dict:
     """生成完整工程。
 
     `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
@@ -457,14 +495,19 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
 
     gpio = codegen.emit_gpio_init(prj.pins, mcu_name=mcu_name,
                                   exclude=claimed, assignments=assignments)
+    ck = clock.plan(sysclk_mhz)
+    # 定时器时钟 = APB1×2（APB1 分频不为 1 时），F103 定则
+    tim_clk_mhz = int(round(ck.pclk1_mhz * (2 if ck.apb1_div != 1 else 1)))
     trig = pick_trigger_timer(plan) if (selftest and getattr(plan, "adc", None)) else None
+    fs_hz = pick_sample_hz(pwm_freq) if trig else 0
     adc_trig = (trig.replace("TIM", "T") + "_TRGO") if trig else None
     periph = codegen.emit_peripherals(prj.pins, mcu_name=mcu_name, roles=roles,
                                       freq=pwm_freq, duty=pwm_duty,
+                                      tim_clk_mhz=tim_clk_mhz,
                                       adc_trigger=adc_trig)
     if trig:
         # 触发源定时器本身也要生成并启动（TRGO=UPDATE）
-        periph += chr(10) + codegen.emit_timer_trigger(trig, 20000)
+        periph += chr(10) + codegen.emit_timer_trigger(trig, fs_hz, tim_clk_mhz=tim_clk_mhz)
 
     out = Path(out_dir)
     (out / "Core" / "Src").mkdir(parents=True, exist_ok=True)
@@ -485,14 +528,16 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
 
     st_code, st_call = "", ""
     if trig:
-        st_code = emit_selftest(plan, exp_hz=pwm_freq, exp_duty=pwm_duty)
+        st_code = emit_selftest(plan, fs_hz=fs_hz, exp_hz=pwm_freq,
+                                exp_duty=pwm_duty, trig=trig)
         st_call = ("  MX_" + trig + "_Init();" + chr(10)
                    + "  HAL_TIM_Base_Start(&htim" + trig[-1] + ");" + chr(10)
                    + "  selftest_run();")
 
     main_c = compose_main(prj, mcu_name, plan, gpio, periph,
                           emit_periph_gpio(plan), board=target_note,
-                          selftest_code=st_code, selftest_call=st_call)
+                          selftest_code=st_code, selftest_call=st_call,
+                          sysclock_code=emit_sysclock(sysclk_mhz))
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")

@@ -1,13 +1,34 @@
 /* ---- 硬件回环自测：PWM 输出脚与 ADC 输入脚在板上短接 ----
- * {{FS}} Hz 采样 {{N}} 点：上升沿求频率，均值与摆幅求占空比。
- * 频率用首尾上升沿的间隔算——只数边沿个数会被窗长量化（512 点 / 20 kHz 一档 39 Hz）。
+ * 采样率不是常数，而是从触发定时器的寄存器实算：
+ *   fs = TIMxCLK / ((PSC+1) * (ARR+1))
+ * 这样改时钟树、改 APB 分频，fs 自动跟着变，不会出现"标称 20 kHz、实际 13 kHz"的假账。
+ *
+ * 频率用首尾上升沿的间隔算，不数个数——数个数会被窗长量化。
+ * 采样率必须与 PWM 频率互质，否则每周期只采到固定几个相位、均值会偏
+ * （实测：20 kHz 采 2 kHz，比例正好 10:1 时，75% 被读成 80%）。
  */
 static uint16_t g_st_buf[{{N}}];
+
+static uint32_t selftest_sample_hz(void)
+{
+  uint32_t pclk1 = HAL_RCC_GetPCLK1Freq();
+  uint32_t hclk  = HAL_RCC_GetHCLKFreq();
+  /* APB1 分频不为 1 时，定时器时钟是 PCLK1 的 2 倍 */
+  uint32_t timclk = (pclk1 == hclk) ? pclk1 : (pclk1 * 2u);
+  uint32_t div = (({{HTRIG}}.Instance->PSC + 1u) * ({{HTRIG}}.Instance->ARR + 1u));
+  return div ? (timclk / div) : 0u;
+}
 
 static void selftest_run(void)
 {
   uint32_t i = 0, sum = 0, edges = 0, first_e = 0, last_e = 0;
   uint16_t vmin = 4095, vmax = 0, prev = 0;
+  uint32_t fs = selftest_sample_hz();
+
+  if (fs == 0u) {
+    printf("[first-light] SELFTEST no-sample-clock\r\n");
+    return;
+  }
 
   HAL_ADC_Start(&{{HADC}});
   for (i = 0; i < {{N}}u; i++) {
@@ -36,10 +57,12 @@ static void selftest_run(void)
   uint32_t duty = amp ? (((mean - vmin) * 100u) / amp) : 0;
   uint32_t freq = 0;
   if (edges >= 2 && last_e > first_e) {
-    freq = (uint32_t)(((uint64_t)(edges - 1) * {{FS}}u) / (last_e - first_e));
+    freq = (uint32_t)(((uint64_t)(edges - 1) * fs) / (last_e - first_e));
   }
 
   printf("[first-light] SELFTEST design={{EXP_HZ}}Hz/{{EXP_DUTY}}%% "
-         "measured=%luHz/%lu%% amp=%lu\r\n",
-         (unsigned long)freq, (unsigned long)duty, (unsigned long)amp);
+         "measured=%luHz/%lu%% amp=%lu fs=%luHz sysclk=%luMHz\r\n",
+         (unsigned long)freq, (unsigned long)duty, (unsigned long)amp,
+         (unsigned long)fs,
+         (unsigned long)(HAL_RCC_GetHCLKFreq() / 1000000u));
 }

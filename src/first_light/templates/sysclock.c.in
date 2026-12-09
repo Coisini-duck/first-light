@@ -1,0 +1,32 @@
+/* 时钟树：{{SUMMARY}}
+ * 由 first_light.clock 推导，参数按 STM32F103 数据手册上限校验过
+ * （SYSCLK ≤ 72 MHz、APB1 ≤ 36 MHz、APB2 ≤ 72 MHz、PLLMUL 2–16）。
+ */
+void SystemClock_Config(void)
+{
+  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_{{OSC_TYPE}};
+  RCC_OscInitStruct.HSEState = {{HSE_STATE}};
+  RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
+  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL.PLLSource = {{PLL_SOURCE}};
+  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL{{PLL_MUL}};
+  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK
+                              | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV{{AHB_DIV}};
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV{{APB1_DIV}};
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV{{APB2_DIV}};
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_{{LATENCY}}) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
