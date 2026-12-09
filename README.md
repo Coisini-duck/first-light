@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 98 passed
+python -m pytest tests -q        # 101 passed
 ```
 
 三个代表性案例与各自的预期结果见下一节。
@@ -138,7 +138,7 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 > 历史坑：脚本一度输出按器件分组的嵌套结构（`[{ref,pins:[...]}]`），
 > 而解析器只认扁平结构，结果 README 快速开始**静默产出空工程**（无报错、无输出）。
 > 现在 `load_pins_json()` 两种形态都吃（`_flatten_pins`），脚本只产扁平结构，
-> 并有 4 个测试（98 项里）钉住这个契约。
+> 并有 4 个测试（101 项里）钉住这个契约。
 
 **没有网络名的引脚不会被静默丢弃**：识别到的端口引脚会以注释形式列在生成代码末尾
 （`未生成（N 个引脚无网络名…）`），让你知道是缺网络名，而不是脚本没读到。
@@ -149,6 +149,63 @@ GPIO 之外，还能生成 USART、TIM PWM、ADC 的初始化代码。命令：
 
 ```bash
 export PYTHONPATH=src
+# 真实案例 2：四层徽章板（294 器件，含 STM32）
+
+从 `555_blinky` 那个真实四层板工程里用官方 CLI 读出，**不是手工整理的样例**：
+
+```bash
+lceda-pro open --path <工程>.eprj3 --headless true          # → sessionId
+lceda-pro invoke --session <id> --code-file scripts/read-pins.js
+```
+
+| 项 | 数量 |
+|---|---|
+| 器件 | **294** |
+| 引脚（原理图读） | **717** |
+| 引脚（网表补网络后） | **693 个带网络名** |
+| 网络 | **74** |
+| U1（48 脚 STM32F103）可用端口 | 37（其中 18 个有网络） |
+
+自动识别的外设：`USART1/2/3`、`I2C1`、`TIM1–TIM4`、`ADC1(2 通道)`。
+
+## 网络是怎么拿到的
+
+原理图 API 读出的引脚**没有网络名**——网络靠导线/标签表达，不在引脚对象上。
+正确路径是**导出 Protel 网表再合并**：
+
+```js
+const tabId = await eda.dmt_EditorControl.openDocument(pageUuid);
+await eda.dmt_EditorControl.waitForDocumentReady(tabId);
+const file = await eda.sch_ManufactureData.getNetlistFile('name', 'Protel2');
+const text = await file.text();        // 完整 Protel 网表
+```
+
+```bash
+python scripts/enrich_pins.py     --pins samples/555_badge/pins.json     --netlist samples/555_badge/badge4.net     --out samples/555_badge/pins_with_net.json
+# 网表网络数: 693 / 引脚行数: 717 / 命中: 693
+```
+
+有了网络，生成器能判方向：
+
+```c
+/* PA0/WKUP/ADC0 ← KEY（输入，按网络名判断） */
+GPIO_InitStruct.Pin = GPIO_PIN_0;
+GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+```
+
+## 踩过的三个坑
+
+| 坑 | 报错 | 正确写法 |
+|---|---|---|
+| 没激活图页 | `DOCUMENT_NOT_ACTIVE` | 先 `dmt_Schematic.getAllSchematicPagesInfo()` 再 `openDocument(uuid)` |
+| 命名空间写错 | `DMT_Schematic is not defined` | `dmt_*` 挂在 **`eda`** 下：`eda.dmt_Schematic` |
+| 等价类名猜错 | `Cannot read properties of undefined (reading 'getNetlist')` | 是 `eda.sch_Netlist`（小写），且它返回空串；**用 `sch_ManufactureData.getNetlistFile`** |
+
+样例文件：`samples/555_badge/pins.json`（原始）、`badge4.net`（导出网表）、
+`pins_with_net.json`（合并后，生成器实际吃这个）。
+
+---
+
 # 真实案例：听诊器工程（STM32F103C8T6）
 python scripts/demo_f103_diag.py
 ```
@@ -361,11 +418,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-98 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+101 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 98 passed
+python -m pytest tests -q        # 101 passed
 ```
 
 ## 支持的模型厂商

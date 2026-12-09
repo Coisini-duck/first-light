@@ -1,0 +1,7172 @@
+[
+ {
+  "sheet": "P1",
+  "ref": "R1",
+  "pin": "2",
+  "name": "2",
+  "x": 510,
+  "y": 1435,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R1",
+  "pin": "1",
+  "name": "1",
+  "x": 470,
+  "y": 1435,
+  "dir": "",
+  "net": "CC1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R2",
+  "pin": "2",
+  "name": "2",
+  "x": 510,
+  "y": 1380,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R2",
+  "pin": "1",
+  "name": "1",
+  "x": 470,
+  "y": 1380,
+  "dir": "",
+  "net": "CC2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C1",
+  "pin": "1",
+  "name": "1",
+  "x": 640,
+  "y": 1455,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C1",
+  "pin": "2",
+  "name": "2",
+  "x": 640,
+  "y": 1415,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C3",
+  "pin": "1",
+  "name": "1",
+  "x": 1110,
+  "y": 1120,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C3",
+  "pin": "2",
+  "name": "2",
+  "x": 1110,
+  "y": 1080,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C15",
+  "pin": "1",
+  "name": "1",
+  "x": 1110,
+  "y": 490,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C15",
+  "pin": "2",
+  "name": "2",
+  "x": 1110,
+  "y": 450,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U4",
+  "pin": "1",
+  "name": "VIN",
+  "x": 720,
+  "y": 1465,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U4",
+  "pin": "2",
+  "name": "VSS",
+  "x": 720,
+  "y": 1455,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U4",
+  "pin": "3",
+  "name": "CE",
+  "x": 720,
+  "y": 1445,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U4",
+  "pin": "4",
+  "name": "NC",
+  "x": 820,
+  "y": 1445,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U4",
+  "pin": "5",
+  "name": "VOUT",
+  "x": 820,
+  "y": 1465,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C5",
+  "pin": "1",
+  "name": "1",
+  "x": 700,
+  "y": 1320,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C5",
+  "pin": "2",
+  "name": "2",
+  "x": 700,
+  "y": 1280,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C6",
+  "pin": "1",
+  "name": "1",
+  "x": 820,
+  "y": 1320,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C6",
+  "pin": "2",
+  "name": "2",
+  "x": 820,
+  "y": 1280,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "1",
+  "name": "VBAT",
+  "x": 345,
+  "y": 825,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "2",
+  "name": "PC13/TAMPER_RTC",
+  "x": 345,
+  "y": 815,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "3",
+  "name": "PC14/OSC32IN",
+  "x": 345,
+  "y": 805,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "4",
+  "name": "PC15/OSC32OUT",
+  "x": 345,
+  "y": 795,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "5",
+  "name": "OSC_IN/PD0",
+  "x": 345,
+  "y": 785,
+  "dir": "",
+  "net": "OSC_IN"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "6",
+  "name": "OSC_OUT/PD1",
+  "x": 345,
+  "y": 775,
+  "dir": "",
+  "net": "OSC_OUT"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "7",
+  "name": "NRST",
+  "x": 345,
+  "y": 765,
+  "dir": "",
+  "net": "NRST"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "8",
+  "name": "VSSA",
+  "x": 345,
+  "y": 755,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "9",
+  "name": "VDDA",
+  "x": 345,
+  "y": 745,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "10",
+  "name": "PA0/WKUP/ADC0",
+  "x": 345,
+  "y": 735,
+  "dir": "",
+  "net": "KEY"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "11",
+  "name": "PA1/ADC1",
+  "x": 345,
+  "y": 725,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "12",
+  "name": "PA2/ADC2",
+  "x": 345,
+  "y": 715,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "13",
+  "name": "PA3/ADC3",
+  "x": 435,
+  "y": 620,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "14",
+  "name": "PA4/ADC4/DAC0",
+  "x": 445,
+  "y": 620,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "15",
+  "name": "PA5/ADC5/DAC1",
+  "x": 455,
+  "y": 620,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "16",
+  "name": "PA6/ADC6",
+  "x": 465,
+  "y": 620,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "17",
+  "name": "PA7/ADC7",
+  "x": 475,
+  "y": 620,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "18",
+  "name": "PB0/ADC8",
+  "x": 485,
+  "y": 620,
+  "dir": "",
+  "net": "IMU_INT1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "19",
+  "name": "PB1/ADC9",
+  "x": 495,
+  "y": 620,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "20",
+  "name": "PB2/BOOT1",
+  "x": 505,
+  "y": 620,
+  "dir": "",
+  "net": "BOOT1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "21",
+  "name": "PB10",
+  "x": 515,
+  "y": 620,
+  "dir": "",
+  "net": "SCL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "22",
+  "name": "PB11",
+  "x": 525,
+  "y": 620,
+  "dir": "",
+  "net": "SDA2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "23",
+  "name": "VSS_1",
+  "x": 535,
+  "y": 620,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "24",
+  "name": "VDD_VIO_1",
+  "x": 545,
+  "y": 620,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "36",
+  "name": "VDD_2",
+  "x": 595,
+  "y": 825,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "35",
+  "name": "VSS_2",
+  "x": 595,
+  "y": 815,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "34",
+  "name": "PA13/SWDIO",
+  "x": 595,
+  "y": 805,
+  "dir": "",
+  "net": "SWDIO"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "33",
+  "name": "PA12/USB1DP",
+  "x": 595,
+  "y": 795,
+  "dir": "",
+  "net": "USB_DP"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "32",
+  "name": "PA11/USB1DM",
+  "x": 595,
+  "y": 785,
+  "dir": "",
+  "net": "USB_DM"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "31",
+  "name": "PA10",
+  "x": 595,
+  "y": 775,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "30",
+  "name": "PA9",
+  "x": 595,
+  "y": 765,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "29",
+  "name": "PA8",
+  "x": 595,
+  "y": 755,
+  "dir": "",
+  "net": "IMU_INT2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "28",
+  "name": "PB15",
+  "x": 595,
+  "y": 745,
+  "dir": "",
+  "net": "IMU_MOSI"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "27",
+  "name": "PB14",
+  "x": 595,
+  "y": 735,
+  "dir": "",
+  "net": "IMU_MISO"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "26",
+  "name": "PB13",
+  "x": 595,
+  "y": 725,
+  "dir": "",
+  "net": "IMU_SCK"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "25",
+  "name": "PB12",
+  "x": 595,
+  "y": 715,
+  "dir": "",
+  "net": "IMU_CS"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "48",
+  "name": "VDD_VIO_3",
+  "x": 435,
+  "y": 920,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "47",
+  "name": "VSS_3",
+  "x": 445,
+  "y": 920,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "46",
+  "name": "PB9",
+  "x": 455,
+  "y": 920,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "45",
+  "name": "PB8",
+  "x": 465,
+  "y": 920,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "44",
+  "name": "BOOT0",
+  "x": 475,
+  "y": 920,
+  "dir": "",
+  "net": "BOOT0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "43",
+  "name": "PB7",
+  "x": 485,
+  "y": 920,
+  "dir": "",
+  "net": "SDA1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "42",
+  "name": "PB6",
+  "x": 495,
+  "y": 920,
+  "dir": "",
+  "net": "SCL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "41",
+  "name": "PB5",
+  "x": 505,
+  "y": 920,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "40",
+  "name": "PB4",
+  "x": 515,
+  "y": 920,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "39",
+  "name": "PB3",
+  "x": 525,
+  "y": 920,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "38",
+  "name": "PA15",
+  "x": 535,
+  "y": 920,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U1",
+  "pin": "37",
+  "name": "PA14/SWCLK",
+  "x": 545,
+  "y": 920,
+  "dir": "",
+  "net": "SWCLK"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C10",
+  "pin": "2",
+  "name": "2",
+  "x": 100,
+  "y": 1020,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C10",
+  "pin": "1",
+  "name": "1",
+  "x": 100,
+  "y": 1060,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C11",
+  "pin": "2",
+  "name": "2",
+  "x": 150,
+  "y": 1020,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C11",
+  "pin": "1",
+  "name": "1",
+  "x": 150,
+  "y": 1060,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C12",
+  "pin": "2",
+  "name": "2",
+  "x": 200,
+  "y": 1020,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C12",
+  "pin": "1",
+  "name": "1",
+  "x": 200,
+  "y": 1060,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C13",
+  "pin": "2",
+  "name": "2",
+  "x": 250,
+  "y": 1020,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C13",
+  "pin": "1",
+  "name": "1",
+  "x": 250,
+  "y": 1060,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C9",
+  "pin": "2",
+  "name": "2",
+  "x": 185,
+  "y": 620,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C9",
+  "pin": "1",
+  "name": "1",
+  "x": 185,
+  "y": 660,
+  "dir": "",
+  "net": "NRST"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C2",
+  "pin": "2",
+  "name": "2",
+  "x": 1040,
+  "y": 1080,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C2",
+  "pin": "1",
+  "name": "1",
+  "x": 1040,
+  "y": 1120,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C4",
+  "pin": "2",
+  "name": "2",
+  "x": 1040,
+  "y": 450,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C4",
+  "pin": "1",
+  "name": "1",
+  "x": 1040,
+  "y": 490,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C16",
+  "pin": "2",
+  "name": "2",
+  "x": 1400,
+  "y": 160,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C16",
+  "pin": "1",
+  "name": "1",
+  "x": 1400,
+  "y": 200,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C17",
+  "pin": "2",
+  "name": "2",
+  "x": 1460,
+  "y": 160,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C17",
+  "pin": "1",
+  "name": "1",
+  "x": 1460,
+  "y": 200,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C14",
+  "pin": "1",
+  "name": "1",
+  "x": 300,
+  "y": 1060,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C14",
+  "pin": "2",
+  "name": "2",
+  "x": 300,
+  "y": 1020,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "Y1",
+  "pin": "3",
+  "name": "OSC2",
+  "x": 190,
+  "y": 870,
+  "dir": "",
+  "net": "OSC_OUT"
+ },
+ {
+  "sheet": "P1",
+  "ref": "Y1",
+  "pin": "1",
+  "name": "OSC1",
+  "x": 130,
+  "y": 850,
+  "dir": "",
+  "net": "OSC_IN"
+ },
+ {
+  "sheet": "P1",
+  "ref": "Y1",
+  "pin": "2",
+  "name": "GND",
+  "x": 190,
+  "y": 850,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "Y1",
+  "pin": "4",
+  "name": "GND",
+  "x": 130,
+  "y": 870,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C7",
+  "pin": "1",
+  "name": "1",
+  "x": 110,
+  "y": 785,
+  "dir": "",
+  "net": "OSC_IN"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C7",
+  "pin": "2",
+  "name": "2",
+  "x": 110,
+  "y": 755,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C8",
+  "pin": "1",
+  "name": "1",
+  "x": 210,
+  "y": 785,
+  "dir": "",
+  "net": "OSC_OUT"
+ },
+ {
+  "sheet": "P1",
+  "ref": "C8",
+  "pin": "2",
+  "name": "2",
+  "x": 210,
+  "y": 755,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R7",
+  "pin": "2",
+  "name": "2",
+  "x": 110,
+  "y": 620,
+  "dir": "",
+  "net": "NRST"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R7",
+  "pin": "1",
+  "name": "1",
+  "x": 110,
+  "y": 660,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R8",
+  "pin": "2",
+  "name": "2",
+  "x": 110,
+  "y": 480,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R8",
+  "pin": "1",
+  "name": "1",
+  "x": 110,
+  "y": 520,
+  "dir": "",
+  "net": "BOOT0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R9",
+  "pin": "2",
+  "name": "2",
+  "x": 185,
+  "y": 480,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R9",
+  "pin": "1",
+  "name": "1",
+  "x": 185,
+  "y": 520,
+  "dir": "",
+  "net": "BOOT1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R3",
+  "pin": "2",
+  "name": "2",
+  "x": 730,
+  "y": 1050,
+  "dir": "",
+  "net": "SDA1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R3",
+  "pin": "1",
+  "name": "1",
+  "x": 730,
+  "y": 1090,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R4",
+  "pin": "2",
+  "name": "2",
+  "x": 780,
+  "y": 1050,
+  "dir": "",
+  "net": "SCL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R4",
+  "pin": "1",
+  "name": "1",
+  "x": 780,
+  "y": 1090,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R5",
+  "pin": "2",
+  "name": "2",
+  "x": 830,
+  "y": 1050,
+  "dir": "",
+  "net": "SCL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R5",
+  "pin": "1",
+  "name": "1",
+  "x": 830,
+  "y": 1090,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R6",
+  "pin": "2",
+  "name": "2",
+  "x": 880,
+  "y": 1050,
+  "dir": "",
+  "net": "SDA2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "R6",
+  "pin": "1",
+  "name": "1",
+  "x": 880,
+  "y": 1090,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "28",
+  "name": "VDD",
+  "x": 1190,
+  "y": 1380,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "27",
+  "name": "SDA",
+  "x": 1190,
+  "y": 1370,
+  "dir": "",
+  "net": "SDA1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "26",
+  "name": "SCL",
+  "x": 1190,
+  "y": 1360,
+  "dir": "",
+  "net": "SCL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "25",
+  "name": "ROW0/A2",
+  "x": 1190,
+  "y": 1350,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "24",
+  "name": "ROW1/A1",
+  "x": 1190,
+  "y": 1340,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "23",
+  "name": "ROW2/A0",
+  "x": 1190,
+  "y": 1330,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "22",
+  "name": "ROW3/K1",
+  "x": 1190,
+  "y": 1320,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "21",
+  "name": "ROW4/K2",
+  "x": 1190,
+  "y": 1310,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "20",
+  "name": "ROW5/K3",
+  "x": 1190,
+  "y": 1300,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "19",
+  "name": "ROW6/K4",
+  "x": 1190,
+  "y": 1290,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "18",
+  "name": "ROW7/K5",
+  "x": 1190,
+  "y": 1280,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "17",
+  "name": "ROW8/K6",
+  "x": 1190,
+  "y": 1270,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "16",
+  "name": "ROW9/K7",
+  "x": 1190,
+  "y": 1260,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "15",
+  "name": "ROW10/K8",
+  "x": 1190,
+  "y": 1250,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "14",
+  "name": "ROW11/K9",
+  "x": 1010,
+  "y": 1250,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "13",
+  "name": "ROW12/K10",
+  "x": 1010,
+  "y": 1260,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "12",
+  "name": "ROW13/K11",
+  "x": 1010,
+  "y": 1270,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "11",
+  "name": "ROW14/K12",
+  "x": 1010,
+  "y": 1280,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "10",
+  "name": "ROW15/K13/INT",
+  "x": 1010,
+  "y": 1290,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "9",
+  "name": "COM7",
+  "x": 1010,
+  "y": 1300,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "8",
+  "name": "COM6",
+  "x": 1010,
+  "y": 1310,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "7",
+  "name": "COM5",
+  "x": 1010,
+  "y": 1320,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "6",
+  "name": "COM4",
+  "x": 1010,
+  "y": 1330,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "5",
+  "name": "COM3/KS2",
+  "x": 1010,
+  "y": 1340,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "4",
+  "name": "COM2/KS1",
+  "x": 1010,
+  "y": 1350,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "3",
+  "name": "COM1/KS0",
+  "x": 1010,
+  "y": 1360,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "2",
+  "name": "COM0/AD",
+  "x": 1010,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U2",
+  "pin": "1",
+  "name": "VSS",
+  "x": 1010,
+  "y": 1380,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "28",
+  "name": "VDD",
+  "x": 1190,
+  "y": 750,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "27",
+  "name": "SDA",
+  "x": 1190,
+  "y": 740,
+  "dir": "",
+  "net": "SDA2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "26",
+  "name": "SCL",
+  "x": 1190,
+  "y": 730,
+  "dir": "",
+  "net": "SCL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "25",
+  "name": "ROW0/A2",
+  "x": 1190,
+  "y": 720,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "24",
+  "name": "ROW1/A1",
+  "x": 1190,
+  "y": 710,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "23",
+  "name": "ROW2/A0",
+  "x": 1190,
+  "y": 700,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "22",
+  "name": "ROW3/K1",
+  "x": 1190,
+  "y": 690,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "21",
+  "name": "ROW4/K2",
+  "x": 1190,
+  "y": 680,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "20",
+  "name": "ROW5/K3",
+  "x": 1190,
+  "y": 670,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "19",
+  "name": "ROW6/K4",
+  "x": 1190,
+  "y": 660,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "18",
+  "name": "ROW7/K5",
+  "x": 1190,
+  "y": 650,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "17",
+  "name": "ROW8/K6",
+  "x": 1190,
+  "y": 640,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "16",
+  "name": "ROW9/K7",
+  "x": 1190,
+  "y": 630,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "15",
+  "name": "ROW10/K8",
+  "x": 1190,
+  "y": 620,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "14",
+  "name": "ROW11/K9",
+  "x": 1010,
+  "y": 620,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "13",
+  "name": "ROW12/K10",
+  "x": 1010,
+  "y": 630,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "12",
+  "name": "ROW13/K11",
+  "x": 1010,
+  "y": 640,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "11",
+  "name": "ROW14/K12",
+  "x": 1010,
+  "y": 650,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "10",
+  "name": "ROW15/K13/INT",
+  "x": 1010,
+  "y": 660,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "9",
+  "name": "COM7",
+  "x": 1010,
+  "y": 670,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "8",
+  "name": "COM6",
+  "x": 1010,
+  "y": 680,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "7",
+  "name": "COM5",
+  "x": 1010,
+  "y": 690,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "6",
+  "name": "COM4",
+  "x": 1010,
+  "y": 700,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "5",
+  "name": "COM3/KS2",
+  "x": 1010,
+  "y": 710,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "4",
+  "name": "COM2/KS1",
+  "x": 1010,
+  "y": 720,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "3",
+  "name": "COM1/KS0",
+  "x": 1010,
+  "y": 730,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "2",
+  "name": "COM0/AD",
+  "x": 1010,
+  "y": 740,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U3",
+  "pin": "1",
+  "name": "VSS",
+  "x": 1010,
+  "y": 750,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED1",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED1",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1480,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED2",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED2",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1480,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED3",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED3",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1480,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED4",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED4",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1480,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED5",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED5",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1480,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED6",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED6",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1480,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED7",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED7",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1480,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED8",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED8",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1480,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED9",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED9",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1480,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED10",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED10",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1480,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED11",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED11",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1480,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED12",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED12",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1480,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED13",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED13",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1480,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED14",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED14",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1480,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED15",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED15",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1480,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED16",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1480,
+  "dir": "",
+  "net": "LROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED16",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1480,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED33",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED33",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1425,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED34",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED34",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1425,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED35",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED35",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1425,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED36",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED36",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1425,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED37",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED37",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1425,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED38",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED38",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1425,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED39",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED39",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1425,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED40",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED40",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1425,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED41",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED41",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1425,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED42",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED42",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1425,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED43",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED43",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1425,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED44",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED44",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1425,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED45",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED45",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1425,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED46",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED46",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1425,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED47",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED47",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1425,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED48",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1425,
+  "dir": "",
+  "net": "LROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED48",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1425,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED65",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED65",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1370,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED66",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED66",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1370,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED67",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED67",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1370,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED68",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED68",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1370,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED69",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED69",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1370,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED70",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED70",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1370,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED71",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED71",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1370,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED72",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED72",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1370,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED73",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED73",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1370,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED74",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED74",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1370,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED75",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED75",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1370,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED76",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED76",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1370,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED77",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED77",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1370,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED78",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED78",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1370,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED79",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED79",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1370,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED80",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1370,
+  "dir": "",
+  "net": "LROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED80",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1370,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED97",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED97",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1315,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED98",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED98",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1315,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED99",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED99",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1315,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED100",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED100",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1315,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED101",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED101",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1315,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED102",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED102",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1315,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED103",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED103",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1315,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED104",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED104",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1315,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED105",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED105",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1315,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED106",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED106",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1315,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED107",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED107",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1315,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED108",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED108",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1315,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED109",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED109",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1315,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED110",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED110",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1315,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED111",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED111",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1315,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED112",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1315,
+  "dir": "",
+  "net": "LROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED112",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1315,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED129",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED129",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1260,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED130",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED130",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1260,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED131",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED131",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1260,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED132",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED132",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1260,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED133",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED133",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1260,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED134",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED134",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1260,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED135",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED135",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1260,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED136",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED136",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1260,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED137",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED137",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1260,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED138",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED138",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1260,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED139",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED139",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1260,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED140",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED140",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1260,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED141",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED141",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1260,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED142",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED142",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1260,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED143",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED143",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1260,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED144",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1260,
+  "dir": "",
+  "net": "LROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED144",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1260,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED161",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED161",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1205,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED162",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED162",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1205,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED163",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED163",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1205,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED164",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED164",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1205,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED165",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED165",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1205,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED166",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED166",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1205,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED167",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED167",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1205,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED168",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED168",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1205,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED169",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED169",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1205,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED170",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED170",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1205,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED171",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED171",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1205,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED172",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED172",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1205,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED173",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED173",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1205,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED174",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED174",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1205,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED175",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED175",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1205,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED176",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1205,
+  "dir": "",
+  "net": "LROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED176",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1205,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED193",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED193",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1150,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED194",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED194",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1150,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED195",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED195",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1150,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED196",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED196",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1150,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED197",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED197",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1150,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED198",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED198",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1150,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED199",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED199",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1150,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED200",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED200",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1150,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED201",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED201",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1150,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED202",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED202",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1150,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED203",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED203",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1150,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED204",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED204",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1150,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED205",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED205",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1150,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED206",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED206",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1150,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED207",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED207",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1150,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED208",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1150,
+  "dir": "",
+  "net": "LROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED208",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1150,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED225",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED225",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 1095,
+  "dir": "",
+  "net": "COL0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED226",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED226",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 1095,
+  "dir": "",
+  "net": "COL1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED227",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED227",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 1095,
+  "dir": "",
+  "net": "COL2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED228",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED228",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 1095,
+  "dir": "",
+  "net": "COL3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED229",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED229",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 1095,
+  "dir": "",
+  "net": "COL4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED230",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED230",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 1095,
+  "dir": "",
+  "net": "COL5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED231",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED231",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 1095,
+  "dir": "",
+  "net": "COL6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED232",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED232",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 1095,
+  "dir": "",
+  "net": "COL7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED233",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED233",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 1095,
+  "dir": "",
+  "net": "COL8"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED234",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED234",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 1095,
+  "dir": "",
+  "net": "COL9"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED235",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED235",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 1095,
+  "dir": "",
+  "net": "COL10"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED236",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED236",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 1095,
+  "dir": "",
+  "net": "COL11"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED237",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED237",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 1095,
+  "dir": "",
+  "net": "COL12"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED238",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED238",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 1095,
+  "dir": "",
+  "net": "COL13"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED239",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED239",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 1095,
+  "dir": "",
+  "net": "COL14"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED240",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 1095,
+  "dir": "",
+  "net": "LROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED240",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 1095,
+  "dir": "",
+  "net": "COL15"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED17",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED17",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 850,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED18",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED18",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 850,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED19",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED19",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 850,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED20",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED20",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 850,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED21",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED21",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 850,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED22",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED22",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 850,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED23",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED23",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 850,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED24",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED24",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 850,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED25",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED25",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 850,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED26",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED26",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 850,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED27",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED27",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 850,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED28",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED28",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 850,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED29",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED29",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 850,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED30",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED30",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 850,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED31",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED31",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 850,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED32",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 850,
+  "dir": "",
+  "net": "RROW0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED32",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 850,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED49",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED49",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 795,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED50",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED50",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 795,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED51",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED51",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 795,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED52",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED52",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 795,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED53",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED53",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 795,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED54",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED54",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 795,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED55",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED55",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 795,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED56",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED56",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 795,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED57",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED57",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 795,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED58",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED58",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 795,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED59",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED59",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 795,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED60",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED60",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 795,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED61",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED61",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 795,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED62",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED62",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 795,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED63",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED63",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 795,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED64",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 795,
+  "dir": "",
+  "net": "RROW1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED64",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 795,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED81",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED81",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 740,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED82",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED82",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 740,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED83",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED83",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 740,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED84",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED84",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 740,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED85",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED85",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 740,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED86",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED86",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 740,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED87",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED87",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 740,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED88",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED88",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 740,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED89",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED89",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 740,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED90",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED90",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 740,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED91",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED91",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 740,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED92",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED92",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 740,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED93",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED93",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 740,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED94",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED94",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 740,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED95",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED95",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 740,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED96",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 740,
+  "dir": "",
+  "net": "RROW2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED96",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 740,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED113",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED113",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 685,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED114",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED114",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 685,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED115",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED115",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 685,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED116",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED116",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 685,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED117",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED117",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 685,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED118",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED118",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 685,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED119",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED119",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 685,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED120",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED120",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 685,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED121",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED121",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 685,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED122",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED122",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 685,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED123",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED123",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 685,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED124",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED124",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 685,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED125",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED125",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 685,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED126",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED126",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 685,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED127",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED127",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 685,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED128",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 685,
+  "dir": "",
+  "net": "RROW3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED128",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 685,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED145",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED145",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 630,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED146",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED146",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 630,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED147",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED147",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 630,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED148",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED148",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 630,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED149",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED149",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 630,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED150",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED150",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 630,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED151",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED151",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 630,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED152",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED152",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 630,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED153",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED153",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 630,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED154",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED154",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 630,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED155",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED155",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 630,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED156",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED156",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 630,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED157",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED157",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 630,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED158",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED158",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 630,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED159",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED159",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 630,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED160",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 630,
+  "dir": "",
+  "net": "RROW4"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED160",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 630,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED177",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED177",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 575,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED178",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED178",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 575,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED179",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED179",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 575,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED180",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED180",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 575,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED181",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED181",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 575,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED182",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED182",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 575,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED183",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED183",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 575,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED184",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED184",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 575,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED185",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED185",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 575,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED186",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED186",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 575,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED187",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED187",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 575,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED188",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED188",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 575,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED189",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED189",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 575,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED190",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED190",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 575,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED191",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED191",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 575,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED192",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 575,
+  "dir": "",
+  "net": "RROW5"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED192",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 575,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED209",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED209",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 520,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED210",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED210",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 520,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED211",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED211",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 520,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED212",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED212",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 520,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED213",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED213",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 520,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED214",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED214",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 520,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED215",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED215",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 520,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED216",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED216",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 520,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED217",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED217",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 520,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED218",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED218",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 520,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED219",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED219",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 520,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED220",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED220",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 520,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED221",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED221",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 520,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED222",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED222",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 520,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED223",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED223",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 520,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED224",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 520,
+  "dir": "",
+  "net": "RROW6"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED224",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 520,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED241",
+  "pin": "1",
+  "name": "K",
+  "x": 1340,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED241",
+  "pin": "2",
+  "name": "A",
+  "x": 1380,
+  "y": 465,
+  "dir": "",
+  "net": "COL16"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED242",
+  "pin": "1",
+  "name": "K",
+  "x": 1400,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED242",
+  "pin": "2",
+  "name": "A",
+  "x": 1440,
+  "y": 465,
+  "dir": "",
+  "net": "COL17"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED243",
+  "pin": "1",
+  "name": "K",
+  "x": 1460,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED243",
+  "pin": "2",
+  "name": "A",
+  "x": 1500,
+  "y": 465,
+  "dir": "",
+  "net": "COL18"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED244",
+  "pin": "1",
+  "name": "K",
+  "x": 1520,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED244",
+  "pin": "2",
+  "name": "A",
+  "x": 1560,
+  "y": 465,
+  "dir": "",
+  "net": "COL19"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED245",
+  "pin": "1",
+  "name": "K",
+  "x": 1580,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED245",
+  "pin": "2",
+  "name": "A",
+  "x": 1620,
+  "y": 465,
+  "dir": "",
+  "net": "COL20"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED246",
+  "pin": "1",
+  "name": "K",
+  "x": 1640,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED246",
+  "pin": "2",
+  "name": "A",
+  "x": 1680,
+  "y": 465,
+  "dir": "",
+  "net": "COL21"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED247",
+  "pin": "1",
+  "name": "K",
+  "x": 1700,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED247",
+  "pin": "2",
+  "name": "A",
+  "x": 1740,
+  "y": 465,
+  "dir": "",
+  "net": "COL22"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED248",
+  "pin": "1",
+  "name": "K",
+  "x": 1760,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED248",
+  "pin": "2",
+  "name": "A",
+  "x": 1800,
+  "y": 465,
+  "dir": "",
+  "net": "COL23"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED249",
+  "pin": "1",
+  "name": "K",
+  "x": 1820,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED249",
+  "pin": "2",
+  "name": "A",
+  "x": 1860,
+  "y": 465,
+  "dir": "",
+  "net": "COL24"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED250",
+  "pin": "1",
+  "name": "K",
+  "x": 1880,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED250",
+  "pin": "2",
+  "name": "A",
+  "x": 1920,
+  "y": 465,
+  "dir": "",
+  "net": "COL25"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED251",
+  "pin": "1",
+  "name": "K",
+  "x": 1940,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED251",
+  "pin": "2",
+  "name": "A",
+  "x": 1980,
+  "y": 465,
+  "dir": "",
+  "net": "COL26"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED252",
+  "pin": "1",
+  "name": "K",
+  "x": 2000,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED252",
+  "pin": "2",
+  "name": "A",
+  "x": 2040,
+  "y": 465,
+  "dir": "",
+  "net": "COL27"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED253",
+  "pin": "1",
+  "name": "K",
+  "x": 2060,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED253",
+  "pin": "2",
+  "name": "A",
+  "x": 2100,
+  "y": 465,
+  "dir": "",
+  "net": "COL28"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED254",
+  "pin": "1",
+  "name": "K",
+  "x": 2120,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED254",
+  "pin": "2",
+  "name": "A",
+  "x": 2160,
+  "y": 465,
+  "dir": "",
+  "net": "COL29"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED255",
+  "pin": "1",
+  "name": "K",
+  "x": 2180,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED255",
+  "pin": "2",
+  "name": "A",
+  "x": 2220,
+  "y": 465,
+  "dir": "",
+  "net": "COL30"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED256",
+  "pin": "1",
+  "name": "K",
+  "x": 2240,
+  "y": 465,
+  "dir": "",
+  "net": "RROW7"
+ },
+ {
+  "sheet": "P1",
+  "ref": "LED256",
+  "pin": "2",
+  "name": "A",
+  "x": 2280,
+  "y": 465,
+  "dir": "",
+  "net": "COL31"
+ },
+ {
+  "sheet": "P1",
+  "ref": "SW1",
+  "pin": "2",
+  "name": "2",
+  "x": 255,
+  "y": 670,
+  "dir": "",
+  "net": "NRST"
+ },
+ {
+  "sheet": "P1",
+  "ref": "SW1",
+  "pin": "1",
+  "name": "1",
+  "x": 255,
+  "y": 610,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "SW2",
+  "pin": "2",
+  "name": "2",
+  "x": 255,
+  "y": 530,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "SW2",
+  "pin": "1",
+  "name": "1",
+  "x": 255,
+  "y": 470,
+  "dir": "",
+  "net": "BOOT0"
+ },
+ {
+  "sheet": "P1",
+  "ref": "SW3",
+  "pin": "2",
+  "name": "2",
+  "x": 110,
+  "y": 410,
+  "dir": "",
+  "net": "KEY"
+ },
+ {
+  "sheet": "P1",
+  "ref": "SW3",
+  "pin": "1",
+  "name": "1",
+  "x": 110,
+  "y": 350,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "F1",
+  "pin": "1",
+  "name": "1",
+  "x": 460,
+  "y": 1490,
+  "dir": "",
+  "net": "VBUS"
+ },
+ {
+  "sheet": "P1",
+  "ref": "F1",
+  "pin": "2",
+  "name": "2",
+  "x": 520,
+  "y": 1490,
+  "dir": "",
+  "net": "5V"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J2",
+  "pin": "1",
+  "name": "1",
+  "x": 800,
+  "y": 485,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J2",
+  "pin": "2",
+  "name": "2",
+  "x": 800,
+  "y": 475,
+  "dir": "",
+  "net": "SWDIO"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J2",
+  "pin": "3",
+  "name": "3",
+  "x": 800,
+  "y": 465,
+  "dir": "",
+  "net": "SWCLK"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J2",
+  "pin": "4",
+  "name": "4",
+  "x": 800,
+  "y": 455,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "1",
+  "name": "SDO/SA0",
+  "x": 1125,
+  "y": 210,
+  "dir": "",
+  "net": "IMU_MISO"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "2",
+  "name": "SDx",
+  "x": 1125,
+  "y": 200,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "3",
+  "name": "SCx",
+  "x": 1125,
+  "y": 190,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "4",
+  "name": "INT1",
+  "x": 1125,
+  "y": 180,
+  "dir": "",
+  "net": "IMU_INT1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "5",
+  "name": "VDDIO",
+  "x": 1125,
+  "y": 170,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "6",
+  "name": "GND",
+  "x": 1125,
+  "y": 160,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "7",
+  "name": "GND",
+  "x": 1125,
+  "y": 150,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "8",
+  "name": "VDD",
+  "x": 1235,
+  "y": 150,
+  "dir": "",
+  "net": "3V3"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "9",
+  "name": "INT2",
+  "x": 1235,
+  "y": 160,
+  "dir": "",
+  "net": "IMU_INT2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "10",
+  "name": "NC",
+  "x": 1235,
+  "y": 170,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "11",
+  "name": "NC",
+  "x": 1235,
+  "y": 180,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "12",
+  "name": "CS",
+  "x": 1235,
+  "y": 190,
+  "dir": "",
+  "net": "IMU_CS"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "13",
+  "name": "SCL",
+  "x": 1235,
+  "y": 200,
+  "dir": "",
+  "net": "IMU_SCK"
+ },
+ {
+  "sheet": "P1",
+  "ref": "U5",
+  "pin": "14",
+  "name": "SDA",
+  "x": 1235,
+  "y": 210,
+  "dir": "",
+  "net": "IMU_MOSI"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "A1B12",
+  "name": "GND",
+  "x": 265,
+  "y": 1445,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "A4B9",
+  "name": "VBUS",
+  "x": 265,
+  "y": 1435,
+  "dir": "",
+  "net": "VBUS"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "B8",
+  "name": "SBU2",
+  "x": 265,
+  "y": 1425,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "A5",
+  "name": "CC1",
+  "x": 265,
+  "y": 1415,
+  "dir": "",
+  "net": "CC1"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "B7",
+  "name": "Dn2",
+  "x": 265,
+  "y": 1405,
+  "dir": "",
+  "net": "USB_DM"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "A6",
+  "name": "Dp1",
+  "x": 265,
+  "y": 1395,
+  "dir": "",
+  "net": "USB_DP"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "A7",
+  "name": "Dn1",
+  "x": 265,
+  "y": 1385,
+  "dir": "",
+  "net": "USB_DM"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "B6",
+  "name": "Dp2",
+  "x": 265,
+  "y": 1375,
+  "dir": "",
+  "net": "USB_DP"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "A8",
+  "name": "SBU1",
+  "x": 265,
+  "y": 1365,
+  "dir": "",
+  "net": ""
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "B5",
+  "name": "CC2",
+  "x": 265,
+  "y": 1355,
+  "dir": "",
+  "net": "CC2"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "B4A9",
+  "name": "VBUS",
+  "x": 265,
+  "y": 1345,
+  "dir": "",
+  "net": "VBUS"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "B1A12",
+  "name": "GND",
+  "x": 265,
+  "y": 1335,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "14",
+  "name": "EH",
+  "x": 335,
+  "y": 1335,
+  "dir": "",
+  "net": "GND"
+ },
+ {
+  "sheet": "P1",
+  "ref": "J1",
+  "pin": "13",
+  "name": "EH",
+  "x": 335,
+  "y": 1445,
+  "dir": "",
+  "net": "GND"
+ }
+]
