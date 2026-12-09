@@ -46,6 +46,9 @@ COPY_FILES = [
     ("STM32F103C8TX_FLASH.ld", "."),
     ("Core/Inc/stm32f1xx_hal_conf.h", "Core/Inc"),
     ("Core/Src/system_stm32f1xx.c", "Core/Src"),
+    # printf 需要：syscalls.c 提供 _write/_lseek/_sbrk 等桩，sysmem.c 提供堆
+    ("Core/Src/syscalls.c", "Core/Src"),
+    ("Core/Src/sysmem.c", "Core/Src"),
 ]
 
 # 用到的 HAL 模块。不编译全部，缩短构建时间也减少无关告警。
@@ -162,6 +165,27 @@ def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
     if getattr(plan, "adc", None):
         calls.append("  MX_ADC1_Init();")
 
+    # 有串口就带上开机横幅：这样"生成→编译→烧录→实测"才有一条能自动判定的成功信号。
+    # 没有串口的板子不生成这段，避免引出一个用不到的 printf。
+    usart_names = list((plan.usarts or {}).keys())
+    if usart_names:
+        h = "h" + usart_names[0].lower().replace("usart", "uart")
+        banner_code = f"""
+#include <stdio.h>
+
+/* printf 重定向到 {usart_names[0]}：上电打印一行，用于端到端自检 */
+int __io_putchar(int ch)
+{{
+  HAL_UART_Transmit(&{h}, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+  return ch;
+}}
+"""
+        banner_call = (f'  printf("\\r\\n[first-light] OK mcu={mcu_name} '
+                       f'pins={len(prj.pins)} periph={codegen.summarize(plan)}\\r\\n");')
+    else:
+        banner_code = ""
+        banner_call = "  /* 没有串口，无法打印自检横幅 */"
+
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
     head = f"""/* 由 first-light 从网表自动生成
  *
@@ -183,6 +207,7 @@ static void MX_Periph_GPIO_Init(void);
 static void MX_GPIO_Init(void);
 
 {periph_code}
+{banner_code}
 
 {periph_gpio_code}
 
@@ -206,6 +231,8 @@ int main(void)
   MX_Periph_GPIO_Init();   /* 先配复用，再配普通 GPIO */
   MX_GPIO_Init();
 {chr(10).join(calls) if calls else '  /* 网表里没有识别到外设 */'}
+
+{banner_call}
 
   while (1)
   {{
@@ -263,7 +290,9 @@ BUILD   = build
 
 C_SOURCES  = Core/Src/main.c \\
              Core/Src/stm32f1xx_it.c \\
-             Core/Src/system_stm32f1xx.c
+             Core/Src/system_stm32f1xx.c \\
+             Core/Src/syscalls.c \\
+             Core/Src/sysmem.c
 HAL_SOURCES = $(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c \\
               $(addprefix $(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_, \\
                 {' '.join(m + '.c' for m in HAL_MODULES)})
