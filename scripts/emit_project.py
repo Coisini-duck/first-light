@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""从网表生成**能编译出 hex** 的完整 STM32 工程。
+
+这是"端到端"的证明：输入一个 `.net` / `pins.json`，输出一个 `make` 就能出固件的工程。
+
+用法::
+
+    python scripts/emit_project.py \\
+        --pins samples/f103_diag/pins.json \\
+        --sdk  E:/MCU/projects/F103_Diag \\
+        --out  build/out_f103_diag \\
+        --build
+
+`--build` 用 WSL 里的 arm-none-eabi-gcc 编译（Windows 侧没有装工具链）。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from first_light.project import emit_project      # noqa: E402
+
+
+def wsl_path(p: str) -> str:
+    """Windows 路径 → WSL 路径。"""
+    p = str(p).replace("\\", "/")
+    if len(p) > 1 and p[1] == ":":
+        return "/mnt/" + p[0].lower() + p[2:]
+    return p
+
+
+def sh(cmd: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-lc", cmd],
+                          capture_output=True, text=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pins", required=True)
+    ap.add_argument("--sdk", required=True, help="含 Drivers/ 与 Core/Startup 的 CubeMX 工程目录")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--mcu", default="STM32F103C8Tx")
+    ap.add_argument("--llm", default=None, help="厂商名；给了就让模型判规则认不出的引脚")
+    ap.add_argument("--build", action="store_true", help="生成后调用 make 编译")
+    args = ap.parse_args()
+
+    info = emit_project(pins_path=args.pins, sdk_dir=args.sdk, out_dir=args.out,
+                        mcu_name=args.mcu, sdk_for_makefile=wsl_path(args.sdk),
+                        use_llm=args.llm)
+
+    print(f"输出目录   : {info['out']}")
+    print(f"引脚/器件  : {info['pins']} / {info['parts']}")
+    print(f"识别外设   : {info['peripherals']}")
+    print(f"外设占用脚 : {', '.join(info['claimed']) or '（无）'}")
+    if info["missing"]:
+        print(f"⚠️  SDK 缺文件: {', '.join(info['missing'])}")
+    if info["llm"]:
+        print(f"模型       : {info['llm'].get('llm')}")
+
+    if not args.build:
+        print("\n加 --build 可顺便编译")
+        return 0
+
+    out = wsl_path(args.out)
+    print("\n=== make ===")
+    # pipefail：否则 `make | tail` 的退出码是 tail 的，会把编译失败当成功
+    r = sh(f"set -o pipefail; cd {out} && make -j4 2>&1 | tail -40")
+    print(r.stdout.strip() or r.stderr.strip())
+    if r.returncode != 0:
+        return 1
+
+    elf = Path(args.out) / "build" / "app.elf"
+    hexf = Path(args.out) / "build" / "app.hex"
+    if not elf.exists():
+        print("make 返回成功但没有 app.elf")
+        return 1
+    print(f"\napp.elf : {elf.stat().st_size:,} 字节")
+    if hexf.exists():
+        print(f"app.hex : {hexf.stat().st_size:,} 字节")
+    size = sh(f"cd {out} && arm-none-eabi-size build/app.elf")
+    print(size.stdout.strip())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
