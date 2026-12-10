@@ -1,0 +1,55 @@
+/* ---- DMA 接收 + 空闲中断（2026-12-09）----
+ * 中断逐字节接收在高波特率下会占用大量 CPU；工业做法是 DMA 循环搬运 + 空闲中断切帧。
+ *
+ * 流程：DMA 在后台把字节搬进 g_dma_buf（循环覆盖），
+ *       总线空闲时触发 IDLE 中断，此时按 DMA 剩余计数算出"这一帧收到哪",
+ *       把新字节搬进环形缓冲（probe_rx_push），然后继续等下一条总线空闲。
+ *
+ * 坑：本工程没有 CubeMX 生成的 HAL_UART_MspInit，所以 DMA 句柄要自己建、
+ *     自己 HAL_DMA_Init、自己 __HAL_LINKDMA，否则 HAL_UART_Receive_DMA 会空指针。
+ */
+#define DMA_RX_SZ 256
+
+static UART_HandleTypeDef *g_dma_uart;
+static DMA_HandleTypeDef  g_hdma_rx;
+static uint8_t  g_dma_buf[DMA_RX_SZ];
+static uint16_t g_dma_last;
+
+void probe_dma_idle_handler(void)
+{
+  if (__HAL_UART_GET_FLAG(g_dma_uart, UART_FLAG_IDLE) == RESET) {
+    return;
+  }
+  __HAL_UART_CLEAR_IDLEFLAG(g_dma_uart);
+
+  /* 剩余计数 → 本帧结束位置；循环缓冲，所以用下标比对而不是指针 */
+  uint16_t pos = (uint16_t)(DMA_RX_SZ - __HAL_DMA_GET_COUNTER(g_dma_uart->hdmarx));
+  while (g_dma_last != pos) {
+    probe_rx_push(g_dma_buf[g_dma_last]);
+    g_dma_last = (uint16_t)((g_dma_last + 1u) % DMA_RX_SZ);
+  }
+}
+
+static void probe_dma_start(void)
+{
+  __HAL_RCC_DMA1_CLK_ENABLE();
+
+  g_dma_uart = &{{HUART}};
+
+  g_hdma_rx.Instance = {{DMA_CH}};
+  g_hdma_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+  g_hdma_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+  g_hdma_rx.Init.MemInc = DMA_MINC_ENABLE;
+  g_hdma_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+  g_hdma_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+  g_hdma_rx.Init.Mode = DMA_CIRCULAR;
+  g_hdma_rx.Init.Priority = DMA_PRIORITY_HIGH;
+  HAL_DMA_Init(&g_hdma_rx);
+  __HAL_LINKDMA(&{{HUART}}, hdmarx, g_hdma_rx);
+
+  __HAL_UART_ENABLE_IT(&{{HUART}}, UART_IT_IDLE);
+  HAL_NVIC_SetPriority({{IRQN}}, 1, 0);
+  HAL_NVIC_EnableIRQ({{IRQN}});
+
+  HAL_UART_Receive_DMA(&{{HUART}}, g_dma_buf, DMA_RX_SZ);
+}

@@ -314,6 +314,33 @@ python scripts/e2e.py --pins samples/f103_diag/pins.json --sdk E:/MCU/projects/F
 
 ---
 
+## 第二种输入：CubeMX `.ioc`
+
+原来只吃嘉立创 EDA 的网表/引脚表。现在同一个生成器也能直接吃 **STM32CubeMX 工程**：
+
+```bash
+python scripts/emit_project.py --pins samples/cubemx_demo/demo.ioc     --sdk E:/MCU/projects/F103_Diag --out build/out --build
+```
+
+`.ioc` 是 INI 风格，只取「引脚 → 信号」：
+
+```
+PA9.Signal=USART1_TX     →  PA9 → USART1_TX
+PB6.Signal=I2C1_SCL      →  PB6 → I2C1_SCL
+PA0-WKUP.Signal=TIM2_CH1 →  PA0 → TIM2_CH1（后缀 -WKUP 自动剥掉）
+```
+
+网络名直接采用 CubeMX 的信号名——它本来就是这个引脚的功能，比人工起的
+网络名更可靠，角色判定正好认得这些词。
+
+实测（`samples/cubemx_demo/demo.ioc`，6 个引脚、无 ADC）：
+`text 56,192 / data 108 / bss 3,172`，hex 158,437 字节，0 告警。
+
+**顺带修了一个真 bug**：没有 ADC 时自测会跳过，波形缓冲 `g_st_buf` 就没定义，
+但波形导出探针还在引用它 → 链接前就编译失败。现在按「有没有 ADC」生成两种版本。
+
+---
+
 ## 一键验收（提交前跑这一条）
 
 ```bash

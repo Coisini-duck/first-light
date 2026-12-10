@@ -157,6 +157,7 @@ def main() -> int:
     ap.add_argument("--verify", action="store_true", help="烧录后读串口自检")
     ap.add_argument("--port", default=None, help="串口号，如 COM9；不给则自动找 CH340")
     ap.add_argument("--sysclk", type=int, default=72, help="目标主频 MHz（默认 72）")
+    ap.add_argument("--rx", default="irq", choices=["irq", "dma"], help="接收方式")
     ap.add_argument("--pwm-freq", type=int, default=1000, dest="pwm_freq")
     ap.add_argument("--pwm-duty", type=int, default=50, dest="pwm_duty")
     ap.add_argument("--selftest", action="store_true",
@@ -171,7 +172,7 @@ def main() -> int:
     info = emit_project(args.pins, args.sdk, str(out), mcu_name=args.mcu,
                         roles=roles, selftest=args.selftest,
                         pwm_freq=args.pwm_freq, pwm_duty=args.pwm_duty,
-                        sysclk_mhz=args.sysclk,
+                        sysclk_mhz=args.sysclk, rx_mode=args.rx,
                         sdk_for_makefile=wsl_path(args.sdk), use_llm=args.llm)
     print(f"   {info['pins']} 引脚 / {info['parts']} 器件 / {info['peripherals']}")
     print(f"   目标型号：{info.get('target')} —— {info.get('target_note')}")

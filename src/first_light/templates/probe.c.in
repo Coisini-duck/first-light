@@ -6,17 +6,7 @@
  * 这三个动作合起来把"固件跑对了"变成"固件能把证据交出来"：
  * 主机不用示波器、不用逻辑分析仪，串口就够。
  */
-static void probe_dump_wave(void)
-{
-  printf("WAVE:");
-  for (uint32_t i = 0; i < {{N}}u; i++) {
-    printf("%u", (unsigned)g_st_buf[i]);
-    if (i + 1u < {{N}}u) {
-      printf(",");
-    }
-  }
-  printf("\r\n");
-}
+{{DUMP_FN}}
 
 {{SCAN_FN}}
 

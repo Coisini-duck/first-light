@@ -42,6 +42,7 @@ CRLF = chr(34) + chr(92) + "r" + chr(92) + "n" + chr(34)
 from . import clock, codegen
 from .mcu import detect_target, validate_package
 from .parser import load_netlist, load_pins_json
+from .parser.ioc import load_ioc
 from .pinmap import mcu_pins, parse_port_pin
 from .pinmap.roles_llm import refine
 
@@ -260,7 +261,7 @@ def emit_sysclock(target_mhz: int = 72) -> str:
                .replace("{{APB2_DIV}}", str(ck.apb2_div))
                .replace("{{LATENCY}}", str(ck.latency)))
 
-def echo_body(plan, n_samp: int = 512) -> str:
+def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq") -> str:
     """生成主循环里的在线探针（回环 / 波形导出 / I2C 扫描）。
 
     横幅证明能发，自测证明跑对了，探针证明能把证据交出来：
@@ -290,23 +291,62 @@ def echo_body(plan, n_samp: int = 512) -> str:
             "}",
         ])
         scan_call = "    if (rx == 83) { probe_i2c_scan(); continue; }   /* 83 = ASCII S */"
+    # 没有 ADC 就没有 g_st_buf，波形导出要换成桩，否则引用未定义缓冲编译不过
+    if getattr(plan, "adc", None):
+        dump_fn = chr(10).join([
+            "static void probe_dump_wave(void)",
+            "{",
+            "  printf(" + chr(34) + "WAVE:" + chr(34) + ");",
+            "  for (uint32_t i = 0; i < " + str(n_samp) + "u; i++) {",
+            "    printf(" + chr(34) + "%u" + chr(34) + ", (unsigned)g_st_buf[i]);",
+            "    if (i + 1u < " + str(n_samp) + "u) { printf(" + chr(34) + "," + chr(34) + "); }",
+            "  }",
+            "  printf(" + CRLF + ");",
+            "}",
+        ])
+    else:
+        dump_fn = chr(10).join([
+            "static void probe_dump_wave(void)",
+            "{",
+            "  /* 本工程没有 ADC，自测跳过，也就没有波形缓冲 */",
+            "  printf(" + chr(34) + "WAVE:none" + chr(34) + " " + CRLF + ");",
+            "}",
+        ])
+
     tpl = (_TEMPLATE_DIR / "probe.c.in").read_text(encoding="utf-8")
     probe = (tpl.replace("{{HUART}}", h)
                 .replace("{{N}}", str(n_samp))
                 .replace("{{SCAN_FN}}", scan_fn)
-                .replace("{{SCAN_CALL}}", scan_call))
+                .replace("{{SCAN_CALL}}", scan_call)
+                .replace("{{DUMP_FN}}", dump_fn))
+
+    if rx_mode == "dma":
+        irq_extra = "  probe_dma_idle_handler();   /* 空闲中断：把 DMA 收到的帧搬进环形缓冲 */"
+        start_fn = "probe_dma_start"
+    else:
+        irq_extra = ""
+        start_fn = "probe_rx_start"
 
     irq = (_TEMPLATE_DIR / "irq_rx.c.in").read_text(encoding="utf-8")
     irq = (irq.replace("{{UART_INSTANCE}}", usart[0])
               .replace("{{IRQ_HANDLER}}", usart[0] + "_IRQHandler")
               .replace("{{IRQN}}", usart[0] + "_IRQn")
+              .replace("{{IRQ_EXTRA}}", irq_extra)
               .replace("{{HUART}}", h))
+    if rx_mode == "dma":
+        dma = (_TEMPLATE_DIR / "dma_rx.c.in").read_text(encoding="utf-8")
+        dma = (dma.replace("{{HUART}}", h)
+                  .replace("{{DMA_CH}}", "DMA1_Channel5" if usart[0] == "USART1" else "DMA1_Channel6")
+                  .replace("{{IRQN}}", usart[0] + "_IRQn"))
+        return irq + chr(10) + dma + chr(10) + probe
+
     return irq + chr(10) + probe
 
 def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
                  periph_gpio_code: str = "", board: str = "",
                  selftest_code: str = "", selftest_call: str = "",
-                 sysclock_code: str = "", n_samp: int = 512) -> str:
+                 sysclock_code: str = "", n_samp: int = 512,
+                 rx_mode: str = "irq") -> str:
     """拼出 main.c。顺序：HAL → 时钟 → 外设 GPIO → GPIO → 外设 → 主循环。"""
     calls = []
     for name in (plan.usarts or {}):
@@ -344,9 +384,10 @@ int __io_putchar(int ch)
         banner_call = "  /* 没有串口，无法打印自检横幅 */"
 
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
-    echo = echo_body(plan, n_samp)
+    echo = echo_body(plan, n_samp, rx_mode)
     echo_poll = 'probe_poll();' if echo else ''
-    echo_start = '  probe_rx_start();   /* 开中断接收 + 环形缓冲 */' if echo else ''
+    _fn = 'probe_dma_start' if rx_mode == 'dma' else 'probe_rx_start'
+    echo_start = ('  ' + _fn + '();   /* 开接收 + 环形缓冲 */') if echo else ''
     head = f"""/* 由 first-light 从网表自动生成
  *
  * 目标：{mcu_name}
@@ -509,7 +550,8 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                  use_llm: Optional[str] = None, allow_unsupported: bool = False,
                  roles: Optional[Dict[str, str]] = None, selftest: bool = False,
                  pwm_freq: int = 1000, pwm_duty: int = 50,
-                 sysclk_mhz: int = 72, baud: int = 115200) -> dict:
+                 sysclk_mhz: int = 72, baud: int = 115200,
+                 rx_mode: str = "irq") -> dict:
     """生成完整工程。
 
     `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
@@ -519,8 +561,13 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     `use_llm` 传厂商名则让模型参与角色判定。
     """
     pins_path = str(pins_path)
-    prj = (load_netlist(pins_path) if pins_path.lower().endswith(".net")
-           else load_pins_json(pins_path))
+    low = pins_path.lower()
+    if low.endswith(".ioc"):
+        prj = load_ioc(pins_path)          # CubeMX 工程
+    elif low.endswith(".net"):
+        prj = load_netlist(pins_path)
+    else:
+        prj = load_pins_json(pins_path)
 
     detected, why, hard_block = detect_target(prj)
     if mcu_name:
@@ -599,7 +646,8 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     main_c = compose_main(prj, mcu_name, plan, gpio, periph,
                           emit_periph_gpio(plan), board=target_note,
                           selftest_code=st_code, selftest_call=st_call,
-                          sysclock_code=emit_sysclock(sysclk_mhz), n_samp=n_samp)
+                          sysclock_code=emit_sysclock(sysclk_mhz), n_samp=n_samp,
+                          rx_mode=rx_mode)
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")
