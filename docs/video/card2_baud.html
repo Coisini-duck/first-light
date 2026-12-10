@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8">
+<style>
+  @page { size: 1200px 675px; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1200px; height:675px; overflow:hidden; font-family:"Microsoft YaHei","微软雅黑",sans-serif;
+    background:#0d1117; color:#e6edf3; padding:52px 64px; display:flex; flex-direction:column; }
+  .kicker { font-size:17px; letter-spacing:3px; color:#58a6ff; margin-bottom:14px; }
+  h1 { font-size:46px; font-weight:700; margin-bottom:8px; }
+  .sub { font-size:19px; color:#8b949e; margin-bottom:30px; }
+  table { width:100%; border-collapse:collapse; font-size:22px; }
+  th, td { padding:12px 14px; border-bottom:1px solid #21262d; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:#8b949e; font-weight:500; font-size:16px; letter-spacing:1px; }
+  td.mono { font-family:Consolas,monospace; }
+  .ok { color:#3fb950; }
+  .bar { display:inline-block; height:9px; background:linear-gradient(90deg,#1f6feb,#58a6ff); border-radius:5px; vertical-align:middle; }
+  .foot { font-size:16px; color:#6e7681; margin-top:auto; border-top:1px solid #21262d; padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="kicker">FIRST-LIGHT / 带宽</div>
+<h1>零丢失一直到 1.5 Mbps</h1>
+<div class="sub">4096 字节灌入，固件自己报计数与字节和，主机用同一套数对账</div>
+
+<table>
+  <thead><tr><th>波特率</th><th>用时</th><th>理论</th><th>吞吐</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">115 200</td><td class="mono">349 ms</td><td class="mono">356 ms</td><td><span class="bar" style="width:24px"></span></td><td class="ok">零丢失</td></tr>
+    <tr><td class="mono">230 400</td><td class="mono">174 ms</td><td class="mono">178 ms</td><td><span class="bar" style="width:48px"></span></td><td class="ok">零丢失</td></tr>
+    <tr><td class="mono">460 800</td><td class="mono">89 ms</td><td class="mono">89 ms</td><td><span class="bar" style="width:96px"></span></td><td class="ok">零丢失</td></tr>
+    <tr><td class="mono">921 600</td><td class="mono">49 ms</td><td class="mono">45 ms</td><td><span class="bar" style="width:180px"></span></td><td class="ok">零丢失</td></tr>
+    <tr><td class="mono">1 500 000</td><td class="mono">33 ms</td><td class="mono">27 ms</td><td><span class="bar" style="width:330px"></span></td><td class="ok">零丢失</td></tr>
+  </tbody>
+</table>
+
+<div class="foot">用时随波特率成比例减半 → 瓶颈在链路，不在固件。诚实边界：CH340 + Windows 驱动自带几 KB 缓冲，这个平台压不满固件的 1 KB 环形缓冲。</div>
+</body>
+</html>

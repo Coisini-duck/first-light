@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8">
+<style>
+  @page { size: 1200px 675px; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1200px; height:675px; overflow:hidden; font-family:"Microsoft YaHei","微软雅黑",sans-serif;
+    background:#0d1117; color:#e6edf3; padding:48px 60px; display:flex; flex-direction:column; }
+  .kicker { font-size:16px; letter-spacing:3px; color:#58a6ff; margin-bottom:12px; }
+  h1 { font-size:42px; font-weight:700; margin-bottom:6px; }
+  .sub { font-size:18px; color:#8b949e; margin-bottom:26px; }
+  table { width:100%; border-collapse:collapse; font-size:19px; }
+  th, td { padding:11px 14px; border-bottom:1px solid #21262d; text-align:left; vertical-align:top; }
+  th { color:#8b949e; font-weight:500; font-size:15px; letter-spacing:1px; }
+  .mono { font-family:Consolas,monospace; font-size:17px; }
+  .gen { color:#ff7b72; }
+  .ok { color:#3fb950; }
+  .fix { color:#8b949e; font-size:16px; }
+  .foot { font-size:16px; color:#6e7681; margin-top:auto; border-top:1px solid #21262d; padding-top:12px; }
+</style>
+</head>
+<body>
+<div class="kicker">FIRST-LIGHT / 自诊断</div>
+<h1>跑不对时，它先判断"是谁的错"</h1>
+<div class="sub">三个坑都是真机踩出来的。归因为生成器的错 → 禁止改参数，去修代码。</div>
+
+<table>
+  <thead><tr><th style="width:26%">实测现象</th><th style="width:30%">归因</th><th>处置</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="mono">amp=14<br><span class="fix">几乎无摆幅</span></td>
+      <td class="gen mono">GEN · PWM 没启动</td>
+      <td class="fix">查 <span class="mono">HAL_TIM_PWM_Start</span>、GPIO 是否 AF_PP、<span class="mono">MX_TIMx_Init</span> 是否被调用</td>
+    </tr>
+    <tr>
+      <td class="mono">2000 → 1333 Hz<br><span class="fix">比值 0.6665</span></td>
+      <td class="gen mono">GEN · 定时器时钟算错</td>
+      <td class="fix">从 APB 分频真实推出 TIMxCLK（APB1 分频≠1 时 ×2），不写死 72 MHz</td>
+    </tr>
+    <tr>
+      <td class="mono">75% → 80%<br><span class="fix">fs/f = 10 整数比</span></td>
+      <td class="gen mono">GEN · 采样相位没扫开</td>
+      <td class="fix">采样率改 <span class="mono">fs = k·f + f/3</span> 再微调至与 f 互质</td>
+    </tr>
+    <tr>
+      <td class="mono">999 Hz / 51%<br><span class="fix">vs 1000 / 50</span></td>
+      <td class="ok mono">OK · 在容差内</td>
+      <td class="fix">不折腾（±2% 频率、±3 点占空比）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="foot">硬约束：归因为 GEN 时 fix_params 必须为空 —— 不许把 bug 用改数字的方式掩盖成巧合。</div>
+</body>
+</html>
