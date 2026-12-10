@@ -509,7 +509,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                  use_llm: Optional[str] = None, allow_unsupported: bool = False,
                  roles: Optional[Dict[str, str]] = None, selftest: bool = False,
                  pwm_freq: int = 1000, pwm_duty: int = 50,
-                 sysclk_mhz: int = 72) -> dict:
+                 sysclk_mhz: int = 72, baud: int = 115200) -> dict:
     """生成完整工程。
 
     `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
@@ -564,7 +564,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     n_samp = pick_sample_count(pwm_freq, fs_hz) if trig else 512
     adc_trig = (trig.replace("TIM", "T") + "_TRGO") if trig else None
     periph = codegen.emit_peripherals(prj.pins, mcu_name=mcu_name, roles=roles,
-                                      freq=pwm_freq, duty=pwm_duty,
+                                      freq=pwm_freq, duty=pwm_duty, baud=baud,
                                       tim_clk_mhz=tim_clk_mhz,
                                       adc_trigger=adc_trig)
     if trig:
