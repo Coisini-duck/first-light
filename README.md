@@ -373,6 +373,32 @@ PA0-WKUP.Signal=TIM2_CH1 →  PA0 → TIM2_CH1（后缀 -WKUP 自动剥掉）
 
 ---
 
+## 双向：`.ioc` 也能导出
+
+正向已经支持（CubeMX `.ioc` → 固件）。反向也补上了：网表 / 引脚表 → `.ioc`，
+让嘉立创 EDA 画的板子能在 CubeMX 里接着配。
+
+```bash
+python scripts/export_ioc.py --pins samples/f103_diag/pins.json --out out/diag.ioc
+```
+
+CubeMX 的 `.Signal=` 写的是**引脚功能名**（`USART1_TX`），不是网络名，所以要推：
+
+| 网络名 | 推导结果 | 依据 |
+|---|---|---|
+| `USART1_TX` / `I2C1_SCL` | 原样 | 本身就是合法功能名 |
+| `UART1_TX` / `PB6=SCL` | `USART1_TX` / `I2C1_SCL` | 简写反推 |
+| `PWM_OUT` / `ADC_IN` | `TIM2_CH1` / `ADC1_IN1` | 语义关键词 → 该脚上的同类功能 |
+| `LED_PC13` | `GPIO_Output` | 名字性质 |
+| 认不出 | `GPIO_Input` | **不猜外设**——把 TX 猜成 RX 比留成 GPIO 难查得多 |
+
+实测 `samples/f103_diag/pins.json`：7 个引脚 → 6 个配成外设 + 1 个 GPIO，
+导出的 `.ioc` 再喂回生成器，识别结果与原始输入**完全一致**
+（USART1 TX+RX、I2C1 SCL+SDA、TIM2 CH1、ADC1 IN1）。
+电源脚 VDD/VSS 不导出——CubeMX 的 `.ioc` 本来就不记它们。
+
+---
+
 ## 失败归因：跑不对时，它先判断"是谁的错"
 
 Agent 闭环最容易做错的一件事：**实测不达标就让模型去调数字**。
