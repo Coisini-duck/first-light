@@ -177,6 +177,58 @@ def svg_wave(wave: list, w: int = 1060, h: int = 150) -> str:
             f'{n} 点 · {lo}–{hi}</text></svg>')
 
 
+def load_bench() -> dict:
+    f = ROOT / "docs" / "bench.json"
+    if not f.exists():
+        return {}
+    try:
+        import json as _j
+        return _j.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def bench_cards(b: dict) -> str:
+    if not b:
+        return ""
+    st = b.get("stress") or {}
+    rows = b.get("baud") or []
+    va = b.get("verify_all") or {}
+    out = []
+    if st:
+        out.append(
+            '<div class="card"><h2>UART 压测（' + str(st.get("bytes", "?")) + ' 字节）</h2>'
+            '<table><tbody>'
+            '<tr><td>固件计数</td><td>' + str(st.get("dev_count")) + '</td></tr>'
+            '<tr><td>字节和（主机/固件）</td><td>' + str(st.get("host_sum")) + ' / '
+            + str(st.get("dev_sum")) + '</td></tr>'
+            '<tr><td>溢出</td><td>' + str(st.get("overflow")) + '</td></tr>'
+            '<tr><td>判定</td><td class="ok">' + str(st.get("verdict")) + '</td></tr>'
+            '</tbody></table><div style="margin-top:8px;font-size:12px;opacity:.65">'
+            + str(st.get("mode", "")) + '</div></div>')
+    if rows:
+        tr = "".join(
+            '<tr><td>' + format(r["baud"], ",") + '</td>'
+            '<td class="' + ("ok" if r.get("ok") else "bad") + '">'
+            + ("✅ 零丢失" if r.get("ok") else "❌ 有丢失") + '</td>'
+            '<td>' + str(r.get("ms", "-")) + ' ms</td>'
+            '<td>' + str(r.get("theory_ms", "-")) + ' ms</td></tr>'
+            for r in rows)
+        out.append(
+            '<div class="card"><h2>波特率扫描（4096 字节，找带宽上限）</h2>'
+            '<table><thead><tr><th>波特率</th><th>结果</th><th>实测</th><th>理论</th></tr></thead>'
+            '<tbody>' + tr + '</tbody></table>'
+            '<div style="margin-top:8px;font-size:12px;opacity:.65">'
+            '用时随波特率成比例减半 → 瓶颈在链路，不在固件</div></div>')
+    if va:
+        out.append(
+            '<div class="card"><h2>一键验收</h2><div style="font-size:28px;font-weight:600">'
+            + str(va.get("passed")) + ' / ' + str(va.get("total")) + '</div>'
+            '<div style="font-size:12px;opacity:.65">退出码 '
+            + str(va.get("exit_code")) + '</div></div>')
+    return "".join(out)
+
+
 def render(duty_rows: list, freq_rows: list, stamp: str) -> str:
     def row_duty(r):
         err = abs(r["measured_duty"] - r["designed_duty"])
@@ -264,6 +316,7 @@ code {{ background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px;
     {''.join(row_freq(r) for r in freq_rows) or '<tr><td colspan=5>无数据</td></tr>'}
     </tbody></table>
   </div>
+  {bench_cards(load_bench())}
 </div>
 
 <div class="foot">
@@ -282,9 +335,21 @@ def main() -> int:
     ap.add_argument("--port", default="COM9")
     ap.add_argument("--skip-duty", action="store_true")
     ap.add_argument("--skip-freq", action="store_true")
+    ap.add_argument("--render-only", action="store_true", help="不碰板子，用已有 json 重渲染")
     args = ap.parse_args()
 
     duty_rows, freq_rows = [], []
+    if args.render_only:
+        old = ROOT / "docs" / "sweep.json"
+        d = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}
+        duty_rows, freq_rows = d.get("duty", []), d.get("freq", [])
+        out = ROOT / "docs"
+        stamp2 = datetime.now().strftime("%Y-%m-%d %H:%M")
+        (out / "report.html").write_text(render(duty_rows, freq_rows,
+                                                d.get("stamp", stamp2)), encoding="utf-8")
+        print(f"已重渲染：{out / 'report.html'}")
+        return 0
+
     tasks = []
     if not args.skip_duty:
         tasks += [("duty", BASE_HZ, d) for d in DUTY_POINTS]

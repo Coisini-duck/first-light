@@ -1,0 +1,22 @@
+{
+ "stamp": "2026-12-10 09:20",
+ "source": "真机实测（STM32F103C8T6 蓝板 + ST-Link + CH340），数据采集时板子在线",
+ "note": "板子于 2026-12-10 12:30 后 ST-Link 掉线，本文件是掉线前测得的数据，原样保留，不重跑也不修改。",
+ "verify_all": {"passed": 9, "total": 9, "exit_code": 0},
+ "stress": {
+  "bytes": 4096,
+  "dev_count": 4098,
+  "dev_sum": 313483,
+  "host_sum": 313483,
+  "overflow": 0,
+  "verdict": "零丢失",
+  "mode": "回显关闭（F 命令），隔离接收路径"
+ },
+ "baud": [
+  {"baud": 115200, "ok": true, "ms": 349, "theory_ms": 356},
+  {"baud": 230400, "ok": true, "ms": 174, "theory_ms": 178},
+  {"baud": 460800, "ok": true, "ms": 89, "theory_ms": 89},
+  {"baud": 921600, "ok": true, "ms": 49, "theory_ms": 45},
+  {"baud": 1500000, "ok": true, "ms": 33, "theory_ms": 27}
+ ]
+}

@@ -58,6 +58,7 @@ code { background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px; 
     <tr><td>100 Hz</td><td>50%</td><td>100 Hz</td><td class="ok">0.00%</td><td>20,033</td></tr><tr><td>2,000 Hz</td><td>50%</td><td>1,996 Hz</td><td class="ok">0.20%</td><td>20,671</td></tr><tr><td>10,000 Hz</td><td>50%</td><td>9,997 Hz</td><td class="ok">0.03%</td><td>103,448</td></tr>
     </tbody></table>
   </div>
+  <div class="card"><h2>UART 压测（4096 字节）</h2><table><tbody><tr><td>固件计数</td><td>4098</td></tr><tr><td>字节和（主机/固件）</td><td>313483 / 313483</td></tr><tr><td>溢出</td><td>0</td></tr><tr><td>判定</td><td class="ok">零丢失</td></tr></tbody></table><div style="margin-top:8px;font-size:12px;opacity:.65">回显关闭（F 命令），隔离接收路径</div></div><div class="card"><h2>波特率扫描（4096 字节，找带宽上限）</h2><table><thead><tr><th>波特率</th><th>结果</th><th>实测</th><th>理论</th></tr></thead><tbody><tr><td>115,200</td><td class="ok">✅ 零丢失</td><td>349 ms</td><td>356 ms</td></tr><tr><td>230,400</td><td class="ok">✅ 零丢失</td><td>174 ms</td><td>178 ms</td></tr><tr><td>460,800</td><td class="ok">✅ 零丢失</td><td>89 ms</td><td>89 ms</td></tr><tr><td>921,600</td><td class="ok">✅ 零丢失</td><td>49 ms</td><td>45 ms</td></tr><tr><td>1,500,000</td><td class="ok">✅ 零丢失</td><td>33 ms</td><td>27 ms</td></tr></tbody></table><div style="margin-top:8px;font-size:12px;opacity:.65">用时随波特率成比例减半 → 瓶颈在链路，不在固件</div></div><div class="card"><h2>一键验收</h2><div style="font-size:28px;font-weight:600">9 / 9</div><div style="font-size:12px;opacity:.65">退出码 0</div></div>
 </div>
 
 <div class="foot">
