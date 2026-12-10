@@ -1,19 +1,33 @@
-/* ---- DMA 接收 + 空闲中断（2026-12-09）----
- * 中断逐字节接收在高波特率下会占用大量 CPU；工业做法是 DMA 循环搬运 + 空闲中断切帧。
+/* ---- DMA 接收 + 空闲中断 + 半传输/传输完成中断（2026-12-10）----
+ * 中断逐字节接收在高波特率下占用大量 CPU；工业做法是 DMA 搬运 + 事件切帧。
  *
- * 流程：DMA 在后台把字节搬进 g_dma_buf（循环覆盖），
- *       总线空闲时触发 IDLE 中断，此时按 DMA 剩余计数算出"这一帧收到哪",
- *       把新字节搬进环形缓冲（probe_rx_push），然后继续等下一条总线空闲。
+ * ⚠️ 第一版只用了 IDLE 中断，实测 4096 字节只搬进去 2 个：
+ *    循环 DMA 的缓冲只有 256 字节，连续灌数据时 DMA 自己在覆写，
+ *    而 IDLE 要等总线空闲才来。等它来的时候 pos 已经绕回 0，
+ *    于是"从 last 搬到 pos"变成搬 0 个 —— 数据全被覆盖掉了。
  *
- * 坑：本工程没有 CubeMX 生成的 HAL_UART_MspInit，所以 DMA 句柄要自己建、
- *     自己 HAL_DMA_Init、自己 __HAL_LINKDMA，否则 HAL_UART_Receive_DMA 会空指针。
+ * 所以三种事件必须一起用：
+ *   HT（半传输，pos=128）  TC（传输完成，pos=0）  IDLE（任意位置）
+ * 任何一个事件来，都把 [last, pos) 之间的字节搬进环形缓冲。
+ *
+ * 坑：本工程没有 CubeMX 生成的 HAL_UART_MspInit，DMA 句柄要自己建、
+ *     自己 HAL_DMA_Init、自己 __HAL_LINKDMA，否则 HAL_UART_Receive_DMA 空指针。
  */
 #define DMA_RX_SZ 256
 
 static UART_HandleTypeDef *g_dma_uart;
 static DMA_HandleTypeDef  g_hdma_rx;
 static uint8_t  g_dma_buf[DMA_RX_SZ];
-static uint16_t g_dma_last;
+static volatile uint16_t g_dma_last;
+
+/* 把 [last, pos) 搬进环形缓冲。pos 是当前写入位置，可为 0（表示刚好绕回）。 */
+static void probe_dma_drain(uint16_t pos)
+{
+  while (g_dma_last != pos) {
+    probe_rx_push(g_dma_buf[g_dma_last]);
+    g_dma_last = (uint16_t)((g_dma_last + 1u) % DMA_RX_SZ);
+  }
+}
 
 void probe_dma_idle_handler(void)
 {
@@ -21,12 +35,19 @@ void probe_dma_idle_handler(void)
     return;
   }
   __HAL_UART_CLEAR_IDLEFLAG(g_dma_uart);
+  probe_dma_drain((uint16_t)(DMA_RX_SZ - __HAL_DMA_GET_COUNTER(g_dma_uart->hdmarx)));
+}
 
-  /* 剩余计数 → 本帧结束位置；循环缓冲，所以用下标比对而不是指针 */
-  uint16_t pos = (uint16_t)(DMA_RX_SZ - __HAL_DMA_GET_COUNTER(g_dma_uart->hdmarx));
-  while (g_dma_last != pos) {
-    probe_rx_push(g_dma_buf[g_dma_last]);
-    g_dma_last = (uint16_t)((g_dma_last + 1u) % DMA_RX_SZ);
+/* DMA 中断：半传输 / 传输完成各搬一次 */
+void {{DMA_IRQ}}(void)
+{
+  if (__HAL_DMA_GET_FLAG(&g_hdma_rx, DMA_FLAG_HT5) != RESET) {
+    __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, DMA_FLAG_HT5);
+    probe_dma_drain(DMA_RX_SZ / 2u);
+  }
+  if (__HAL_DMA_GET_FLAG(&g_hdma_rx, DMA_FLAG_TC5) != RESET) {
+    __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, DMA_FLAG_TC5);
+    probe_dma_drain(0u);
   }
 }
 
@@ -47,9 +68,15 @@ static void probe_dma_start(void)
   HAL_DMA_Init(&g_hdma_rx);
   __HAL_LINKDMA(&{{HUART}}, hdmarx, g_hdma_rx);
 
+  HAL_UART_Receive_DMA(&{{HUART}}, g_dma_buf, DMA_RX_SZ);
+
+  /* HT/TC 中断必须自己开：HAL_UART_Receive_DMA 默认不使能它们 */
+  __HAL_DMA_ENABLE_IT(&g_hdma_rx, DMA_IT_HT);
+  __HAL_DMA_ENABLE_IT(&g_hdma_rx, DMA_IT_TC);
+  HAL_NVIC_SetPriority({{DMA_IRQN}}, 2, 0);
+  HAL_NVIC_EnableIRQ({{DMA_IRQN}});
+
   __HAL_UART_ENABLE_IT(&{{HUART}}, UART_IT_IDLE);
   HAL_NVIC_SetPriority({{IRQN}}, 1, 0);
   HAL_NVIC_EnableIRQ({{IRQN}});
-
-  HAL_UART_Receive_DMA(&{{HUART}}, g_dma_buf, DMA_RX_SZ);
 }

@@ -335,8 +335,11 @@ def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq") -> str:
               .replace("{{HUART}}", h))
     if rx_mode == "dma":
         dma = (_TEMPLATE_DIR / "dma_rx.c.in").read_text(encoding="utf-8")
+        ch = "DMA1_Channel5" if usart[0] == "USART1" else "DMA1_Channel6"
         dma = (dma.replace("{{HUART}}", h)
-                  .replace("{{DMA_CH}}", "DMA1_Channel5" if usart[0] == "USART1" else "DMA1_Channel6")
+                  .replace("{{DMA_CH}}", ch)
+                  .replace("{{DMA_IRQ}}", ch + "_IRQHandler")
+                  .replace("{{DMA_IRQN}}", ch + "_IRQn")
                   .replace("{{IRQN}}", usart[0] + "_IRQn"))
         return irq + chr(10) + dma + chr(10) + probe
 

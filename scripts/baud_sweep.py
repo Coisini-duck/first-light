@@ -36,10 +36,10 @@ BAUDS = [115200, 230400, 460800, 921600, 1500000]
 N = 4096
 
 
-def run_one(baud: int, port: str) -> dict:
+def run_one(baud: int, port: str, rx_mode: str = "irq") -> dict:
     shutil.rmtree(BUILD, ignore_errors=True)
     emit_project(PINS, SDK, str(BUILD), roles={"PA1": "ADC1_IN1"}, selftest=True,
-                 baud=baud, sdk_for_makefile=SDK_WSL)
+                 baud=baud, rx_mode=rx_mode, sdk_for_makefile=SDK_WSL)
     if not e2e.do_build(BUILD):
         return {"baud": baud, "error": "build"}
     if not e2e.do_flash(BUILD / "build" / "app.hex"):
@@ -104,12 +104,13 @@ def run_one(baud: int, port: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="COM9")
+    ap.add_argument("--rx", default="irq", choices=["irq", "dma"])
     args = ap.parse_args()
 
     rows = []
     for b in BAUDS:
-        print(f"[{b}] 生成 → 编译 → 烧录 → 压测 {N} 字节 ...", end=" ", flush=True)
-        r = run_one(b, args.port)
+        print(f"[{b}] {args.rx} 生成→编译→烧录→压测 {N} 字节 ...", end=" ", flush=True)
+        r = run_one(b, args.port, args.rx)
         rows.append(r)
         if "error" in r:
             print(f"跳过（{r['error']}）")
