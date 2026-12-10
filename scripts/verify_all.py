@@ -1,0 +1,132 @@
+"""一键验收：把上板能验的全验一遍，出一份计分卡。
+
+为什么要有这个
+--------------
+前面每件事都有单独脚本（e2e / sweep / stress_uart），但它们各自为战：
+改一次生成器，要挨个跑才知道有没有回归。
+
+这个脚本把链路串成一条命令，**失败就退出码非 0**，可以直接挂在提交前检查里。
+
+跑的内容
+--------
+[1] 生成工程        —— 用真实网表，PA1 角色强制为 ADC
+[2] 编译            —— 0 告警是硬要求
+[3] 烧录            —— Verification OK
+[4] 上电横幅        —— 固件真的在跑
+[5] PWM/ADC 自测    —— 实测频率/占空比与设计值比对
+[6] USART 回环      —— 收方向
+[7] 波形导出        —— D 命令拿到采样点
+[8] I2C 总线扫描    —— S 命令扫完 112 个地址
+[9] 4096 字节压测   —— 中断+环形缓冲零丢失
+
+用法::
+
+    python scripts/verify_all.py --port COM9
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from first_light.project import emit_project        # noqa: E402
+import e2e                                          # noqa: E402
+import stress_uart                                  # noqa: E402
+import sweep                                        # noqa: E402
+
+PINS = str(ROOT / "samples" / "f103_diag" / "pins.json")
+SDK = r"E:/MCU/projects/F103_Diag"
+SDK_WSL = "/mnt/e/MCU/projects/F103_Diag"
+OUT = ROOT / "build" / "verify_all"
+
+DESIGN_HZ, DESIGN_DUTY = 1000, 50
+
+
+class Card:
+    def __init__(self) -> None:
+        self.rows = []
+
+    def add(self, name: str, ok: bool, detail: str = "") -> None:
+        self.rows.append((name, ok, detail))
+        mark = "✅" if ok else "❌"
+        print(f"  {mark} {name}" + (f" — {detail}" if detail else ""))
+
+    @property
+    def failed(self) -> int:
+        return sum(1 for _, ok, _ in self.rows if not ok)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", default="COM9")
+    ap.add_argument("--bytes", type=int, default=4096)
+    args = ap.parse_args()
+    card = Card()
+
+    print("[1] 生成工程")
+    import shutil
+    shutil.rmtree(OUT, ignore_errors=True)
+    info = emit_project(PINS, SDK, str(OUT), roles={"PA1": "ADC1_IN1"}, selftest=True,
+                        pwm_freq=DESIGN_HZ, pwm_duty=DESIGN_DUTY,
+                        sdk_for_makefile=SDK_WSL)
+    card.add("生成工程", Path(OUT, "Core", "Src", "main.c").exists(),
+             info["peripherals"])
+
+    print("[2] 编译")
+    ok = sweep.build(OUT)
+    hexf = OUT / "build" / "app.hex"
+    card.add("编译（0 告警）", ok and hexf.exists(),
+             f"{hexf.stat().st_size:,} 字节" if hexf.exists() else "无产物")
+
+    print("[3] 烧录")
+    card.add("烧录校验", e2e.do_flash(hexf))
+
+    print("[4] 上电自检")
+    text = e2e.do_verify(args.port)
+    card.add("上电横幅", "[first-light] OK" in (text or ""))
+    m = re.search(r"design=(\d+)Hz/(\d+)% measured=(\d+)Hz/(\d+)% amp=(\d+) fs=(\d+)Hz "
+                  r"sysclk=(\d+)MHz", text or "")
+    if m:
+        hz_err = abs(int(m.group(3)) - DESIGN_HZ) / DESIGN_HZ * 100
+        duty_err = abs(int(m.group(4)) - DESIGN_DUTY)
+        card.add("PWM/ADC 自测", hz_err <= 1 and duty_err <= 2,
+                 f"{m.group(3)}Hz/{m.group(4)}%（误差 {hz_err:.2f}% / {duty_err} 点，"
+                 f"sysclk={m.group(7)}MHz）")
+    else:
+        card.add("PWM/ADC 自测", False, "没读到 SELFTEST 行")
+
+    print("[5] USART 回环")
+    card.add("回环（收方向）", e2e.do_echo(args.port))
+
+    print("[6] 波形导出")
+    wave = sweep.parse_wave(sweep.probe(args.port, b"D", b"WAVE:", 12))
+    card.add("波形导出", len(wave) >= 256 and max(wave) - min(wave) > 2000,
+             f"{len(wave)} 点，{min(wave) if wave else '-'}–{max(wave) if wave else '-'}")
+
+    print("[7] I2C 总线扫描")
+    scan = sweep.probe(args.port, b"S", b"I2C:END", 25)
+    line = next((l for l in scan.splitlines() if l.startswith("I2C:END")), "")
+    card.add("I2C 扫描", bool(line), line or "没收到 I2C:END")
+
+    print(f"[8] {args.bytes} 字节压测")
+    st = stress_uart.run(args.port, args.bytes, drain=True)
+    card.add("UART 零丢失", bool(st.get("ok")),
+             f"计数 {st.get('dev_count')} / 和 {st.get('dev_sum')} / 溢出 {st.get('dev_ovf')}")
+
+    total = len(card.rows)
+    passed = total - card.failed
+    print(f"\n=== 计分卡 {passed}/{total} ===")
+    for name, ok, detail in card.rows:
+        print(f"  {'✅' if ok else '❌'} {name}")
+    print(f"\n退出码 {0 if card.failed == 0 else 1}")
+    return 0 if card.failed == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
