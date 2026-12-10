@@ -41,6 +41,7 @@ CRLF = chr(34) + chr(92) + "r" + chr(92) + "n" + chr(34)
 
 from . import clock, codegen
 from .mcu import detect_target, memory_kb, validate_package
+from .mcu.family import cpu_flags, device_define, family_of
 from .parser import load_netlist, load_pins_json
 from .parser.ioc import load_ioc
 from .pinmap import mcu_pins, parse_port_pin
@@ -489,7 +490,12 @@ void SysTick_Handler(void)
 """
 
 
-def makefile(sdk_default: str, ld_name: str = "STM32F103C8_FLASH.ld") -> str:
+def makefile(sdk_default: str, ld_name: str = "STM32F103C8_FLASH.ld",
+             model: str = "STM32F103C8") -> str:
+    # 家族的编译选项与容量宏集中取自 mcu.family，任何地方都不许再写死 cortex-m3
+    cpu = cpu_flags(model)
+    dev = device_define(model)
+    dev_flag = f" -D{dev}" if dev else ""
     return f"""# 由 first-light 生成
 TARGET  = app
 SDK_DIR ?= {sdk_default}
@@ -511,9 +517,9 @@ C_INCLUDES = -ICore/Inc \\
              -I$(SDK_DIR)/Drivers/CMSIS/Device/ST/STM32F1xx/Include \\
              -I$(SDK_DIR)/Drivers/CMSIS/Include
 
-CFLAGS = -mcpu=cortex-m3 -mthumb -std=gnu11 -O1 -g3 -Wall -Wextra \\
-         -DUSE_HAL_DRIVER -DSTM32F103xB $(C_INCLUDES)
-LDFLAGS = -mcpu=cortex-m3 -mthumb -T{ld_name} \\
+CFLAGS = {cpu} -std=gnu11 -O1 -g3 -Wall -Wextra \\
+         -DUSE_HAL_DRIVER{dev_flag} $(C_INCLUDES)
+LDFLAGS = {cpu} -T{ld_name} \\
           --specs=nano.specs -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(TARGET).map
 
 OBJECTS = $(addprefix $(BUILD)/,$(notdir $(C_SOURCES:.c=.o)))
@@ -663,7 +669,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")
     (out / "Core" / "Src" / "stm32f1xx_it.c").write_text(IT_C, encoding="utf-8", newline="\n")
-    (out / "Makefile").write_text(makefile(sdk_for_makefile or sdk_dir, ld_name),
+    (out / "Makefile").write_text(makefile(sdk_for_makefile or sdk_dir, ld_name, target),
                                   encoding="utf-8", newline="\n")
 
     return {

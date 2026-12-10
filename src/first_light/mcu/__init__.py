@@ -94,6 +94,11 @@ MEMORY_KB: Dict[str, Tuple[int, int]] = {
     "STM32F103C6": (32, 10),
     "STM32F103C8": (64, 20),
     "STM32F103CB": (128, 20),
+    # 其他家族：容量按型号后缀，别跟 F1 混
+    "STM32F401CC": (256, 64),     # Black Pill，xC 版
+    "STM32F401RE": (512, 96),     # Nucleo-64，xE 版
+    "STM32G030F6": (32, 8),       # 20 脚小封装
+    "STM32G030C8": (64, 8),
 }
 
 
