@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from first_light import agent                       # noqa: E402
+from first_light.diagnose import diagnose           # noqa: E402
 from first_light.project import emit_project        # noqa: E402
 import e2e                                          # noqa: E402
 
@@ -92,11 +93,13 @@ def run_once(cfg: dict, provider: str, port: str) -> dict:
         return {"error": "烧录失败"}
     text = e2e.do_verify(port)
     m = re.search(r"SELFTEST design=(\d+)Hz/(\d+)% measured=(\d+)Hz/(\d+)% amp=(\d+)", text or "")
+    fs_m = re.search(r"fs=(\d+)Hz", text or "")
     if not m:
         return {"error": "没读到自测行", "raw": (text or "")[:200]}
     return {"design_hz": int(m.group(1)), "design_duty": int(m.group(2)),
             "measured_hz": int(m.group(3)), "measured_duty": int(m.group(4)),
-            "amp": int(m.group(5))}
+            "amp": int(m.group(5)),
+            "fs_hz": int(fs_m.group(1)) if fs_m else 0}
 
 
 def judge(res: dict) -> tuple:
@@ -139,6 +142,20 @@ def main() -> int:
         print(f"  判定：{'✅ 达标' if ok else '❌ 不达标'} — {why}")
         if ok:
             break
+
+        # 先归因：是生成器的错、需求超范围、还是板子的问题
+        diag = diagnose(res, cfg, fs_hz=res.get("fs_hz", 0))
+        print(f"  归因：{diag}")
+        for e in diag.evidence:
+            print(f"        · {e}")
+        print(f"        处置：{diag.fix}")
+        history[-1]["diag"] = diag
+
+        if diag.kind in ("GEN", "HW"):
+            # 关键：这不是"数字没调好"，问模型改参数只会把 bug 掩盖成巧合
+            print(f"  ⛔ 归因为 {diag.kind}，不调参数、结束迭代。"
+                  "这是代码/硬件问题，需要改生成器或查接线。")
+            break
         if rnd == args.rounds:
             break
 
@@ -161,9 +178,10 @@ def main() -> int:
     print("\n=== 闭环报告 ===")
     for h in history:
         c, r = h["cfg"], h["res"]
+        tag = "✅" if h["ok"] else "❌"
+        extra = f"  {h['diag']}" if h.get("diag") else ""
         print(f"  轮 {h['round']}: 设计 {r['design_hz']}/{r['design_duty']}% "
-              f"实测 {r['measured_hz']}/{r['measured_duty']}% "
-              f"{'✅' if h['ok'] else '❌'}")
+              f"实测 {r['measured_hz']}/{r['measured_duty']}% {tag}{extra}")
     return 0 if last["ok"] else 3
 
 
