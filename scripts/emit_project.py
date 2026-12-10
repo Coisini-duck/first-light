@@ -74,8 +74,17 @@ def main() -> int:
     print("\n=== make ===")
     # pipefail：否则 `make | tail` 的退出码是 tail 的，会把编译失败当成功
     r = sh(f"set -o pipefail; cd {out} && make -j4 2>&1 | tail -40")
-    print(r.stdout.strip() or r.stderr.strip())
+    log = r.stdout.strip() or r.stderr.strip()
+    print(log)
     if r.returncode != 0:
+        # 容量不够是最常见的失败，而且最容易被误读成"代码有错"
+        if "overflowed by" in log:
+            print("")
+            print("=" * 60)
+            print("容量不够：这个型号的 Flash/RAM 装不下当前固件。")
+            print("链接脚本已按型号生成，所以这一条在链接期就被拦住了——")
+            print("换成 C8（64K）/ CB（128K），或去掉自测与 printf 后再试。")
+            print("=" * 60)
         return 1
 
     elf = Path(args.out) / "build" / "app.elf"

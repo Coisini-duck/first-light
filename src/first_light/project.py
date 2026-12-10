@@ -23,7 +23,7 @@
       Core/Src/stm32f1xx_it.c           ← 从 SDK 复制
       Core/Src/system_stm32f1xx.c       ← 从 SDK 复制
       Core/Startup/startup_stm32f103c8tx.s ← 从 SDK 复制
-      STM32F103C8TX_FLASH.ld            ← 从 SDK 复制
+      <型号>_FLASH.ld                   ← 自己生成（容量按型号推）
       Makefile
 
 HAL / CMSIS 的头和源**不复制**，由 Makefile 的 `SDK_DIR` 指过去——
@@ -40,7 +40,7 @@ _TEMPLATE_DIR = Path(__file__).with_name("templates")
 CRLF = chr(34) + chr(92) + "r" + chr(92) + "n" + chr(34)
 
 from . import clock, codegen
-from .mcu import detect_target, validate_package
+from .mcu import detect_target, memory_kb, validate_package
 from .parser import load_netlist, load_pins_json
 from .parser.ioc import load_ioc
 from .pinmap import mcu_pins, parse_port_pin
@@ -49,7 +49,6 @@ from .pinmap.roles_llm import refine
 # 从 SDK 复制的小文件（启动文件、链接脚本、中断向量表这些）
 COPY_FILES = [
     ("Core/Startup/startup_stm32f103c8tx.s", "Core/Startup"),
-    ("STM32F103C8TX_FLASH.ld", "."),
     ("Core/Inc/stm32f1xx_hal_conf.h", "Core/Inc"),
     ("Core/Src/system_stm32f1xx.c", "Core/Src"),
     # printf 需要：syscalls.c 提供 _write/_lseek/_sbrk 等桩，sysmem.c 提供堆
@@ -490,7 +489,7 @@ void SysTick_Handler(void)
 """
 
 
-def makefile(sdk_default: str) -> str:
+def makefile(sdk_default: str, ld_name: str = "STM32F103C8_FLASH.ld") -> str:
     return f"""# 由 first-light 生成
 TARGET  = app
 SDK_DIR ?= {sdk_default}
@@ -514,7 +513,7 @@ C_INCLUDES = -ICore/Inc \\
 
 CFLAGS = -mcpu=cortex-m3 -mthumb -std=gnu11 -O1 -g3 -Wall -Wextra \\
          -DUSE_HAL_DRIVER -DSTM32F103xB $(C_INCLUDES)
-LDFLAGS = -mcpu=cortex-m3 -mthumb -TSTM32F103C8TX_FLASH.ld \\
+LDFLAGS = -mcpu=cortex-m3 -mthumb -T{ld_name} \\
           --specs=nano.specs -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(TARGET).map
 
 OBJECTS = $(addprefix $(BUILD)/,$(notdir $(C_SOURCES:.c=.o)))
@@ -586,6 +585,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
             target, target_note = "STM32F103C8", f"⚠️ 未识别（{why}），按 STM32F103C8 生成"
         else:
             target, target_note = detected, why
+    raw_part = (mcu_name or (prj.parts[0].parttype if prj.parts else "") or "")
     mcu_name = target
     pkg_problems = validate_package(mcu_name, prj.pins)
 
@@ -638,6 +638,14 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
         shutil.copy2(src, d / Path(rel).name)
         copied.append(rel)
 
+    # 链接脚本按型号容量生成：C6=32K / C8=64K / CB=128K
+    flash_kb, ram_kb = memory_kb(raw_part, fallback=target)
+    ld_name = f"{target}_FLASH.ld"
+    ld_tpl = (_TEMPLATE_DIR / "flash.ld.in").read_text(encoding="utf-8")
+    (out / ld_name).write_text(
+        ld_tpl.replace("{{FLASH_K}}", str(flash_kb)).replace("{{RAM_K}}", str(ram_kb)),
+        encoding="utf-8", newline="\n")
+
     st_code, st_call = "", ""
     if trig:
         st_code = emit_selftest(plan, fs_hz=fs_hz, n=n_samp, exp_hz=pwm_freq,
@@ -655,7 +663,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")
     (out / "Core" / "Src" / "stm32f1xx_it.c").write_text(IT_C, encoding="utf-8", newline="\n")
-    (out / "Makefile").write_text(makefile(sdk_for_makefile or sdk_dir),
+    (out / "Makefile").write_text(makefile(sdk_for_makefile or sdk_dir, ld_name),
                                   encoding="utf-8", newline="\n")
 
     return {

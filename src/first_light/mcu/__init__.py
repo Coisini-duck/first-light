@@ -87,6 +87,32 @@ _alias("STM32F103C8",
        # C6/CB 与 C8 同为 LQFP48 低密度器件，引脚表一致，只是 Flash 大小不同
        "stm32f103c6", "stm32f103c6t6", "stm32f103cb", "stm32f103cbt6", "stm32f103cbtx")
 
+# ── 容量：同 die 不同型号，Flash/RAM 不一样 ────────────────────────────
+# 别名会把 C6/CB 都归一到 C8 的引脚表，但**不能连容量一起归一**：
+# 给 C6 生成 64K 的链接脚本，会编译通过、烧进去跑不起来。
+MEMORY_KB: Dict[str, Tuple[int, int]] = {
+    "STM32F103C6": (32, 10),
+    "STM32F103C8": (64, 20),
+    "STM32F103CB": (128, 20),
+}
+
+
+def memory_kb(part_name: str, fallback: str = "") -> Tuple[int, int]:
+    """按用户写的原始型号取 (Flash KB, RAM KB)。
+
+    先按原始型号精确匹配（stm32f103c6t6 → C6），匹配不到再用归一型号兜底；
+    都匹配不到按 C8 处理——这是唯一可接受的默认值，因为引脚表本来就按 C8 建的。
+    """
+    for cand in (part_name, fallback):
+        if not cand:
+            continue
+        k = cand.strip().lower().replace("-", "").replace("_", "").replace(" ", "")
+        for part, sizes in MEMORY_KB.items():
+            if k.startswith(part.lower()):
+                return sizes
+    return MEMORY_KB["STM32F103C8"]
+
+
 SUPPORTED = sorted(PINOUTS)
 
 # ── 认得出但**不支持生成**的型号：必须给出具体原因，不能沉默 ──────────────
