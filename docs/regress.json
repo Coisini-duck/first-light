@@ -1,0 +1,58 @@
+{
+ "rows": [
+  {
+   "sample": "samples\\555_badge\\badge4.net",
+   "kind": ".net",
+   "parts": 294,
+   "pins": 693,
+   "model": "?",
+   "detect_note": "器件型号为 CH32V203C8T6：CH32V203 是 RISC-V 内核，引脚名与 STM32F103 相同但指令集与固件库完全不同；生成 STM32 HAL 代码能编过，却烧不进、跑不对",
+   "hard_block": true,
+   "ok": true,
+   "blocked": true,
+   "stage": "guard",
+   "note": "按设计拦截（型号不支持）"
+  },
+  {
+   "sample": "samples\\555_badge\\pins.json",
+   "kind": ".json",
+   "parts": 294,
+   "pins": 717,
+   "model": "?",
+   "detect_note": "网表里没有器件型号（PARTTYPE 为空），无法确认目标芯片",
+   "hard_block": false,
+   "ok": true,
+   "blocked": false,
+   "stage": "emit",
+   "peripherals": "USART1(TX+RX) USART2(TX+RX) USART3(TX+RX) I2C1(SCL+SDA) TIM1(CH1,CH4) TIM2(CH1,CH2) TIM3(CH1,CH2,CH3,CH4) TIM4(CH3,CH4) ADC1(2 通道)"
+  },
+  {
+   "sample": "samples\\cubemx_demo\\demo.ioc",
+   "kind": ".ioc",
+   "parts": 1,
+   "pins": 6,
+   "model": "STM32F103C8",
+   "detect_note": "按器件型号识别为 STM32F103C8Tx → STM32F103C8",
+   "hard_block": false,
+   "ok": true,
+   "blocked": false,
+   "stage": "emit",
+   "peripherals": "USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1)"
+  },
+  {
+   "sample": "samples\\f103_diag\\pins.json",
+   "kind": ".json",
+   "parts": 1,
+   "pins": 9,
+   "model": "?",
+   "detect_note": "网表里没有器件型号（PARTTYPE 为空），无法确认目标芯片",
+   "hard_block": false,
+   "ok": true,
+   "blocked": false,
+   "stage": "emit",
+   "peripherals": "USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1,CH2)"
+  }
+ ],
+ "ok": 4,
+ "blocked": 1
+}
