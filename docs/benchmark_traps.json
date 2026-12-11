@@ -308,6 +308,204 @@
     "NET_FUNC_MISMATCH"
    ],
    "rationale": "PB2 是 BOOT1，没有任何 USART 功能；这脚被占还会影响启动配置。"
+  },
+  {
+   "id": "T17",
+   "cat": "复用冲突",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA2",
+     "net": "TX2"
+    }
+   ],
+   "plan": {
+    "usarts": [
+     {
+      "pins": {
+       "TX": "PA2"
+      }
+     }
+    ],
+    "adcs": [
+     {
+      "pins": {
+       "IN2": "PA2"
+      }
+     }
+    ]
+   },
+   "expect": [
+    "PIN_CONFLICT"
+   ],
+   "rationale": "PA2 同时被 USART2_TX 与 ADC1_IN2 占用。模拟与数字抢同一脚，必须二选一。"
+  },
+  {
+   "id": "T18",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA9",
+     "net": "CAN_TX"
+    }
+   ],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
+   "rationale": "CAN 在 F103 上只有 PA11/PA12（或 PB8/PB9 重映射），PA9 没有 CAN 功能。"
+  },
+  {
+   "id": "T19",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA8",
+     "net": "PWM_EN"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "PA8 有 TIM1_CH1，PWM 成立——反向题。"
+  },
+  {
+   "id": "T20",
+   "cat": "负样本",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB0",
+     "net": "RESERVED_TP2"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "预留测试点，名字里带 TP 但不是外设，不该报错。"
+  },
+  {
+   "id": "T21",
+   "cat": "总线共用",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB10",
+     "net": "ACC_SCL",
+     "ref": "U4"
+    },
+    {
+     "name": "PB11",
+     "net": "ACC_SDA",
+     "ref": "U4"
+    },
+    {
+     "name": "PB10",
+     "net": "DISP_SCL",
+     "ref": "U5"
+    },
+    {
+     "name": "PB11",
+     "net": "DISP_SDA",
+     "ref": "U5"
+    }
+   ],
+   "expect": [
+    "BUS_SHARED"
+   ],
+   "rationale": "两个器件挂 I2C2（PB10/PB11），合法但地址需确认。"
+  },
+  {
+   "id": "T22",
+   "cat": "复用冲突",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB10",
+     "net": "TX3"
+    }
+   ],
+   "plan": {
+    "usarts": [
+     {
+      "pins": {
+       "TX": "PB10"
+      }
+     }
+    ],
+    "i2cs": [
+     {
+      "pins": {
+       "SCL": "PB10"
+      }
+     }
+    ]
+   },
+   "expect": [
+    "PIN_CONFLICT"
+   ],
+   "rationale": "PB10 同时被 USART3_TX 与 I2C2_SCL 占用。"
+  },
+  {
+   "id": "T23",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB6",
+     "net": "SPI_SCK"
+    }
+   ],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
+   "rationale": "PB6 是 I2C1_SCL / TIM4_CH1，没有 SPI。"
+  },
+  {
+   "id": "T24",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA6",
+     "net": "UART_TX"
+    }
+   ],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
+   "rationale": "PA6 是 SPI1_MISO / ADC1_IN6 / TIM3_CH1，没有 USART。"
+  },
+  {
+   "id": "T25",
+   "cat": "负样本",
+   "mcu": "STM32F401CC",
+   "pins": [
+    {
+     "name": "PA9",
+     "net": "UART_TX"
+    },
+    {
+     "name": "PB6",
+     "net": "I2C1_SCL"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "F401 目前没有引脚功能表。缺数据时正确行为是「跳过核对并提示」，不是把每个脚都判成功能不存在。这条锁的是「不确定不等于错」。"
+  },
+  {
+   "id": "T26",
+   "cat": "负样本",
+   "mcu": "STM32G030F6",
+   "pins": [
+    {
+     "name": "PA2",
+     "net": "ADC_IN2"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "同上，G030 也没有功能表；这条防止以后补数据时把跳过逻辑写死。"
   }
  ],
  "scoring": {

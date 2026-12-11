@@ -37,6 +37,15 @@ _NET_HINTS = {
     # 原来的表里只有 UART/I2C/SPI/PWM，名字里带 ADC（如 BAT_ADC）接在没有模拟通道的脚上
     # （PA9 只有 USART1_TX / TIM1_CH2）会被放过去。名字说是模拟量，脚上没 ADC，就是配错了。
     "ADC": ("ADC",),
+    # CAN 同样是 2026-12-11 由 T18 压出来的：`CAN_TX` 接 PA9（F103 的 CAN 只在 PA11/PA12
+    # 或 PB8/PB9 重映射）会被放过去。凡是"网络名点名的外设族"，规则里都得有一一对应的条目，
+    # 缺一族就等于开了个静默口子。
+    "CAN": ("CAN",),
+    # 为什么没有 USB / SWD / I2S：
+    # `USB_DETECT`、`SWD_EN`、`I2S_MUTE` 这类网络名是**普通 GPIO 上的控制信号**，
+    # 名字里带这些词并不表示该脚要跑那个外设。加进来只会把正常设计判成错。
+    # 判据：只有当"名字点名的功能"几乎一定是该脚的主功能时才加（TX/RX、SCL/SDA、
+    # SCK/MISO/MOSI、PWM、ADC、CAN 都属于这一类）。
 }
 
 
@@ -85,10 +94,23 @@ def check(prj, mcu_name: str = "", roles: Optional[Dict[str, str]] = None,
                     [f"来源：{c}" for c in claims]))
 
     # ── ② 网络名与功能不符 ────────────────────────────────
+    # 缺引脚功能数据时**不能当"功能不存在"**：F401/G030 目前没有功能表，
+    # 若按空列表去比对，每个带 TX/SCL/PWM 的脚都会被判成"该脚没有此功能"——全错。
+    # 正确行为是"不确定"：跳过核对，并单独提示一次数据缺失。
+    # 注意区分两种"空"：
+    #   ① 整个型号没有功能表（F401/G030）→ 跳过核对，提示数据缺失；
+    #   ② 型号有表、但这颗脚真的没有复用功能（PC13 只有 TAMPER/RTC）→ 该报的还得报。
+    # 用"随便找一个有功能的脚"来判断型号有没有表，别拿空列表当"没有功能"。
+    has_map = any(functions_of(model, port, n)
+                  for port in "ABCDEFGH" for n in range(16))
+    no_data: List[str] = []
     for pin in getattr(prj, "pins", []):
         loc = _pin_loc(getattr(pin, "semantic_name", ""))
         net = (getattr(pin, "net", "") or "").upper()
         if not loc or not net:
+            continue
+        if not has_map:
+            no_data.append(getattr(pin, "semantic_name", "") or "?")
             continue
         funcs = functions_of(model, loc[0], loc[1]) or []
         for word, families in _NET_HINTS.items():
@@ -101,6 +123,13 @@ def check(prj, mcu_name: str = "", roles: Optional[Dict[str, str]] = None,
                     f"网络名含「{word}」，但这颗脚上没有任何 {families[0]} 功能",
                     [f"net={pin.net}", f"该脚可选功能：{funcs or '无（可能是电源/晶振）'}"]))
                 break
+
+    if no_data:
+        out.append(Finding(
+            "PIN_DATA_MISSING", "warn", model or "?",
+            f"{len(no_data)} 个引脚查不到 {model} 的功能表，名实核对已跳过（跳过 ≠ 没问题）",
+            [f"缺数据引脚：{', '.join(sorted(set(no_data))[:8])}"
+             + ("…" if len(set(no_data)) > 8 else "")]))
 
     # ── ③ 多器件共用总线 ──────────────────────────────────
     bus_owners: Dict[str, set] = {}

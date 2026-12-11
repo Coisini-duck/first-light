@@ -28,9 +28,9 @@ def test_initialize_shape():
     assert "tools" in r["result"]["capabilities"]
 
 
-def test_tools_list_has_four_tools():
+def test_tools_list_has_five_tools():
     names = {t["name"] for t in rpc("tools/list")["result"]["tools"]}
-    assert names == {"read_pins", "generate", "diagnose", "verify"}
+    assert names == {"read_pins", "generate", "diagnose", "bench", "verify"}
     for t in rpc("tools/list")["result"]["tools"]:
         assert t["description"] and t["inputSchema"]["type"] == "object"
 

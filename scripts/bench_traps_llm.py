@@ -116,6 +116,8 @@ def main() -> int:
     ap.add_argument("--provider", nargs="*", default=None)
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--max-tokens", type=int, default=6000)
+    ap.add_argument("--repeat", type=int, default=1,
+                    help="同一家跑几次取中位；采样敏感时用 3")
     args = ap.parse_args()
 
     bench = json.loads(BENCH.read_text(encoding="utf-8"))
@@ -127,17 +129,36 @@ def main() -> int:
 
     results = {}
     for p in names:
-        print(f"  询问 {p} …", end=" ", flush=True)
-        t0 = time.time()
-        try:
-            reply = agent.chat(p, prompt, system=SYSTEM,
-                               timeout=args.timeout, max_tokens=args.max_tokens)
-            parsed = parse_codes(reply)
-            err = "" if parsed else "回复无法解析成 JSON 数组"
-        except Exception as exc:
-            reply, parsed, err = "", {}, f"{type(exc).__name__}: {exc}"
-        results[p] = {"parsed": parsed, "error": err}
-        print(f"{'失败: ' + err[:50] if err else f'ok {len(parsed)} 条'}（{time.time()-t0:.1f}s）")
+        runs, parsed_runs, errs = [], [], []
+        for r in range(max(1, args.repeat)):
+            print(f"  询问 {p} [{r+1}/{max(1, args.repeat)}] …", end=" ", flush=True)
+            t0 = time.time()
+            try:
+                reply = agent.chat(p, prompt, system=SYSTEM,
+                                   timeout=args.timeout, max_tokens=args.max_tokens)
+                parsed = parse_codes(reply)
+                err = "" if parsed else "回复无法解析成 JSON 数组"
+            except Exception as exc:
+                reply, parsed, err = "", {}, f"{type(exc).__name__}: {exc}"
+            print(f"{'失败: ' + err[:30] if err else f'ok {len(parsed)} 条'}"
+                  f"（{time.time()-t0:.1f}s）")
+            if not err:
+                parsed_runs.append(parsed)
+                runs.append(sum(1 for it in items if score(it, parsed.get(it["id"], set()))[0]))
+            else:
+                errs.append(err)
+
+        if not parsed_runs:
+            results[p] = {"parsed": {}, "error": errs[-1] if errs else "无有效回复",
+                          "runs": []}
+            continue
+        # 取中位那一轮作为代表（分数相同则取第一次）
+        runs_sorted = sorted(runs)
+        median_n = runs_sorted[len(runs_sorted) // 2]
+        pick = parsed_runs[runs.index(median_n)]
+        results[p] = {"parsed": pick, "error": "",
+                      "runs": [f"{n}/{len(items)}" for n in runs],
+                      "median": f"{median_n}/{len(items)}"}
 
     ok_providers = [p for p in names if not results[p]["error"]]
     if not ok_providers:
@@ -170,7 +191,11 @@ def main() -> int:
                 if per_item[it["id"]][p] and per_item[it["id"]][p]["ok"])
         answered = sum(1 for it in items if per_item[it["id"]][p])
         summary[p] = {"score": f"{n}/{len(items)}", "answered": answered}
-        print(f"  {p:<12} {n}/{len(items)}  (作答 {answered})")
+        if results[p].get("runs"):
+            summary[p]["runs"] = results[p]["runs"]
+            summary[p]["median"] = results[p].get("median", summary[p]["score"])
+        extra = ("  各轮 " + " / ".join(results[p]["runs"])) if results[p].get("runs") else ""
+        print(f"  {p:<12} {n}/{len(items)}  (作答 {answered}){extra}")
 
     print("\n=== 错在哪 ===")
     for it in items:

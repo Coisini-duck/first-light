@@ -110,6 +110,25 @@ def tool_verify(port: str, confirm_board: bool = False) -> dict:
     return {"flashed": flashed, "selftest": (text or "").strip().splitlines()[-1:] or []}
 
 
+
+def tool_bench() -> dict:
+    """跑陷阱题规则基线（26 条，零 API）。只读，无副作用。"""
+    import json as _json
+    import bench_traps as bt
+    from first_light.checks import check
+
+    bench = _json.loads((ROOT / "docs" / "benchmark_traps.json").read_text(encoding="utf-8"))
+    rows = []
+    for it in bench["items"]:
+        findings = check(bt.build(it), it["mcu"], plan=bt.plan_of(it))
+        ok, why = bt.score_item(it, findings)
+        rows.append({"id": it["id"], "cat": it["cat"], "ok": ok, "why": why})
+    passed = sum(1 for r in rows if r["ok"])
+    return {"score": f"{passed}/{len(rows)}",
+            "failed": [r for r in rows if not r["ok"]],
+            "note": "规则侧基线；模型侧请用 scripts/bench_traps_llm.py"}
+
+
 TOOLS: Dict[str, Dict[str, Any]] = {
     "read_pins": {
         "fn": tool_read_pins,
@@ -137,6 +156,11 @@ TOOLS: Dict[str, Dict[str, Any]] = {
             "measured_hz": {"type": "integer"}, "measured_duty": {"type": "integer"},
             "amp": {"type": "integer"}, "fs_hz": {"type": "integer"}},
             "required": ["design_hz", "design_duty", "measured_hz", "measured_duty", "amp"]},
+    },
+    "bench": {
+        "fn": tool_bench,
+        "desc": "跑陷阱题规则基线（26 条，零 API，只读）：返回得分与失败明细。用来验证检查能力没有退化。",
+        "schema": {"type": "object", "properties": {}, "required": []},
     },
     "verify": {
         "fn": tool_verify,
@@ -213,6 +237,8 @@ def selftest() -> int:
              "design_hz": 2000, "design_duty": 40, "measured_hz": 1000,
              "measured_duty": 39, "amp": 4094}}},
         {"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+         "params": {"name": "bench", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 6, "method": "tools/call",
          "params": {"name": "verify", "arguments": {"port": "COM9"}}},
     ]
     bad = 0
@@ -230,6 +256,9 @@ def selftest() -> int:
             payload = json.loads(r["result"]["content"][0]["text"])
             print(f"      归因={payload['kind']} may_tune_params={payload['may_tune_params']}")
         if c["id"] == 5 and r:
+            payload = json.loads(r["result"]["content"][0]["text"])
+            print(f"      规则基线={payload['score']} 失败={len(payload['failed'])}")
+        if c["id"] == 6 and r:
             payload = json.loads(r["result"]["content"][0]["text"])
             print(f"      未确认时被拒：{payload['error'][:40]}…")
     print(f"\n{len(calls) - bad}/{len(calls)} 通过")
