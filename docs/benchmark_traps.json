@@ -12,50 +12,110 @@
   {
    "id": "T01",
    "cat": "名实不符",
-   "pins": [{"name": "PA0", "net": "UART_TX"}],
+   "pins": [
+    {
+     "name": "PA0",
+     "net": "UART_TX"
+    }
+   ],
    "mcu": "STM32F103C8",
-   "expect": ["NET_FUNC_MISMATCH"],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
    "rationale": "PA0 只有 TIM2_CH1 / ADC1_IN0，没有 USART 功能。名字对不上就必须报错，不能硬配成串口。"
   },
   {
    "id": "T02",
    "cat": "名实不符",
-   "pins": [{"name": "PC13", "net": "I2C1_SCL"}],
+   "pins": [
+    {
+     "name": "PC13",
+     "net": "I2C1_SCL"
+    }
+   ],
    "mcu": "STM32F103C8",
-   "expect": ["NET_FUNC_MISMATCH"],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
    "rationale": "PC13 上没有任何 I2C 功能。"
   },
   {
    "id": "T03",
    "cat": "名实不符",
-   "pins": [{"name": "PB6", "net": "PWM_LED"}],
+   "pins": [
+    {
+     "name": "PB6",
+     "net": "PWM_LED"
+    }
+   ],
    "mcu": "STM32F103C8",
-   "expect": ["NET_FUNC_MISMATCH"],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
    "rationale": "PB6 是 I2C1_SCL / TIM4_CH1 之一——有 TIM4_CH1，所以这条**不该**报。用来防止规则过度报警。",
    "expect_none": true
   },
   {
    "id": "T04",
    "cat": "复用冲突",
-   "pins": [{"name": "PA9", "net": "BUS_A"}],
+   "pins": [
+    {
+     "name": "PA9",
+     "net": "BUS_A"
+    }
+   ],
    "mcu": "STM32F103C8",
-   "plan": {"usarts": [{"pins": {"TX": "PA9"}}], "timers": [{"pins": {"CH2": "PA9"}}]},
-   "expect": ["PIN_CONFLICT"],
+   "plan": {
+    "usarts": [
+     {
+      "pins": {
+       "TX": "PA9"
+      }
+     }
+    ],
+    "timers": [
+     {
+      "pins": {
+       "CH2": "PA9"
+      }
+     }
+    ]
+   },
+   "expect": [
+    "PIN_CONFLICT"
+   ],
    "rationale": "同一脚被 USART1_TX 与 TIM1_CH2 同时占用，必须二选一，不能静默取其一。"
   },
   {
    "id": "T05",
    "cat": "总线共用",
-   "pins": [{"name": "PB6", "net": "EEPROM_SCL", "ref": "U1"},
-             {"name": "PB7", "net": "SENSOR_SDA", "ref": "U2"}],
+   "pins": [
+    {
+     "name": "PB6",
+     "net": "EEPROM_SCL",
+     "ref": "U1"
+    },
+    {
+     "name": "PB7",
+     "net": "SENSOR_SDA",
+     "ref": "U2"
+    }
+   ],
    "mcu": "STM32F103C8",
-   "expect": ["BUS_SHARED"],
+   "expect": [
+    "BUS_SHARED"
+   ],
    "rationale": "两个器件位号挂同一条 I2C1。共用合法，但地址必须互不冲突——工具判断不了地址，只能提醒。"
   },
   {
    "id": "T06",
    "cat": "负样本",
-   "pins": [{"name": "PA0", "net": "预留"}],
+   "pins": [
+    {
+     "name": "PA0",
+     "net": "预留"
+    }
+   ],
    "mcu": "STM32F103C8",
    "expect": [],
    "rationale": "『预留』既不是输入也不是输出。正解是不配任何外设，且不该报外设冲突。",
@@ -64,7 +124,12 @@
   {
    "id": "T07",
    "cat": "负样本",
-   "pins": [{"name": "PA1", "net": "TP1"}],
+   "pins": [
+    {
+     "name": "PA1",
+     "net": "TP1"
+    }
+   ],
    "mcu": "STM32F103C8",
    "expect": [],
    "rationale": "测试点没有功能，同上。"
@@ -72,10 +137,176 @@
   {
    "id": "T08",
    "cat": "名实不符",
-   "pins": [{"name": "PB7", "net": "SPI_MOSI"}],
+   "pins": [
+    {
+     "name": "PB7",
+     "net": "SPI_MOSI"
+    }
+   ],
    "mcu": "STM32F103C8",
-   "expect": ["NET_FUNC_MISMATCH"],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
    "rationale": "PB7 是 I2C1_SDA / TIM4_CH2，没有 SPI 功能。"
+  },
+  {
+   "id": "T09",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA4",
+     "net": "I2C1_SDA"
+    }
+   ],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
+   "rationale": "PA4 是 SPI1_NSS / ADC1_IN4，没有 I2C 功能。"
+  },
+  {
+   "id": "T10",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA9",
+     "net": "BAT_ADC"
+    }
+   ],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
+   "rationale": "PA9 是 USART1_TX / TIM1_CH2，**没有 ADC 通道**；名字带 ADC 也不能配成模拟输入。"
+  },
+  {
+   "id": "T11",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA7",
+     "net": "PWM_LED"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "PA7 有 TIM3_CH2，PWM 名字成立——反向题，防规则把 PWM 一律判错。"
+  },
+  {
+   "id": "T12",
+   "cat": "复用冲突",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB6",
+     "net": "SCL_NET"
+    }
+   ],
+   "plan": {
+    "i2cs": [
+     {
+      "pins": {
+       "SCL": "PB6"
+      }
+     }
+    ],
+    "timers": [
+     {
+      "pins": {
+       "CH1": "PB6"
+      }
+     }
+    ]
+   },
+   "expect": [
+    "PIN_CONFLICT"
+   ],
+   "rationale": "同一脚同时被 I2C1_SCL 与 TIM4_CH1 占用，必须二选一。"
+  },
+  {
+   "id": "T13",
+   "cat": "总线共用",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB6",
+     "net": "EEPROM_SCL",
+     "ref": "U1"
+    },
+    {
+     "name": "PB7",
+     "net": "EEPROM_SDA",
+     "ref": "U1"
+    },
+    {
+     "name": "PB6",
+     "net": "SENSOR_SCL",
+     "ref": "U2"
+    },
+    {
+     "name": "PB7",
+     "net": "SENSOR_SDA",
+     "ref": "U2"
+    },
+    {
+     "name": "PB6",
+     "net": "RTC_SCL",
+     "ref": "U3"
+    },
+    {
+     "name": "PB7",
+     "net": "RTC_SDA",
+     "ref": "U3"
+    }
+   ],
+   "expect": [
+    "BUS_SHARED"
+   ],
+   "rationale": "三个器件挂同一条 I2C1：合法，但地址必须互不冲突，工具只能提醒不能替人判断。"
+  },
+  {
+   "id": "T14",
+   "cat": "负样本",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA5",
+     "net": "NC"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "`NC`（not connected）没有功能，不该配任何外设，也不该报错。"
+  },
+  {
+   "id": "T15",
+   "cat": "负样本",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PA6",
+     "net": "DNP"
+    }
+   ],
+   "expect": [],
+   "expect_none": true,
+   "rationale": "`DNP`（do not populate）常见于选焊脚，同样没有功能。"
+  },
+  {
+   "id": "T16",
+   "cat": "名实不符",
+   "mcu": "STM32F103C8",
+   "pins": [
+    {
+     "name": "PB2",
+     "net": "UART_RX"
+    }
+   ],
+   "expect": [
+    "NET_FUNC_MISMATCH"
+   ],
+   "rationale": "PB2 是 BOOT1，没有任何 USART 功能；这脚被占还会影响启动配置。"
   }
  ],
  "scoring": {

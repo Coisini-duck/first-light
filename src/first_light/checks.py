@@ -33,6 +33,10 @@ _NET_HINTS = {
     "MISO": ("SPI",),
     "MOSI": ("SPI",),
     "PWM": ("TIM",),
+    # ADC 这条是 2026-12-11 由陷阱题 T10 测出来的缺口：
+    # 原来的表里只有 UART/I2C/SPI/PWM，名字里带 ADC（如 BAT_ADC）接在没有模拟通道的脚上
+    # （PA9 只有 USART1_TX / TIM1_CH2）会被放过去。名字说是模拟量，脚上没 ADC，就是配错了。
+    "ADC": ("ADC",),
 }
 
 
