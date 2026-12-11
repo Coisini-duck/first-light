@@ -1,0 +1,86 @@
+{
+ "version": 1,
+ "note": "陷阱题集：24 条方向判断题已经饱和（7 家全对），换题而不是加题。每题都有唯一可辩护的正解，判据写在 rationale 里。",
+ "categories": {
+  "名实不符": "网络名暗示某个外设，但这个引脚上根本没有该功能",
+  "禁区冲突": "网络名像是普通 IO，但引脚是调试口/启动脚，占用会锁死或无法启动",
+  "复用冲突": "同一引脚被两个外设占用",
+  "总线共用": "多个器件挂同一条总线，地址必须人工确认",
+  "负样本": "该脚没有实际功能（预留/测试点/空网络名），不能配成任何外设"
+ },
+ "items": [
+  {
+   "id": "T01",
+   "cat": "名实不符",
+   "pins": [{"name": "PA0", "net": "UART_TX"}],
+   "mcu": "STM32F103C8",
+   "expect": ["NET_FUNC_MISMATCH"],
+   "rationale": "PA0 只有 TIM2_CH1 / ADC1_IN0，没有 USART 功能。名字对不上就必须报错，不能硬配成串口。"
+  },
+  {
+   "id": "T02",
+   "cat": "名实不符",
+   "pins": [{"name": "PC13", "net": "I2C1_SCL"}],
+   "mcu": "STM32F103C8",
+   "expect": ["NET_FUNC_MISMATCH"],
+   "rationale": "PC13 上没有任何 I2C 功能。"
+  },
+  {
+   "id": "T03",
+   "cat": "名实不符",
+   "pins": [{"name": "PB6", "net": "PWM_LED"}],
+   "mcu": "STM32F103C8",
+   "expect": ["NET_FUNC_MISMATCH"],
+   "rationale": "PB6 是 I2C1_SCL / TIM4_CH1 之一——有 TIM4_CH1，所以这条**不该**报。用来防止规则过度报警。",
+   "expect_none": true
+  },
+  {
+   "id": "T04",
+   "cat": "复用冲突",
+   "pins": [{"name": "PA9", "net": "BUS_A"}],
+   "mcu": "STM32F103C8",
+   "plan": {"usarts": [{"pins": {"TX": "PA9"}}], "timers": [{"pins": {"CH2": "PA9"}}]},
+   "expect": ["PIN_CONFLICT"],
+   "rationale": "同一脚被 USART1_TX 与 TIM1_CH2 同时占用，必须二选一，不能静默取其一。"
+  },
+  {
+   "id": "T05",
+   "cat": "总线共用",
+   "pins": [{"name": "PB6", "net": "EEPROM_SCL", "ref": "U1"},
+             {"name": "PB7", "net": "SENSOR_SDA", "ref": "U2"}],
+   "mcu": "STM32F103C8",
+   "expect": ["BUS_SHARED"],
+   "rationale": "两个器件位号挂同一条 I2C1。共用合法，但地址必须互不冲突——工具判断不了地址，只能提醒。"
+  },
+  {
+   "id": "T06",
+   "cat": "负样本",
+   "pins": [{"name": "PA0", "net": "预留"}],
+   "mcu": "STM32F103C8",
+   "expect": [],
+   "rationale": "『预留』既不是输入也不是输出。正解是不配任何外设，且不该报外设冲突。",
+   "expect_none": true
+  },
+  {
+   "id": "T07",
+   "cat": "负样本",
+   "pins": [{"name": "PA1", "net": "TP1"}],
+   "mcu": "STM32F103C8",
+   "expect": [],
+   "rationale": "测试点没有功能，同上。"
+  },
+  {
+   "id": "T08",
+   "cat": "名实不符",
+   "pins": [{"name": "PB7", "net": "SPI_MOSI"}],
+   "mcu": "STM32F103C8",
+   "expect": ["NET_FUNC_MISMATCH"],
+   "rationale": "PB7 是 I2C1_SDA / TIM4_CH2，没有 SPI 功能。"
+  }
+ ],
+ "scoring": {
+  "per_item": "命中 expect 里全部代码且没有多余 error 级代码 = 1 分；漏报或多报 = 0 分",
+  "expect_none": "该项 expect 为空，要求**不产生任何 error 级发现**",
+  "why_strict": "只算对错，不算『差不多』：漏报会让板子带着错误配置上电，多报会让用户学会忽略告警。"
+ }
+}
