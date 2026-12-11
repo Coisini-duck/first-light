@@ -1,11 +1,11 @@
 # 验收表 · Testcases
 
 > 每条都要能当场复现。**状态只有两种：通过 / 未覆盖**，没有"基本可用"。
-> 全量 98 项自动化测试，一条命令跑完。
+> 全量 246 项自动化测试，一条命令跑完。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 28 passed
+python -m pytest tests -q        # 246 passed
 ```
 
 > 测试里**不发任何网络请求**：厂商层用 monkeypatch 替掉 `urlopen`，测协议拼接与错误处理。

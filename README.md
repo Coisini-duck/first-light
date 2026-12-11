@@ -1,7 +1,7 @@
 # 首板点亮 · First Light
 
 > 从嘉立创 EDA 工程到板子跑起来
-> 参赛话题：`#嘉立创EDA CLI API AI硬件开发工具生态热身赛`
+> 参赛话题：`#嘉立创EDA AI生态热身赛`
 
 ---
 
@@ -90,10 +90,67 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 151 passed
+python -m pytest tests -q        # 246 passed
 ```
 
-三个代表性案例与各自的预期结果见下一节。
+### 三个可运行案例（含预期结果）
+
+评委复现只需这三条。前两条**不需要 EDA 客户端、不需要硬件、不联网**。
+
+#### 案例 1 · 单元测试（约 1 秒）
+
+```bash
+export PYTHONPATH=src
+python -m pytest tests -q
+```
+
+**预期结果**：`246 passed`，退出码 0。
+（测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
+
+#### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
+
+```bash
+export PYTHONPATH=src
+python scripts/emit_project.py \
+    --pins samples/cubemx_demo/demo.ioc \
+    --sdk <你的 CubeMX 工程目录> \
+    --out build/demo --build
+```
+
+**预期结果**：生成 `build/demo/` 下完整工程并编译通过，
+末行形如 `app.hex : 158,437 字节`，告警数 **0**。
+六个引脚被识别为 `USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1)`。
+
+#### 案例 3 · 全样本回归（约 40 秒）
+
+```bash
+export PYTHONPATH=src
+python scripts/regress.py
+```
+
+**预期结果**：
+
+```
+拦 samples\555_badge\badge4.net   ?   guard   按设计拦截（型号不支持）
+✅ samples\555_badge\pins.json   ?   emit
+✅ samples\cubemx_demo\demo.ioc  STM32F103C8  emit
+✅ samples\f103_diag\pins.json   ?   emit
+
+样本 4 个：通过 4（其中按设计拦截 1），失败 0
+```
+
+第三条是**故意的**：`badge4.net` 是一块 CH32V203（RISC-V）的板子，
+引脚名与 STM32F103 完全相同，按 STM32 生成会「编得过、烧不进」——所以被拦在生成之前。
+
+#### 附加 · 一键九项验收（需要板子 + ST-Link）
+
+```bash
+python scripts/verify_all.py --port COM9
+```
+
+**预期结果**：九项全过、退出码 0，其中自测行形如
+`SELFTEST design=1000Hz/50% measured=999Hz/51% amp=4090`。
+没有硬件时跳过这条即可，前三条足以复现核心能力。
 
 ### 用自己的工程
 
@@ -996,7 +1053,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 151 passed
+python -m pytest tests -q        # 246 passed
 ```
 
 ## 支持的模型厂商
@@ -1065,7 +1122,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（52 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（246 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频
