@@ -55,11 +55,15 @@ def discover() -> list:
             # roles.json 是角色覆盖表（顶层是对象，不是引脚数组）
             if "with_net" in low or low.startswith("roles"):
                 continue
+            # esp32_demo 是 ESP32 目标平台的样本，走的是 targets/esp_idf.py，
+            # 不属于这条 STM32 生成链；放进来会把"不是同一个管线"误报成失败。
+            if "esp32" in str(p).lower():
+                continue
             found.append(p)
     return sorted(found)
 
 
-def run_one(path: Path, do_build: bool) -> dict:
+def run_one(path: Path, do_build: bool, args_sdk: str = SDK) -> dict:
     row: dict = {"sample": str(path.relative_to(ROOT)), "kind": path.suffix.lower()}
     try:
         prj = load(path)
@@ -76,10 +80,16 @@ def run_one(path: Path, do_build: bool) -> dict:
                    note="按设计拦截（型号不支持）")
         return row
 
+    if not Path(args_sdk).exists():
+        # 没有 SDK 就生成不了，但**解析与守卫仍然可以验**——如实标为跳过，不算失败。
+        row.update(ok=True, blocked=False, stage="skipped-no-sdk",
+                   note=f"未提供 {args_sdk}，跳过生成")
+        return row
+
     out = OUT / path.stem
     shutil.rmtree(out, ignore_errors=True)
     try:
-        info = emit_project(str(path), SDK, str(out), sdk_for_makefile=SDK_WSL)
+        info = emit_project(str(path), args_sdk, str(out), sdk_for_makefile=SDK_WSL)
     except SystemExit as exc:
         row.update(ok=False, stage="emit", note=f"SystemExit: {exc}")
         return row
@@ -104,14 +114,17 @@ def run_one(path: Path, do_build: bool) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
+    ap.add_argument("--sdk", default=SDK, help="CubeMX 工程目录；不存在则跳过生成（CI 里没有）")
     ap.add_argument("--json", default="")
     args = ap.parse_args()
 
     rows = []
     for p in discover():
-        row = run_one(p, args.build)
+        row = run_one(p, args.build, args.sdk)
         rows.append(row)
-        flag = "拦" if row.get("blocked") else ("✅" if row.get("ok") else "❌")
+        flag = ("拦" if row.get("blocked")
+                else "跳" if row.get("stage") == "skipped-no-sdk"
+                else "✅" if row.get("ok") else "❌")
         print(f"{flag} {row['sample']:46s} {row.get('model', '-'):16s} "
               f"{row.get('stage', '-'):7s} {row.get('note', '')[:40]}")
         if args.build and row.get("ok") and not row.get("blocked"):

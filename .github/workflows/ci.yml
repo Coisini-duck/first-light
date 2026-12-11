@@ -1,0 +1,53 @@
+name: CI
+
+# 只跑不需要硬件的那部分：单元测试 + 全样本回归 + 反向案例。
+# 上板相关的（烧录/九项验收）永远在本地跑——CI 里没有板子，
+# 假装能跑等于造假。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖（项目只用标准库，测试需要 pytest）
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+
+      - name: 单元测试
+        env:
+          PYTHONPATH: src
+        run: python -m pytest tests -q
+
+      - name: 反向三案例（立项承诺项）
+        env:
+          PYTHONPATH: src
+        run: python scripts/negative_cases.py
+
+      - name: 全样本回归
+        # 555_badge/badge4.net 是 CH32V203 的板子，按设计会被拦在生成之前；
+        # regress 自己会把"按设计拦截"算作通过。
+        env:
+          PYTHONPATH: src:scripts
+        run: python scripts/regress.py
+
+      - name: MCP 自检
+        env:
+          PYTHONPATH: src
+        run: python scripts/mcp_server.py --selftest
+
+      - name: 校验厂商验证记录结构
+        env:
+          PYTHONPATH: src
+        run: python -m pytest tests/test_verified_records.py -q
