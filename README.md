@@ -1,5 +1,7 @@
 # 首板点亮 · First Light
 
+[![CI](https://github.com/Coisini-duck/first-light/actions/workflows/ci.yml/badge.svg)](https://github.com/Coisini-duck/first-light/actions/workflows/ci.yml)
+
 > 从嘉立创 EDA 工程到板子跑起来
 > 参赛话题：`#嘉立创EDA AI生态热身赛`
 
