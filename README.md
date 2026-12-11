@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 302 passed
+python -m pytest tests -q        # 310 passed
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -104,7 +104,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`302 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`310 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -575,6 +575,49 @@ ESP32 用 **GPIO 矩阵**，几乎任何脚都能路由到任何外设，功能�
 
 桩头文件编译能抓住「字段名写错、少传参数、类型不匹配」，抓不住 IDF 版本差异与真实链接——
 所以这一格写"未做"，不写"基本可用"。
+
+---
+
+## 第三种形态：MCP Server
+
+Skill 是"写给 Agent 看的说明书"，MCP 是"Agent 能直接调的工具"。两者不同：
+
+```bash
+python scripts/mcp_server.py             # stdio 模式，接进任意 MCP 宿主
+python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
+```
+
+**零依赖**：MCP 的传输层就是 JSON-RPC 2.0 over stdio，手写约 200 行，
+不为它引入 SDK 依赖树——这个仓库全程只用标准库，理由是"评委 clone 下来就能跑"。
+
+### 四个工具
+
+| 工具 | 作用 | 备注 |
+|---|---|---|
+| `read_pins` | 读工程，回报器件/引脚/网络/型号 + 反向检查 | 不生成任何东西 |
+| `generate` | 生成 STM32 或 ESP32 工程 | `target=stm32` 需 `sdk` |
+| `diagnose` | 设计与实测对比后归因 | 返回 `may_tune_params`，GEN 时为 false |
+| `verify` | 烧录 + 九项验收 | **需要 `confirm_board=true`** |
+
+### 上板类工具的人工闸门
+
+`verify` 没有 `confirm_board` 时直接拒绝：
+
+```json
+{"error": "拒绝执行：上板操作需要 confirm_board=true，且该参数必须由人给出。",
+ "hint": "让用户确认板子已插好、可随时断电；由人明确同意后，再在调用参数里传 confirm_board=true。"}
+```
+
+MCP 的调用方是**模型**。让模型可以无确认地烧写真实板子，是危险的默认值——
+所以这条闸门放在**服务端**，不指望宿主自觉。
+
+### 三种形态的分工
+
+| 形态 | 谁用 | 解决什么 |
+|---|---|---|
+| **CLI 脚本** | 人 | 逐个动作可控、可脚本化 |
+| **Skill**（`skills/first-light/`）| 支持 Skill 的 Agent | 知道"什么时候该用我、按什么顺序做" |
+| **MCP Server**（本文）| 支持 MCP 的 Agent | **直接调工具**，不用拼命令行 |
 
 ---
 
@@ -1250,7 +1293,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 302 passed
+python -m pytest tests -q        # 310 passed
 ```
 
 ## 支持的模型厂商
@@ -1331,7 +1374,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（302 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（310 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频

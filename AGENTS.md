@@ -44,7 +44,7 @@
 - 新增能力后必须跑全量回归，确认没有把别的样本改坏：
 
 ```bash
-PYTHONPATH=src python -m pytest tests -q     # 302 passed 是当前基线
+PYTHONPATH=src python -m pytest tests -q     # 310 passed 是当前基线
 PYTHONPATH=src python scripts/regress.py     # 4 样本，其中 1 个按设计拦截
 ```
 

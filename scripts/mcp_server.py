@@ -1,0 +1,247 @@
+"""MCP Server：把生成器暴露成 Agent 可直接调用的工具。
+
+为什么手写而不用官方 SDK
+------------------------
+本项目全程零第三方依赖（标准库之外一概不装），理由是"评委 clone 下来就能跑"。
+MCP 的传输层就是 **JSON-RPC 2.0 over stdio**，协议本身很薄——手写 200 行，
+比为了它引入一个 SDK 及其依赖树更符合这个仓库的性格。
+
+支持的协议方法：
+  initialize      → 返回 serverInfo 与 capabilities
+  tools/list      → 列出工具
+  tools/call      → 调用工具
+
+为什么 `verify` 需要 confirm_board
+-----------------------------------
+MCP 的调用方是**模型**。让模型可以无确认地烧写真实板子，是危险的默认值。
+所以上板类工具强制带 `confirm_board: true`，并且文档里写清"这个参数要由人给"。
+
+用法::
+
+    python scripts/mcp_server.py            # stdio 模式，给 MCP 宿主管道用
+    python scripts/mcp_server.py --selftest # 本地自检：走一遍 initialize/list/call
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict, List
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from first_light.checks import check, summarise          # noqa: E402
+from first_light.diagnose import diagnose               # noqa: E402
+from first_light.mcu import detect_target               # noqa: E402
+from first_light.parser import load_netlist, load_pins_json   # noqa: E402
+from first_light.parser.ioc import load_ioc             # noqa: E402
+from first_light.project import emit_project            # noqa: E402
+from first_light.targets import esp_idf                 # noqa: E402
+
+PROTOCOL = "2026-06-18"
+
+
+# ── 工具实现 ────────────────────────────────────────────────
+def _load(path: str):
+    low = path.lower()
+    if low.endswith(".ioc"):
+        return load_ioc(path)
+    if low.endswith(".net"):
+        return load_netlist(path)
+    return load_pins_json(path)
+
+
+def tool_read_pins(path: str) -> dict:
+    """读工程，回报器件/引脚/网络与外设，**不生成任何东西**。"""
+    prj = _load(path)
+    model, why, hard = detect_target(prj)
+    return {
+        "parts": len(prj.parts),
+        "pins": len(prj.pins),
+        "nets": len(prj.nets),
+        "model": model or "",
+        "model_note": why,
+        "unsupported": bool(hard),
+        "findings": [str(f) for f in check(prj, model or "")],
+    }
+
+
+def tool_generate(path: str, out: str, target: str = "stm32",
+                  sdk: str = "", roles: Dict[str, str] | None = None) -> dict:
+    """生成工程。STM32 需要 sdk；ESP32 不需要。反向检查结果一并返回。"""
+    prj = _load(path)
+    if target == "esp32":
+        info = esp_idf.write(out, prj.pins)
+        return {"target": "esp32", "out": info["out"], "pins": info["pins"],
+                "skipped": [f"GPIO{g} {n}: {w}" for g, n, w in info["skipped"]]}
+
+    if not sdk:
+        return {"error": "生成 STM32 工程需要 sdk 参数（CubeMX 工程目录）"}
+    info = emit_project(path, sdk, out, roles=roles or {})
+    return {"target": "stm32", "out": str(out), "pins": info["pins"],
+            "peripherals": info["peripherals"] if isinstance(info["peripherals"], str)
+            else " ".join(info["peripherals"]),
+            "findings": [str(f) for f in check(prj, info.get("target", ""))]}
+
+
+def tool_diagnose(design_hz: int, design_duty: int, measured_hz: int,
+                  measured_duty: int, amp: int, fs_hz: int = 0) -> dict:
+    """只做归因，不碰硬件。给 Agent 一个"先想清楚是谁的错"的入口。"""
+    d = diagnose({"design_hz": design_hz, "design_duty": design_duty,
+                  "measured_hz": measured_hz, "measured_duty": measured_duty,
+                  "amp": amp}, fs_hz=fs_hz)
+    return {"kind": d.kind, "cause": d.cause, "fix": d.fix,
+            "evidence": d.evidence, "may_tune_params": d.kind == "PARAM"}
+
+
+def tool_verify(port: str, confirm_board: bool = False) -> dict:
+    """烧录并跑九项验收。**必须由人确认板子已就绪**。"""
+    if not confirm_board:
+        return {"error": "拒绝执行：上板操作需要 confirm_board=true，且该参数必须由人给出。",
+                "hint": "让用户确认板子已插好、可随时断电；由人明确同意后，再在调用参数里传 confirm_board=true。"}
+    import e2e
+    out = ROOT / "build" / "workflow"
+    if not (out / "build" / "app.hex").exists():
+        return {"error": "没有可烧录的 hex，请先调用 generate 并编译"}
+    flashed = e2e.do_flash(out / "build" / "app.hex")
+    text = e2e.do_verify(port) if flashed else ""
+    return {"flashed": flashed, "selftest": (text or "").strip().splitlines()[-1:] or []}
+
+
+TOOLS: Dict[str, Dict[str, Any]] = {
+    "read_pins": {
+        "fn": tool_read_pins,
+        "desc": "读 EasyEDA/.ioc/网表，回报器件、引脚、网络、型号与反向检查结果。不生成任何东西。",
+        "schema": {"type": "object", "properties": {
+            "path": {"type": "string", "description": ".eprj3 目录 / .net / .ioc / pins.json"}},
+            "required": ["path"]},
+    },
+    "generate": {
+        "fn": tool_generate,
+        "desc": "从工程生成固件工程。target=stm32 需要 sdk；target=esp32 不需要。",
+        "schema": {"type": "object", "properties": {
+            "path": {"type": "string"},
+            "out": {"type": "string"},
+            "target": {"type": "string", "enum": ["stm32", "esp32"]},
+            "sdk": {"type": "string", "description": "CubeMX 工程目录（STM32 必填）"},
+            "roles": {"type": "object", "description": '引脚角色覆盖，如 {"PA1":"ADC1_IN1"}'}},
+            "required": ["path", "out"]},
+    },
+    "diagnose": {
+        "fn": tool_diagnose,
+        "desc": "把实测与设计值对比后归因：GEN(改代码)/PARAM(可调参数)/HW(查接线)/OK。",
+        "schema": {"type": "object", "properties": {
+            "design_hz": {"type": "integer"}, "design_duty": {"type": "integer"},
+            "measured_hz": {"type": "integer"}, "measured_duty": {"type": "integer"},
+            "amp": {"type": "integer"}, "fs_hz": {"type": "integer"}},
+            "required": ["design_hz", "design_duty", "measured_hz", "measured_duty", "amp"]},
+    },
+    "verify": {
+        "fn": tool_verify,
+        "desc": "烧录并跑九项验收。需要 confirm_board=true，该参数必须由人给出。",
+        "schema": {"type": "object", "properties": {
+            "port": {"type": "string"}, "confirm_board": {"type": "boolean"}},
+            "required": ["port"]},
+    },
+}
+
+
+# ── JSON-RPC 层 ────────────────────────────────────────────
+def handle(req: dict) -> dict:
+    mid = req.get("id")
+    method = req.get("method", "")
+    params = req.get("params") or {}
+
+    def ok(result):
+        return {"jsonrpc": "2.0", "id": mid, "result": result}
+
+    def err(code, msg):
+        return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": msg}}
+
+    if method == "initialize":
+        return ok({"protocolVersion": PROTOCOL,
+                   "serverInfo": {"name": "first-light", "version": "1.0.0"},
+                   "capabilities": {"tools": {}}})
+    if method == "tools/list":
+        return ok({"tools": [{"name": k, "description": v["desc"],
+                              "inputSchema": v["schema"]} for k, v in TOOLS.items()]})
+    if method == "tools/call":
+        name = params.get("name")
+        args = params.get("arguments") or {}
+        if name not in TOOLS:
+            return err(-32601, f"未知工具 {name!r}")
+        try:
+            result = TOOLS[name]["fn"](**args)
+        except TypeError as exc:
+            return err(-32602, f"参数不对：{exc}")
+        except Exception as exc:
+            return err(-32000, f"{type(exc).__name__}: {exc}")
+        return ok({"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]})
+    if method in ("notifications/initialized", "notifications/cancelled"):
+        return None
+    return err(-32601, f"未实现的方法 {method!r}")
+
+
+def serve() -> int:
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError:
+            print(json.dumps({"jsonrpc": "2.0", "id": None,
+                              "error": {"code": -32700, "message": "解析失败"}}), flush=True)
+            continue
+        resp = handle(req)
+        if resp is not None:
+            print(json.dumps(resp, ensure_ascii=False), flush=True)
+    return 0
+
+
+def selftest() -> int:
+    """本地走一遍握手与调用，不需要宿主管道。"""
+    calls = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+         "params": {"name": "read_pins", "arguments": {"path": "samples/f103_diag/pins.json"}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+         "params": {"name": "diagnose", "arguments": {
+             "design_hz": 2000, "design_duty": 40, "measured_hz": 1000,
+             "measured_duty": 39, "amp": 4094}}},
+        {"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+         "params": {"name": "verify", "arguments": {"port": "COM9"}}},
+    ]
+    bad = 0
+    for c in calls:
+        r = handle(c)
+        if r is None or "error" in (r or {}):
+            bad += 1
+        print(f"[{c['id']}] {c['method']:12s} "
+              f"{'ok' if r and 'error' not in r else 'FAIL'}")
+        if c["id"] == 3 and r:
+            payload = json.loads(r["result"]["content"][0]["text"])
+            print(f"      pins={payload['pins']} nets={payload['nets']} "
+                  f"model={payload['model'] or '未识别'}")
+        if c["id"] == 4 and r:
+            payload = json.loads(r["result"]["content"][0]["text"])
+            print(f"      归因={payload['kind']} may_tune_params={payload['may_tune_params']}")
+        if c["id"] == 5 and r:
+            payload = json.loads(r["result"]["content"][0]["text"])
+            print(f"      未确认时被拒：{payload['error'][:40]}…")
+    print(f"\n{len(calls) - bad}/{len(calls)} 通过")
+    return 0 if bad == 0 else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    return selftest() if args.selftest else serve()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

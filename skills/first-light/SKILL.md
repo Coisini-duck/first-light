@@ -13,6 +13,12 @@ description: Use when a PCB has come back from the fab and needs to run — turn
 工程往往不是用户自己画的：照参考设计改的、网络名随手写的、芯片型号可能都没填。
 所以你的第一反应**不能是"让用户告诉我用什么外设"**，而是"先从工程里读出来它连了什么"。
 
+## 优先用 MCP，其次用 CLI
+
+如果宿主支持 MCP，直接用 `scripts/mcp_server.py` 暴露的四个工具
+（`read_pins` / `generate` / `diagnose` / `verify`）——不用拼命令行，参数由 schema 约束。
+没有 MCP 时再回落到下面的 CLI 流程。
+
 ## 流程（严格按顺序，不要跳步）
 
 ### 0. 环境自检（10 秒）
