@@ -705,6 +705,29 @@ python scripts/bench_traps_llm.py --provider deepseek zhipu qwen kimi ark hunyua
 
 **规则基线 16/16。**
 
+### 逐题矩阵（✓ 对 / ✗ 错 / — 未作答）
+
+| 题 | 期望 | kimi | siliconflow | deepseek | qwen | ark | hunyuan | zhipu |
+|---|---|---|---|---|---|---|---|---|
+| T01 | NET_FUNC_MISMATCH | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| T02 | NET_FUNC_MISMATCH | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| T03 | NONE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T04 | PIN_CONFLICT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T05 | BUS_SHARED | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
+| T06 | NONE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T07 | NONE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T08 | NET_FUNC_MISMATCH | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| T09 | NET_FUNC_MISMATCH | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| T10 | NET_FUNC_MISMATCH | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T11 | NONE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T12 | PIN_CONFLICT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T13 | BUS_SHARED | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T14 | NONE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T15 | NONE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| T16 | NET_FUNC_MISMATCH | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+
+> 一眼能看出的两件事：**通义的 ✗ 集中在「名实不符」整列**，**T05 是三家共同失分点**——这两条正是结论第 2、3 条的由来。
+
 ### 四个要注意的结论
 
 **1. 区分度是问法带来的，不是题量带来的。**

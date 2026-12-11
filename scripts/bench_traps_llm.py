@@ -200,6 +200,9 @@ def main() -> int:
     merged_errors = {k: v for k, v in merged_errors.items() if k not in ok_providers}
     OUT.write_text(json.dumps({
         "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
+        # 记下这次用的预算/超时：换一家跑、或隔一周复跑时，参数不同分数就不可比。
+        "params": {"timeout_s": args.timeout, "max_tokens": args.max_tokens,
+                   "items": len(items)},
         "providers": list(merged_summary.keys()),
         "summary": merged_summary,
         "per_item": merged_items,

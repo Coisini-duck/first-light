@@ -857,5 +857,9 @@
    }
   }
  },
- "errors": {}
+ "errors": {},
+ "params": {
+  "note": "分批跑：常规厂商 max_tokens=6000–8000、timeout=240；推理模型（kimi/zhipu）max_tokens=32000、timeout=420。同一家分数不同轮次可能不同，见 README 结论第 4 条。",
+  "items": 16
+ }
 }
