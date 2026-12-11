@@ -27,5 +27,10 @@
     }
   },
   "prompt_sha": "55d147be5abafda1",
-  "reply_head": "{\"PC13\":\"output\",\"PA0\":\"input_pullup\",\"PA1\":\"analog\",\"PA9\":\"af_pushpull\"}"
+  "reply_head": "{\"PC13\":\"output\",\"PA0\":\"input_pullup\",\"PA1\":\"analog\",\"PA9\":\"af_pushpull\"}",
+  "model_version": "kimi-k3",
+  "version_source": "厂商 /models 直接返回该 id，创建时间 2026-12-10T19:56:14+08:00",
+  "verified_at": "2026-12-06T23:09:36+08:00",
+  "command": "export PYTHONPATH=src && python scripts/probe_providers.py kimi",
+  "expected": "任务 T1-gpio-mode：PC13=output / PA0=input_pullup / PA1=analog / PA9=af_pushpull，四脚全对记 4/4"
 }

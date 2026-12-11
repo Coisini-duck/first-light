@@ -27,5 +27,10 @@
     }
   },
   "prompt_sha": "55d147be5abafda1",
-  "reply_head": "{\"PC13\": \"output\", \"PA0\": \"input_pullup\", \"PA1\": \"analog\", \"PA9\": \"af_pushpull\"}"
+  "reply_head": "{\"PC13\": \"output\", \"PA0\": \"input_pullup\", \"PA1\": \"analog\", \"PA9\": \"af_pushpull\"}",
+  "model_version": "ernie-5.5-flash-preview",
+  "version_source": "该厂商未开放 /models 或查询失败，按调用名记录",
+  "verified_at": "2026-12-07T12:47:37+08:00",
+  "command": "export PYTHONPATH=src && python scripts/probe_providers.py qianfan",
+  "expected": "任务 T1-gpio-mode：PC13=output / PA0=input_pullup / PA1=analog / PA9=af_pushpull，四脚全对记 4/4"
 }

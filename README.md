@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 246 passed
+python -m pytest tests -q        # 265 passed
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -104,7 +104,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`246 passed`，退出码 0。
+**预期结果**：`265 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -1053,7 +1053,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 246 passed
+python -m pytest tests -q        # 265 passed
 ```
 
 ## 支持的模型厂商
@@ -1065,23 +1065,35 @@ python -m pytest tests -q        # 246 passed
 **同一任务** = `T1-gpio-mode`：给模型 4 个 MCU 引脚（引脚名 + 网络名 + 接了什么），
 要它判断各自的 GPIO 模式，输出 JSON。**4 项全中才算通过**，判分完全确定。
 
-| 厂商 | 状态 | 模型 | 结果 |
-|---|---|---|---|
-| **DeepSeek** | ✅ **实测通过** | `deepseek-chat` | **4/4** |
-| **智谱 GLM** | ✅ **实测通过** | `glm-5.3-flash` | **4/4** |
-| **月之暗面 Kimi** | ✅ **实测通过** | `kimi-k3` | **4/4** |
-| **阿里通义** | ✅ **实测通过** | `qwen-flash` | **4/4** |
-| MiniMax | ⚠ **402 余额不足** | `MiniMax-M3.1-Flash` | 鉴权通过，账户没钱 |
-| **百度千帆** | ✅ **实测通过** | `ernie-5.5-flash-preview` | **4/4** |
-| 讯飞星火 | ⚠ **403 需先充值** | `spark-x2.5`（端点与模型名已实测） | 开通后付费要预存余额 |
-| **腾讯混元** | ✅ **实测通过** | `hy4-flash`（TokenHub） | **4/4** |
-| **火山方舟（豆包）** | ✅ **实测通过** | `doubao-seed-2-1-lite-260915` | **4/4** |
-| 硅基流动（聚合平台） | 跑通了，**不计入厂商数** | `moonshotai/Kimi-K2.7-Code` | 4/4 |
+| 厂商 | 状态 | 模型（版本） | 结果 | 版本来源 |
+|---|---|---|---|---|
+| **DeepSeek** | ✅ **实测通过** | `deepseek-chat` | **4/4** | 别名，/models 只列 2 个 id |
+| **智谱 GLM** | ✅ **实测通过** | `glm-5.3-flash` | **4/4** | 厂商 /models 返回，2026-08-14 |
+| **月之暗面 Kimi** | ✅ **实测通过** | `kimi-k3` | **4/4** | 厂商 /models 返回，2026-12-10 |
+| **阿里通义** | ✅ **实测通过** | `qwen-flash` | **4/4** | 厂商 /models 返回，2026-08-26 |
+| MiniMax | ⚠ **402 余额不足** | `MiniMax-M3.1-Flash` | 鉴权通过，账户没钱 | 未取到（无余额，/models 未验）|
+| **百度千帆** | ✅ **实测通过** | `ernie-5.5-flash-preview` | **4/4** | 该厂商未开放 /models，按调用名记录 |
+| 讯飞星火 | ⚠ **403 需先充值** | `spark-x2.5` | 未取到（403，端点与模型名已实测）| 需预存余额 |
+| **腾讯混元** | ✅ **实测通过** | `hy4-flash` | **4/4** | 厂商 /models 返回，2026-11-16 |
+| **火山方舟（豆包）** | ✅ **实测通过** | `doubao-seed-2-1-lite-260915` | **4/4** | 厂商 /models 返回，2026-09-01 |
+| **硅基流动（聚合平台）** | 跑通了，**不计入厂商数** | `moonshotai/Kimi-K2.7-Code` | **4/4** | 厂商 /models 返回 |
 
-> **为什么有五家写着 `TBD` 而不是随便填个模型名**：`glm-4-flash` 和 `qwen-plus` 都曾经
-> 在各自账号里下架，照旧名字调用直接 404，而 404 读起来像"这家不支持"。
-> 所以拿不到真实模型列表之前，宁可写 `TBD` —— `chat()` 遇到 `TBD` 会当场报错并提示
-> 先跑 `scripts/list_models.py`，而不是发一个注定失败的请求。
+> **复现命令**（每家一条，只探一家时把 `--provider` 后面换成厂商名）：
+> ```bash
+> export PYTHONPATH=src
+> python scripts/probe_providers.py deepseek
+> ```
+> **预期结果**：`{"provider": "…", "ok": true, "latency_ms": …}`，四脚判分 **4/4**。
+> 每家的完整记录在 `docs/verified/<厂商>.json`，含 `model`、`model_version`、
+> `version_source`、`verified_at`、`command`、`expected`、逐脚判分明细。
+> 版本信息由 `python scripts/refresh_verified.py` 从厂商 `/models` 拉取——
+> **查不到就写"别名不可见"，不编版本号**。
+
+> **关于模型名**：表里每一个模型名都是**当场调用成功过的那个名字**，不是从官网文档抄的。
+> 这一点是有代价换来的：`glm-4-flash` 和 `qwen-plus` 都曾在各自账号里下架，
+> 照旧名字调用直接 404，而 404 读起来像「这家不支持」。所以现在把模型名当**事实**记录，
+> 拿不到真实列表就留 `TBD`——`chat()` 遇到 `TBD` 会当场报错并提示先跑
+> `scripts/list_models.py`，而不是发一个注定失败的请求。
 
 > **硅基流动为什么不进「厂商」计数**：它自己不造模型，只代理别家（账号里 92 个模型全是
 > DeepSeek / GLM / Kimi / MiniMax 的）。跑通只能证明**适配层通用**，
@@ -1122,7 +1134,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（246 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（265 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频

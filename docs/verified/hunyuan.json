@@ -27,5 +27,10 @@
     }
   },
   "prompt_sha": "55d147be5abafda1",
-  "reply_head": "{\"PC13\":\"output\",\"PA0\":\"input_pullup\",\"PA1\":\"analog\",\"PA9\":\"af_pushpull\"}"
+  "reply_head": "{\"PC13\":\"output\",\"PA0\":\"input_pullup\",\"PA1\":\"analog\",\"PA9\":\"af_pushpull\"}",
+  "model_version": "hy4-flash",
+  "version_source": "厂商 /models 直接返回该 id，创建时间 2026-11-16T08:00:00+08:00",
+  "verified_at": "2026-12-07T13:23:56+08:00",
+  "command": "export PYTHONPATH=src && python scripts/probe_providers.py hunyuan",
+  "expected": "任务 T1-gpio-mode：PC13=output / PA0=input_pullup / PA1=analog / PA9=af_pushpull，四脚全对记 4/4"
 }

@@ -27,5 +27,10 @@
     }
   },
   "prompt_sha": "55d147be5abafda1",
-  "reply_head": "{\"PC13\": \"output\", \"PA0\": \"input_pullup\", \"PA1\": \"analog\", \"PA9\": \"af_pushpull\"}"
+  "reply_head": "{\"PC13\": \"output\", \"PA0\": \"input_pullup\", \"PA1\": \"analog\", \"PA9\": \"af_pushpull\"}",
+  "model_version": "deepseek-chat",
+  "version_source": "别名在 /models 中不可见（该厂商返回 2 个 id），按调用名记录",
+  "verified_at": "2026-12-06T22:27:35+08:00",
+  "command": "export PYTHONPATH=src && python scripts/probe_providers.py deepseek",
+  "expected": "任务 T1-gpio-mode：PC13=output / PA0=input_pullup / PA1=analog / PA9=af_pushpull，四脚全对记 4/4"
 }
