@@ -25,6 +25,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from first_light.project import emit_project      # noqa: E402
+from first_light.checks import check, summarise    # noqa: E402
+from first_light.parser import load_netlist, load_pins_json   # noqa: E402
+from first_light.parser.ioc import load_ioc        # noqa: E402
 
 
 def wsl_path(p: str) -> str:
@@ -60,6 +63,17 @@ def main() -> int:
         print(f"⚠️ 封装问题 : {'; '.join(info['package_problems'][:5])}")
     print(f"引脚/器件  : {info['pins']} / {info['parts']}")
     print(f"识别外设   : {info['peripherals']}")
+
+    # 反向检查：生成成功不等于配置成立（复用冲突/网络名不符/共用总线）
+    try:
+        low = args.pins.lower()
+        prj = (load_ioc(args.pins) if low.endswith(".ioc")
+               else load_netlist(args.pins) if low.endswith(".net")
+               else load_pins_json(args.pins))
+        print()
+        print(summarise(check(prj, args.mcu or info.get("target", ""))))
+    except Exception as exc:
+        print(f"反向检查跳过：{type(exc).__name__}: {exc}")
     print(f"外设占用脚 : {', '.join(info['claimed']) or '（无）'}")
     if info["missing"]:
         print(f"⚠️  SDK 缺文件: {', '.join(info['missing'])}")

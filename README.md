@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 265 passed
+python -m pytest tests -q        # 275 passed
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -104,7 +104,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`265 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`275 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -528,6 +528,37 @@ PWM 没启动          → GEN  PWM 没有真正启动，ADC 采到的几乎是�
 
 **一条硬约束**（`test_generator_bug_never_proposes_new_params`）：
 归因为 `GEN` 时 `fix_params` 必须是空的——不许把 bug 用改数字的方式掩盖成巧合。
+
+---
+
+## 反向验证：工具必须能说"这块板子有问题"
+
+生成器天然乐观——给一张引脚表，它总能配出能编译的代码。但真实事故往往是**配置本身不成立**。
+所以除了"生成成功"，还有一层反向检查（`src/first_light/checks.py`）：
+
+```bash
+python scripts/negative_cases.py     # 三条案例，3/3 达到预期，退出码 0
+```
+
+| # | 案例 | 期望 | 实测 |
+|---|---|---|---|
+| 1 | **引脚复用冲突**：PA9 同时被 USART1_TX 与 TIM1_CH2 占用 | 报错 | ✅ `✗ [PIN_CONFLICT] PA9: 同一个引脚被 2 个外设占用` |
+| 2 | **网络名与功能不符**：叫 `UART3_TX`，却接在只有定时器的 PA0 | 报错 | ✅ `✗ [NET_FUNC_MISMATCH] PA0: 网络名含「UART」，但这颗脚上没有任何 USART 功能` |
+| 3 | **多器件共用总线**：U1 与 U2 挂同一条 I2C1 | 提醒 | ✅ `! [BUS_SHARED] I2C1: 2 个器件位号共用` |
+
+第三条是 `warn` 而不是 `error`：多从设备共总线本身合法，但地址必须互不冲突；
+本工具不解析器件型号，判断不了地址，所以**只提醒、不替你决定**。
+
+检查已经接进正常生成流程：`emit_project.py` 每次生成完都会打印反向检查结果。
+
+### 一个必须防住的坑：误报比不报更糟
+
+第一版接入时，真板子上的 PA10（USART1_RX）、PB6/PB7（I2C1_SCL/SDA）全被误判成"网络名不符"，
+原因是模型字段取错、引脚功能表为空。
+
+**用户看两次假警报就学会忽略告警，真问题反而会漏。**
+所以现在有一条专门的测试（`test_real_sample_has_no_false_alarm`）：
+真实样本必须**零发现**，谁改出误报谁红。
 
 ---
 
@@ -1085,7 +1116,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 265 passed
+python -m pytest tests -q        # 275 passed
 ```
 
 ## 支持的模型厂商
@@ -1166,7 +1197,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（265 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（275 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频
