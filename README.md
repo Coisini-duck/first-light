@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 275 passed
+python -m pytest tests -q        # 286 passed
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -104,7 +104,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`275 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`286 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -528,6 +528,53 @@ PWM 没启动          → GEN  PWM 没有真正启动，ADC 采到的几乎是�
 
 **一条硬约束**（`test_generator_bug_never_proposes_new_params`）：
 归因为 `GEN` 时 `fix_params` 必须是空的——不许把 bug 用改数字的方式掩盖成巧合。
+
+---
+
+## 第二个目标平台：ESP-IDF
+
+同一个引脚表，也能生成 ESP32 工程：
+
+```bash
+python scripts/emit_esp_idf.py --pins samples/esp32_demo/pins.json --out build/esp32
+```
+
+产物是标准 IDF 工程（`CMakeLists.txt` + `main/main.c` + `main/CMakeLists.txt` + `sdkconfig.defaults`）。
+
+### 为什么不能照搬 STM32 那套
+
+STM32 的引脚功能**焊死在硅片上**：PA9 只能是 USART1_TX 那一小组功能，所以"推断功能"＝在 AF 表里选一个。
+
+ESP32 用 **GPIO 矩阵**，几乎任何脚都能路由到任何外设，功能由软件定。
+于是这里真正的问题不是"这脚能干什么"，而是"**这脚能不能用**"：
+
+| 脚位 | 限制 | 后果 |
+|---|---|---|
+| GPIO6–11 | SPI flash 专用 | 占用即无法启动 |
+| GPIO34–39 | 只能输入 | 配成输出静默无效，灯不亮也查不出 |
+| GPIO0/2/12/15 | strapping | 上电瞬间电平影响下载模式 |
+| GPIO1/3 | UART0 | 占用后可能连不上串口 |
+
+**这些错编译器一个都不报**，所以生成器自己拦，并把原因写进代码注释。
+
+### 三条硬规矩
+
+1. **不许编造映射**：`PA9` 不会变成 ESP32 的某个 GPIO。认不出就跳过并写明"需人工指定 GPIO 编号"。
+   （第一版曾经从网络名抓数字，把 `UART1_TX` 当成 GPIO1——凭空捏造，比拒绝生成危险得多。）
+2. **只输入脚是合法 ADC 脚**：GPIO34–39 支持 ADC1，不能一刀切跳过；只有挂了输出负载才算错。
+3. **词元匹配，不用子串**：`EN` 会命中 `SENSE`，把 `BAT_SENSE` 判成输出负载。
+
+### 验证到哪一层
+
+| 层 | 状态 |
+|---|---|
+| 生成工程结构 | ✅ |
+| **gcc 真编译**（按 IDF 真实签名写桩头文件，`-Wall -Wextra -Werror`）| ✅ 通过 |
+| 真实 ESP-IDF 工具链编译 | ⚠️ 未做（需装 IDF，约 2 GB）|
+| 上板实测 | ⚠️ 未做（无 ESP32 开发板）|
+
+桩头文件编译能抓住「字段名写错、少传参数、类型不匹配」，抓不住 IDF 版本差异与真实链接——
+所以这一格写"未做"，不写"基本可用"。
 
 ---
 
@@ -1116,7 +1163,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 275 passed
+python -m pytest tests -q        # 286 passed
 ```
 
 ## 支持的模型厂商
@@ -1197,7 +1244,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（275 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（286 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频
