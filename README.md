@@ -793,7 +793,7 @@ python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
 | `read_pins` | 读工程，回报器件/引脚/网络/型号 + 反向检查 | 不生成任何东西 |
 | `generate` | 生成 STM32 或 ESP32 工程 | `target=stm32` 需 `sdk` |
 | `diagnose` | 设计与实测对比后归因 | 返回 `may_tune_params`，GEN 时为 false |
-| `bench` | 跑陷阱题规则基线（26 条、零 API、只读）| 宿主可随手验"检查还行吗" |
+| `bench` | 跑陷阱题基线（26 条）| 默认只跑规则（零成本）；跑模型需 `confirm_cost=true` |
 | `verify` | 烧录 + 九项验收 | **需要 `confirm_board=true`** |
 
 ### 上板类工具的人工闸门
@@ -807,6 +807,21 @@ python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
 
 MCP 的调用方是**模型**。让模型可以无确认地烧写真实板子，是危险的默认值——
 所以这条闸门放在**服务端**，不指望宿主自觉。
+
+### 花钱类工具用同一道闸门
+
+`bench` 默认只跑规则侧（26 条、毫秒级、零成本）。要它调用厂商模型评测，
+必须显式放行费用：
+
+```json
+{"error": "拒绝调用模型：会产生 API 费用且耗时数分钟，需要 confirm_cost=true。",
+ "hint": "先告诉用户将调用哪几家、大概花费多少；由人明确同意后，再在参数里传 confirm_cost=true。"}
+```
+
+实测三条路径：不带 `providers` → `26/26`；带 `providers` 不确认 → 拒绝（但仍返回规则结果）；
+确认后 `["deepseek"]` → `26/26，wrong=[]`。
+
+**同一个原则**：凡是会让机器产生费用或物理动作的能力，闸门放服务端，参数由人给出。
 
 ### 三种形态的分工
 

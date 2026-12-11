@@ -111,22 +111,56 @@ def tool_verify(port: str, confirm_board: bool = False) -> dict:
 
 
 
-def tool_bench() -> dict:
-    """跑陷阱题规则基线（26 条，零 API）。只读，无副作用。"""
+def tool_bench(providers: list = None, confirm_cost: bool = False) -> dict:
+    """跑陷阱题基线。默认只跑规则（零成本）；要跑模型必须显式放行费用。"""
     import json as _json
     import bench_traps as bt
     from first_light.checks import check
 
     bench = _json.loads((ROOT / "docs" / "benchmark_traps.json").read_text(encoding="utf-8"))
+    items = bench["items"]
     rows = []
-    for it in bench["items"]:
+    for it in items:
         findings = check(bt.build(it), it["mcu"], plan=bt.plan_of(it))
         ok, why = bt.score_item(it, findings)
         rows.append({"id": it["id"], "cat": it["cat"], "ok": ok, "why": why})
     passed = sum(1 for r in rows if r["ok"])
-    return {"score": f"{passed}/{len(rows)}",
-            "failed": [r for r in rows if not r["ok"]],
-            "note": "规则侧基线；模型侧请用 scripts/bench_traps_llm.py"}
+    rules = {"score": f"{passed}/{len(rows)}",
+             "failed": [r for r in rows if not r["ok"]]}
+
+    if not providers:
+        return {**rules, "note": "只跑了规则侧（零成本）。要跑模型请传 providers 并置 confirm_cost=true。"}
+
+    # ── 费用闸门：与 verify 的 confirm_board 同一套思路，闸门放服务端 ──
+    if not confirm_cost:
+        return {**rules,
+                "error": "拒绝调用模型：会产生 API 费用且耗时数分钟，需要 confirm_cost=true。",
+                "hint": "先告诉用户将调用哪几家、大概花费多少；由人明确同意后，再在参数里传 confirm_cost=true。"}
+
+    import bench_traps_llm as bt_llm
+    from first_light import agent
+
+    prompt = bt_llm.build_prompt(items)
+    out = {}
+    for prov in providers:
+        try:
+            reply = agent.chat(prov, prompt, system=bt_llm.SYSTEM,
+                               timeout=420, max_tokens=32000)
+            parsed = bt_llm.parse_codes(reply)
+        except Exception as exc:
+            out[prov] = {"error": f"{type(exc).__name__}: {exc}"[:200]}
+            continue
+        if not parsed:
+            out[prov] = {"error": "回复无法解析成 JSON 数组"}
+            continue
+        n = sum(1 for it in items
+                if bt_llm.score(it, parsed.get(it["id"], set()))[0])
+        wrong = [it["id"] for it in items
+                 if not bt_llm.score(it, parsed.get(it["id"], set()))[0]]
+        out[prov] = {"score": f"{n}/{len(items)}", "wrong": wrong}
+
+    return {**rules, "providers": out,
+            "note": "规则侧与模型侧同题同口径；口径差异（如 T05 共用总线）不应算作能力差距。"}
 
 
 TOOLS: Dict[str, Dict[str, Any]] = {
@@ -159,8 +193,14 @@ TOOLS: Dict[str, Dict[str, Any]] = {
     },
     "bench": {
         "fn": tool_bench,
-        "desc": "跑陷阱题规则基线（26 条，零 API，只读）：返回得分与失败明细。用来验证检查能力没有退化。",
-        "schema": {"type": "object", "properties": {}, "required": []},
+        "desc": "跑陷阱题基线（26 条）。默认只跑规则侧（零成本、毫秒级）；"
+                "传 providers 且 confirm_cost=true 才会调用模型（会产生费用、耗时数分钟）。",
+        "schema": {"type": "object", "properties": {
+            "providers": {"type": "array", "items": {"type": "string"},
+                          "description": "要评测的厂商，如 [\"deepseek\", \"qwen\"]；省略则只跑规则"},
+            "confirm_cost": {"type": "boolean",
+                             "description": "调用模型会产生费用，必须由人同意后置 true"}},
+            "required": []},
     },
     "verify": {
         "fn": tool_verify,

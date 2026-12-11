@@ -22,6 +22,12 @@ def rpc(method, params=None, mid=1):
     return srv.handle({"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}})
 
 
+def tool(name, arguments):
+    """调用工具并解出 payload（content[0].text 里的 JSON）。"""
+    r = rpc("tools/call", {"name": name, "arguments": arguments})
+    return json.loads(r["result"]["content"][0]["text"])
+
+
 def test_initialize_shape():
     r = rpc("initialize")
     assert r["result"]["serverInfo"]["name"] == "first-light"
@@ -72,3 +78,20 @@ def test_bad_arguments_return_protocol_error():
 
 def test_notification_returns_none():
     assert srv.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+
+def test_bench_rules_only_returns_score():
+    """不带 providers：只跑规则，零成本，必须给出 26 条的分数。"""
+    payload = tool("bench", {})
+    assert payload["score"].endswith("/26")
+    assert "providers" not in payload
+
+
+def test_bench_model_call_refused_without_human_consent():
+    """调用模型会产生费用，没 confirm_cost=true 必须在服务端被拒。
+
+    这条锁的是与 verify 相同的原则：**闸门放服务端**，别指望宿主自觉。
+    """
+    payload = tool("bench", {"providers": ["deepseek"]})
+    assert "error" in payload
+    assert "confirm_cost" in payload["hint"]
+    assert payload["score"].endswith("/26")   # 规则侧结果仍然返回
