@@ -1,0 +1,460 @@
+{
+ "generated": "2026-12-11 13:13:18",
+ "providers": [
+  "deepseek",
+  "zhipu",
+  "qwen",
+  "kimi",
+  "ark",
+  "siliconflow",
+  "hunyuan"
+ ],
+ "failed": {},
+ "per_provider": {
+  "deepseek": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  },
+  "zhipu": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  },
+  "qwen": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  },
+  "kimi": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  },
+  "ark": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  },
+  "siliconflow": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  },
+  "hunyuan": {
+   "all": "24/24",
+   "ascii": "9/9",
+   "chinese": "15/15"
+  }
+ },
+ "items": [
+  {
+   "net": "LED",
+   "expect": "GPIO_OUT",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "LED_STATUS",
+   "expect": "GPIO_OUT",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "MOTOR_EN",
+   "expect": "GPIO_OUT",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "IMU_CS",
+   "expect": "GPIO_OUT",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "IMU_MOSI",
+   "expect": "GPIO_OUT",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "KEY_OK",
+   "expect": "GPIO_IN",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "IMU_INT1",
+   "expect": "GPIO_IN",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "VBAT_SENSE",
+   "expect": "ADC",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "ADC",
+    "zhipu": "ADC",
+    "qwen": "ADC",
+    "kimi": "ADC",
+    "ark": "ADC",
+    "siliconflow": "ADC",
+    "hunyuan": "ADC"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "POT_1",
+   "expect": "ADC",
+   "ascii": true,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "ADC",
+    "zhipu": "ADC",
+    "qwen": "ADC",
+    "kimi": "ADC",
+    "ark": "ADC",
+    "siliconflow": "ADC",
+    "hunyuan": "ADC"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "蜂鸣器",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "电源指示",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "继电器",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "呼吸灯",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "指示灯",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "风扇控制",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "舵机PWM",
+   "expect": "GPIO_OUT",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_OUT",
+    "zhipu": "GPIO_OUT",
+    "qwen": "GPIO_OUT",
+    "kimi": "GPIO_OUT",
+    "ark": "GPIO_OUT",
+    "siliconflow": "GPIO_OUT",
+    "hunyuan": "GPIO_OUT"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "按键1",
+   "expect": "GPIO_IN",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "限位开关",
+   "expect": "GPIO_IN",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "光电传感器",
+   "expect": "GPIO_IN",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "启动按钮",
+   "expect": "GPIO_IN",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "编码器A相",
+   "expect": "GPIO_IN",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "红外接收",
+   "expect": "GPIO_IN",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "GPIO_IN",
+    "zhipu": "GPIO_IN",
+    "qwen": "GPIO_IN",
+    "kimi": "GPIO_IN",
+    "ark": "GPIO_IN",
+    "siliconflow": "GPIO_IN",
+    "hunyuan": "GPIO_IN"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "温度传感器",
+   "expect": "ADC",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "ADC",
+    "zhipu": "ADC",
+    "qwen": "ADC",
+    "kimi": "ADC",
+    "ark": "ADC",
+    "siliconflow": "ADC",
+    "hunyuan": "ADC"
+   },
+   "verdict": "全对"
+  },
+  {
+   "net": "电位器",
+   "expect": "ADC",
+   "ascii": false,
+   "ok": 7,
+   "total": 7,
+   "answers": {
+    "deepseek": "ADC",
+    "zhipu": "ADC",
+    "qwen": "ADC",
+    "kimi": "ADC",
+    "ark": "ADC",
+    "siliconflow": "ADC",
+    "hunyuan": "ADC"
+   },
+   "verdict": "全对"
+  }
+ ]
+}
