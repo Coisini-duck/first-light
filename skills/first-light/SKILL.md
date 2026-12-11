@@ -15,8 +15,12 @@ description: Use when a PCB has come back from the fab and needs to run — turn
 
 ## 优先用 MCP，其次用 CLI
 
-如果宿主支持 MCP，直接用 `scripts/mcp_server.py` 暴露的四个工具
-（`read_pins` / `generate` / `diagnose` / `verify`）——不用拼命令行，参数由 schema 约束。
+如果宿主支持 MCP，直接用 `scripts/mcp_server.py` 暴露的五个工具
+（`read_pins` / `generate` / `diagnose` / `verify` / `bench`）——不用拼命令行，参数由 schema 约束。
+
+`bench` 是自检用的：跑 26 条陷阱题规则基线（零 API、只读），宿主可以随手问一句
+「你的检查还行吗」，拿到 `26/26` 或具体哪几条失败。上板类工具（`verify`）必须带
+`confirm_board=true` 且由人给出，闸门在服务端。
 没有 MCP 时再回落到下面的 CLI 流程。
 
 ## 流程（严格按顺序，不要跳步）
@@ -81,7 +85,7 @@ cd build/esp32 && idf.py build
 
 ```bash
 python scripts/verify_all.py --port COM9          # 九项计分卡
-python scripts/verify_all.py --port COM9 --rx dma # DMA 接收版
+python scripts/verify_all.py --port COM9 --rx dma # DMA 接收版（2026-12-11 实测 9/9）
 ```
 
 九项：生成 / 编译 / 烧录 / 上电横幅 / PWM-ADC 自测 / USART 回环 / 波形导出 / I2C 扫描 / 压测。

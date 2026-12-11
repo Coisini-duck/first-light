@@ -92,6 +92,45 @@ def regress_section() -> str:
     return _table(["", "样本", "型号", "阶段", "说明"], rows) if rows else "<p>（无）</p>"
 
 
+
+def traps_score() -> str:
+    """实算陷阱题规则基线，别写死数字（写死过 8/8，后来题加到 26 条就过期了）。"""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import bench_traps as bt
+    from first_light.checks import check
+
+    bench = _load(ROOT / "docs" / "benchmark_traps.json", {}) or {}
+    items = bench.get("items", [])
+    if not items:
+        return "-"
+    ok = 0
+    for it in items:
+        findings = check(bt.build(it), it["mcu"], plan=bt.plan_of(it))
+        if bt.score_item(it, findings)[0]:
+            ok += 1
+    return f"{ok}/{len(items)}"
+
+
+NAMES = {"deepseek": "DeepSeek", "zhipu": "智谱 GLM", "kimi": "月之暗面 Kimi",
+         "ark": "火山方舟", "hunyuan": "腾讯混元", "qwen": "阿里通义",
+         "siliconflow": "硅基流动（聚合，不计厂商数）"}
+
+
+def traps_llm_section() -> str:
+    d = _load(ROOT / "docs" / "bench_traps_llm.json", {}) or {}
+    summary = d.get("summary") or {}
+    if not summary:
+        return "<p>（暂无模型侧结果）</p>"
+    order = sorted(summary.items(), key=lambda kv: -int(kv[1]["score"].split("/")[0]))
+    rows = []
+    for k, v in order:
+        rows.append([NAMES.get(k, k), f"<strong>{v['score']}</strong>",
+                     " / ".join(v.get("runs", [])) or "—"])
+    return _table(["厂商", "得分", "各轮"], rows)
+
+
 def main() -> int:
     bench = _load(ROOT / "docs" / "bench.json", {}) or {}
     va = bench.get("verify_all", {})
@@ -103,7 +142,7 @@ def main() -> int:
         _card("零丢失上限", "1.5 Mbps", "五档全部 4098 字节对账一致"),
         _card("厂商交叉校验", f"{len(cross.get('providers',[]))} 家",
               "24/24 全对 → 题已饱和"),
-        _card("陷阱题基线", "8/8", "规则解法，未用模型"),
+        _card("陷阱题基线", traps_score(), "辨矛盾题，规则解法"),
     ])
 
     html = f"""<!DOCTYPE html>
@@ -154,7 +193,12 @@ def main() -> int:
 <div class="warn"><strong>这个满分不是好消息。</strong>7 家全对、零分歧，说明这套题已经没有区分度。
 下一步不是加同类题，而是换成"辨矛盾"型（见 <code>docs/benchmark_traps.json</code>）。</div>
 
-<h2>5 · 仍未做到的事（诚实清单）</h2>
+<h2>5 · 让模型解同一套陷阱题</h2>
+<p style="font-size:13.5px;color:#444">同一张引脚表，问"该怎么配"时 7 家全对；问"哪里配错了"才分得开。<strong>模型擅长生成，不擅长否定。</strong></p>
+{traps_llm_section()}
+<div class="warn"><strong>一条要单列的口径差异：</strong>三个器件共用一条 I2C 本身合法，我们期望"提醒地址别撞"，模型答"无问题"不算错——这件事算产品口径，不能算能力差距。</div>
+
+<h2>6 · 仍未做到的事（诚实清单）</h2>
 <ul style="font-size:13.5px">
   <li><strong>ESP-IDF 完整构建未通过</strong>：工具链已装好（IDF v5.2.3 +
       xtensa-esp-elf-gcc 13.2.0），但 <code>idf.py build</code> 需要 mbedtls / mqtt / bt

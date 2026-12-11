@@ -28,7 +28,7 @@
 <div class="sub">全部数字来自真机或真实调用；失败与限制一并列出。离线可重建：
 <code>python scripts/make_evidence_report.py</code></div>
 
-<div class="cards"><div class="card"><div class="k">一键验收</div><div class="v">9/9</div><div class="n">退出码 0</div></div><div class="card"><div class="k">零丢失上限</div><div class="v">1.5 Mbps</div><div class="n">五档全部 4098 字节对账一致</div></div><div class="card"><div class="k">厂商交叉校验</div><div class="v">7 家</div><div class="n">24/24 全对 → 题已饱和</div></div><div class="card"><div class="k">陷阱题基线</div><div class="v">8/8</div><div class="n">规则解法，未用模型</div></div></div>
+<div class="cards"><div class="card"><div class="k">一键验收</div><div class="v">9/9</div><div class="n">退出码 0</div></div><div class="card"><div class="k">零丢失上限</div><div class="v">1.5 Mbps</div><div class="n">五档全部 4098 字节对账一致</div></div><div class="card"><div class="k">厂商交叉校验</div><div class="v">7 家</div><div class="n">24/24 全对 → 题已饱和</div></div><div class="card"><div class="k">陷阱题基线</div><div class="v">26/26</div><div class="n">辨矛盾题，规则解法</div></div></div>
 
 <h2>1 · 闭环：注入故障 → 归因 → 修 → 复跑</h2>
 <p style="font-size:13.5px;color:#444">故障注入打在<strong>生成出来的代码</strong>上（不动生成器），
@@ -46,7 +46,12 @@
 <div class="warn"><strong>这个满分不是好消息。</strong>7 家全对、零分歧，说明这套题已经没有区分度。
 下一步不是加同类题，而是换成"辨矛盾"型（见 <code>docs/benchmark_traps.json</code>）。</div>
 
-<h2>5 · 仍未做到的事（诚实清单）</h2>
+<h2>5 · 让模型解同一套陷阱题</h2>
+<p style="font-size:13.5px;color:#444">同一张引脚表，问"该怎么配"时 7 家全对；问"哪里配错了"才分得开。<strong>模型擅长生成，不擅长否定。</strong></p>
+<table class=""><thead><tr><th>厂商</th><th>得分</th><th>各轮</th></tr></thead><tbody><tr><td>硅基流动（聚合，不计厂商数）</td><td><strong>26/26</strong></td><td>26/26</td></tr><tr><td>DeepSeek</td><td><strong>26/26</strong></td><td>26/26</td></tr><tr><td>智谱 GLM</td><td><strong>26/26</strong></td><td>26/26</td></tr><tr><td>月之暗面 Kimi</td><td><strong>25/26</strong></td><td>25/26</td></tr><tr><td>火山方舟</td><td><strong>25/26</strong></td><td>25/26 / 25/26 / 25/26</td></tr><tr><td>腾讯混元</td><td><strong>25/26</strong></td><td>25/26</td></tr><tr><td>阿里通义</td><td><strong>15/26</strong></td><td>15/26 / 16/26 / 15/26</td></tr></tbody></table>
+<div class="warn"><strong>一条要单列的口径差异：</strong>三个器件共用一条 I2C 本身合法，我们期望"提醒地址别撞"，模型答"无问题"不算错——这件事算产品口径，不能算能力差距。</div>
+
+<h2>6 · 仍未做到的事（诚实清单）</h2>
 <ul style="font-size:13.5px">
   <li><strong>ESP-IDF 完整构建未通过</strong>：工具链已装好（IDF v5.2.3 +
       xtensa-esp-elf-gcc 13.2.0），但 <code>idf.py build</code> 需要 mbedtls / mqtt / bt
