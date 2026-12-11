@@ -79,6 +79,25 @@ def test_silent_port_is_hardware_not_generator():
     assert d.kind == "HW"
 
 
+def test_half_frequency_is_not_overly_specific():
+    """频率恰为 1/2 时，时钟算错和 PSC 写错都可能 —— 不许只报其中一个。
+
+    真实踩过：注入 PSC 写大一倍，归因却报「定时器时钟算错」，
+    会把人引向错误的位置。
+    """
+    d = diagnose(_res(2000, 40, 1000, 39, 4094))
+    assert d.kind == "GEN"
+    assert "PSC" in d.cause or "PSC" in d.fix
+    assert "1/2" in d.cause
+
+
+def test_non_half_ratio_still_blames_clock():
+    """0.667 这种比例是时钟问题（48/72），仍然要指名道姓。"""
+    d = diagnose(_res(2000, 50, 1333, 50, 4090))
+    assert d.kind == "GEN"
+    assert "时钟" in d.cause
+
+
 def test_half_frequency_suggests_overflow():
     d = diagnose(_res(10000, 50, 5000, 50, 4090))
     assert d.kind == "GEN"

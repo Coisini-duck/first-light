@@ -1,0 +1,46 @@
+{
+ "requirement": "2 kHz、占空比 40%",
+ "config": {
+  "pwm_hz": 2000,
+  "pwm_duty": 40
+ },
+ "inject": "wrong_psc",
+ "started": "2026-12-11 12:45:59",
+ "rounds": [
+  {
+   "round": 1,
+   "res": {
+    "design_hz": 2000,
+    "design_duty": 40,
+    "measured_hz": 1000,
+    "measured_duty": 39,
+    "amp": 4094,
+    "fs_hz": 20671
+   },
+   "diag": {
+    "kind": "GEN",
+    "cause": "定时器时钟算错（PWM 频率按错误的 TIMxCLK 计算）",
+    "fix": "生成器要把定时器时钟从 APB 分频真实推出（APB1 分频≠1 时 TIMxCLK=PCLK1×2），不能写死 72 MHz",
+    "evidence": [
+     "measured/design = 0.5000，与 TIMxCLK 比 0.5000 吻合",
+     "设计 2000 Hz → 实测 1000 Hz"
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "res": {
+    "design_hz": 2000,
+    "design_duty": 40,
+    "measured_hz": 1996,
+    "measured_duty": 40,
+    "amp": 4094
+   },
+   "diag": {
+    "kind": "OK",
+    "cause": "达标"
+   }
+  }
+ ],
+ "finished": "2026-12-11 12:46:29"
+}

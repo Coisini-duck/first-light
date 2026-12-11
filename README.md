@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 291 passed
+python -m pytest tests -q        # 302 passed
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -104,7 +104,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`291 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`302 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -575,6 +575,54 @@ ESP32 用 **GPIO 矩阵**，几乎任何脚都能路由到任何外设，功能�
 
 桩头文件编译能抓住「字段名写错、少传参数、类型不匹配」，抓不住 IDF 版本差异与真实链接——
 所以这一格写"未做"，不写"基本可用"。
+
+---
+
+## 完整闭环（Workflow）：需求 → 生成 → 上板 → 归因 → 修 → 复跑
+
+```bash
+PYTHONPATH=src python scripts/workflow.py --需求 "1 kHz、占空比 50%" --port COM9
+```
+
+需求解析是**确定性**的（正则，不经模型），所以结果可复现；
+每一步都留痕到 `logs/workflow/<时间>.json`。
+
+### 为什么要有故障注入
+
+一个"永远通过"的闭环证明不了任何事。`--inject` 在**生成出来的代码上**做一次单点破坏
+（不动生成器本身），复现真实 bug 的表现，然后验证三件事：
+它能不能发现 → 归因对不对 → **会不会错误地靠调参数蒙过去**。
+
+### 实测两次（真机，COM9 + ST-Link）
+
+**① `--inject stuck_pwm`**（等价于 `HAL_TIM_PWM_Start` 被注释掉）
+
+```
+[1] 第 1 轮  →  SELFTEST measured=0Hz amp=14
+    归因：GEN — PWM 没有真正启动，ADC 采到的几乎是直流
+    处置：查 HAL_TIM_PWM_Start / GPIO 是否 AF_PP / MX_TIMx_Init 是否被调用
+[6] 修复：还原被破坏的那一行（GEN 归因不调参数）
+[7] 第 2 轮  →  SELFTEST design=1000Hz/50% measured=999Hz/51% amp=4095
+    归因：OK — 达标
+```
+
+**② `--inject wrong_psc`**（预分频写大一倍）
+
+```
+[1] 第 1 轮  →  SELFTEST design=2000Hz/40% measured=1000Hz/39%
+    归因：GEN — 频率恰为设计值的 1/2（或 2 倍）：定时器时钟或 PSC/ARR 算错
+    处置：两处都要查 —— ① TIMxCLK 是否按 APB 分频真实推出 ② PSC/ARR 是否算错或溢出
+[7] 第 2 轮  →  SELFTEST design=2000Hz/40% measured=1996Hz/40%
+    归因：OK — 达标
+```
+
+### 一个诚实性细节：归因不能武断
+
+第 ② 条最初报的是"**定时器时钟算错**"，但实际原因是 PSC 写大了一倍。
+频率恰为 1/2 时两种原因都可能，指名道姓会把人引向错误的位置。
+现在这一类报中性结论（"时钟或 PSC/ARR"），只有 0.667 这种**只可能来自时钟**的比例才点名。
+
+代码：`scripts/workflow.py`；归因规则：`src/first_light/diagnose.py`。
 
 ---
 
@@ -1202,7 +1250,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 291 passed
+python -m pytest tests -q        # 302 passed
 ```
 
 ## 支持的模型厂商
@@ -1283,7 +1331,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（291 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（302 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频

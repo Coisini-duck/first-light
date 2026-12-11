@@ -110,6 +110,20 @@ def diagnose(res: dict, cfg: Optional[dict] = None,
     ferr = abs(mh - dh) / dh if dh else 1.0
     derr = abs(md - dd)
 
+    # ── 2.5 恰为 1/2 或 2 倍：时钟和 PSC/ARR 都可能，不许武断 ─────
+    # 0.5 这个比值同时能由「TIMxCLK 推错」和「PSC 写大一倍」造成，
+    # 只报"时钟算错"会把人引向错误的位置 —— 两种都要查。
+    if dh and ferr > TOL_FREQ:
+        r0 = mh / dh
+        if abs(r0 - 0.5) < 0.02 or abs(r0 - 2.0) < 0.04:
+            return Diagnosis(
+                "GEN", "频率恰为设计值的 1/2（或 2 倍）：定时器时钟或 PSC/ARR 算错",
+                [f"measured/design = {r0:.4f}",
+                 f"设计 {dh:.0f} Hz → 实测 {mh:.0f} Hz"],
+                "两处都要查：①TIMxCLK 是否按 APB 分频真实推出（APB1 分频≠1 时 ×2）"
+                " ②PSC/ARR 是否算错或溢出 16 位",
+                confidence="high")
+
     # ── 3. 频率成固定比例偏移：定时器时钟算错 ───────────────
     if dh and ferr > TOL_FREQ:
         r = mh / dh

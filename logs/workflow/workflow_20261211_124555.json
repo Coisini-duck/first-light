@@ -1,0 +1,46 @@
+{
+ "requirement": "1 kHz、占空比 50%",
+ "config": {
+  "pwm_hz": 1000,
+  "pwm_duty": 50
+ },
+ "inject": "stuck_pwm",
+ "started": "2026-12-11 12:45:24",
+ "rounds": [
+  {
+   "round": 1,
+   "res": {
+    "design_hz": 1000,
+    "design_duty": 50,
+    "measured_hz": 0,
+    "measured_duty": 57,
+    "amp": 14,
+    "fs_hz": 20333
+   },
+   "diag": {
+    "kind": "GEN",
+    "cause": "PWM 没有真正启动，ADC 采到的几乎是直流",
+    "fix": "查生成代码里有没有 HAL_TIM_PWM_Start(&htimX, TIM_CHANNEL_x)；再看该通道的 GPIO 有没有配成 AF_PP，以及定时器 MX_TIMx_Init 有没有被调用",
+    "evidence": [
+     "amp=14（正常应 >1000）",
+     "实测 0 Hz / 57% 都不可信"
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "res": {
+    "design_hz": 1000,
+    "design_duty": 50,
+    "measured_hz": 999,
+    "measured_duty": 51,
+    "amp": 4095
+   },
+   "diag": {
+    "kind": "OK",
+    "cause": "达标"
+   }
+  }
+ ],
+ "finished": "2026-12-11 12:45:55"
+}
