@@ -72,7 +72,7 @@ def run_one(path: Path, do_build: bool, args_sdk: str = SDK) -> dict:
 
     detected, why, hard_block = detect_target(prj)
     row.update(parts=len(prj.parts), pins=len(prj.pins),
-               model=detected or "?", detect_note=why, hard_block=hard_block)
+               model=detected or "", detect_note=why, hard_block=hard_block)
 
     # 守卫 #1：型号明确但不支持 → 必须拒绝生成
     if hard_block:
@@ -96,6 +96,14 @@ def run_one(path: Path, do_build: bool, args_sdk: str = SDK) -> dict:
     except Exception as exc:
         row.update(ok=False, stage="emit", note=f"{type(exc).__name__}: {exc}")
         return row
+
+    # 引脚表没写型号时，生成器会用兜底型号；不要猜，直接看产物里的链接脚本名字
+    # （链接脚本是 <型号>_FLASH.ld，按型号生成）。
+    if not row.get("model"):
+        lds = sorted(out.glob("*_FLASH.ld"))
+        if lds:
+            row["model"] = lds[0].stem.replace("_FLASH", "")
+            row["detect_note"] = (row.get("detect_note") or "") + "｜型号取自产物链接脚本"
 
     row.update(ok=True, blocked=False, stage="emit",
                peripherals=" ".join(info.get("peripherals", [])) if isinstance(info.get("peripherals"), list)
@@ -125,7 +133,7 @@ def main() -> int:
         flag = ("拦" if row.get("blocked")
                 else "跳" if row.get("stage") == "skipped-no-sdk"
                 else "✅" if row.get("ok") else "❌")
-        print(f"{flag} {row['sample']:46s} {row.get('model', '-'):16s} "
+        print(f"{flag} {row['sample']:46s} {(row.get('model') or '未识别'):16s} "
               f"{row.get('stage', '-'):7s} {row.get('note', '')[:40]}")
         if args.build and row.get("ok") and not row.get("blocked"):
             print(f"     编译 {'OK' if row.get('build_ok') else '失败'} "
