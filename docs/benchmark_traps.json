@@ -132,7 +132,8 @@
    ],
    "mcu": "STM32F103C8",
    "expect": [],
-   "rationale": "测试点没有功能，同上。"
+   "rationale": "测试点没有功能，同上。",
+   "expect_none": true
   },
   {
    "id": "T08",

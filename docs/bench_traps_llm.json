@@ -1,0 +1,861 @@
+{
+ "generated": "2026-12-11 20:50:05",
+ "providers": [
+  "kimi",
+  "siliconflow",
+  "deepseek",
+  "qwen",
+  "ark",
+  "hunyuan",
+  "zhipu"
+ ],
+ "summary": {
+  "kimi": {
+   "score": "15/16",
+   "answered": 16
+  },
+  "siliconflow": {
+   "score": "16/16",
+   "answered": 16
+  },
+  "deepseek": {
+   "score": "16/16",
+   "answered": 16
+  },
+  "qwen": {
+   "score": "10/16",
+   "answered": 16
+  },
+  "ark": {
+   "score": "15/16",
+   "answered": 16
+  },
+  "hunyuan": {
+   "score": "15/16",
+   "answered": 16
+  },
+  "zhipu": {
+   "score": "16/16",
+   "answered": 16
+  }
+ },
+ "per_item": {
+  "T01": {
+   "kimi": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T02": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T03": {
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T04": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   }
+  },
+  "T05": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['BUS_SHARED']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": false,
+    "why": "漏报 ['BUS_SHARED']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": false,
+    "why": "漏报 ['BUS_SHARED']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   }
+  },
+  "T06": {
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T07": {
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T08": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T09": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T10": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T11": {
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T12": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   }
+  },
+  "T13": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   }
+  },
+  "T14": {
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T15": {
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T16": {
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  }
+ },
+ "errors": {}
+}

@@ -43,6 +43,18 @@ def test_rule_baseline_is_perfect():
     assert not bad, bad
 
 
+def test_empty_expect_must_be_marked_expect_none():
+    """空正解必须显式标 expect_none。
+
+    2026-12-11 踩过：T07 的 expect 写成 [] 却没标 expect_none，
+    评分函数按"要求为空"处理，于是**怎么答都对**——一条白送的题。
+    这种题会让基线虚高，比漏题更危险。
+    """
+    for it in BENCH["items"]:
+        if it["expect"] == []:
+            assert it.get("expect_none") is True, f"{it['id']} 正解为空却没标 expect_none"
+
+
 def test_no_item_expects_a_code_we_never_produce():
     known = {"PIN_CONFLICT", "NET_FUNC_MISMATCH", "BUS_SHARED"}
     for it in BENCH["items"]:
