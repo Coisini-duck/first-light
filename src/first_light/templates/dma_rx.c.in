@@ -1,31 +1,42 @@
-/* ---- DMA 接收 + 空闲中断 + 半传输/传输完成中断（2026-12-10）----
+/* ---- DMA 接收 + 空闲中断 + 半传输/传输完成中断（第三版，2026-12-11）----
  * 中断逐字节接收在高波特率下占用大量 CPU；工业做法是 DMA 搬运 + 事件切帧。
  *
- * ⚠️ 第一版只用了 IDLE 中断，实测 4096 字节只搬进去 2 个：
- *    循环 DMA 的缓冲只有 256 字节，连续灌数据时 DMA 自己在覆写，
- *    而 IDLE 要等总线空闲才来。等它来的时候 pos 已经绕回 0，
- *    于是"从 last 搬到 pos"变成搬 0 个 —— 数据全被覆盖掉了。
+ * ⚠️ 走过两条弯路，都记在这里，别再踩第三次：
  *
- * 所以三种事件必须一起用：
- *   HT（半传输，pos=128）  TC（传输完成，pos=0）  IDLE（任意位置）
- * 任何一个事件来，都把 [last, pos) 之间的字节搬进环形缓冲。
+ * 第一版只靠 IDLE 切帧 → 4096 字节只搬进 2 个。
+ *   循环 DMA 一直在覆写 256 字节缓冲，IDLE 要等总线空闲才来，
+ *   等它来时 pos 已绕回 0，"从 last 搬到 pos" 变成搬 0 个。
+ *
+ * 第二版加了 HT/TC，但仍用「环形下标 + 剩余计数」判位置 → 460800 以上**重复搬运**
+ *   （计数比期望多 256 / 291 / 512）。原因：last 与 pos 都在 0..255 的同一空间里比较，
+ *   中断一延迟、计数绕圈，"绕回"与"追平"无法区分，同一段被搬了第二次。
+ *
+ * 本版改用**缓冲内已消费下标** g_dma_idx，三个事件各自有明确语义：
+ *   HT   → DMA 写满前半（0..127），把 g_dma_idx 推到 128
+ *   TC   → DMA 写满全部（0..255），推到 0（绕回由 TC 显式接管）
+ *   IDLE → DMA 停在任意位置，按剩余计数算出当前位置再推
+ * 下标单调前进，绕回不靠猜 —— 这是与前两版的根本区别。
+ *
+ * 竞态：USART(IDLE) 与 DMA(HT/TC) 是两个中断。优先级不同时，IDLE 会打断正在搬运的
+ *   DMA 中断，两边同时改 g_dma_idx。所以两者**必须同优先级**，靠"不互相抢占"保证原子性。
  *
  * 坑：本工程没有 CubeMX 生成的 HAL_UART_MspInit，DMA 句柄要自己建、
  *     自己 HAL_DMA_Init、自己 __HAL_LINKDMA，否则 HAL_UART_Receive_DMA 空指针。
  */
 #define DMA_RX_SZ 256
+#define DMA_IRQ_PRIO 2
 
 static UART_HandleTypeDef *g_dma_uart;
 static DMA_HandleTypeDef  g_hdma_rx;
 static uint8_t  g_dma_buf[DMA_RX_SZ];
-static volatile uint16_t g_dma_last;
+static volatile uint16_t g_dma_idx;      /* 缓冲内已搬走的下标，0..DMA_RX_SZ-1 */
 
-/* 把 [last, pos) 搬进环形缓冲。pos 是当前写入位置，可为 0（表示刚好绕回）。 */
-static void probe_dma_drain(uint16_t pos)
+/* 把 [idx, pos) 搬到 pos。下标单调前进；绕回由调用方传 pos=0 来体现。 */
+static void probe_dma_drain_to(uint16_t pos)
 {
-  while (g_dma_last != pos) {
-    probe_rx_push(g_dma_buf[g_dma_last]);
-    g_dma_last = (uint16_t)((g_dma_last + 1u) % DMA_RX_SZ);
+  while (g_dma_idx != pos) {
+    probe_rx_push(g_dma_buf[g_dma_idx]);
+    g_dma_idx = (uint16_t)((g_dma_idx + 1u) % DMA_RX_SZ);
   }
 }
 
@@ -35,7 +46,7 @@ void probe_dma_idle_handler(void)
     return;
   }
   __HAL_UART_CLEAR_IDLEFLAG(g_dma_uart);
-  probe_dma_drain((uint16_t)(DMA_RX_SZ - __HAL_DMA_GET_COUNTER(g_dma_uart->hdmarx)));
+  probe_dma_drain_to((uint16_t)(DMA_RX_SZ - __HAL_DMA_GET_COUNTER(g_dma_uart->hdmarx)));
 }
 
 /* DMA 中断：半传输 / 传输完成各搬一次 */
@@ -43,11 +54,11 @@ void {{DMA_IRQ}}(void)
 {
   if (__HAL_DMA_GET_FLAG(&g_hdma_rx, DMA_FLAG_HT5) != RESET) {
     __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, DMA_FLAG_HT5);
-    probe_dma_drain(DMA_RX_SZ / 2u);
+    probe_dma_drain_to(DMA_RX_SZ / 2u);
   }
   if (__HAL_DMA_GET_FLAG(&g_hdma_rx, DMA_FLAG_TC5) != RESET) {
     __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, DMA_FLAG_TC5);
-    probe_dma_drain(0u);
+    probe_dma_drain_to(0u);
   }
 }
 
@@ -56,6 +67,7 @@ static void probe_dma_start(void)
   __HAL_RCC_DMA1_CLK_ENABLE();
 
   g_dma_uart = &{{HUART}};
+  g_dma_idx  = 0;
 
   g_hdma_rx.Instance = {{DMA_CH}};
   g_hdma_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
@@ -73,10 +85,12 @@ static void probe_dma_start(void)
   /* HT/TC 中断必须自己开：HAL_UART_Receive_DMA 默认不使能它们 */
   __HAL_DMA_ENABLE_IT(&g_hdma_rx, DMA_IT_HT);
   __HAL_DMA_ENABLE_IT(&g_hdma_rx, DMA_IT_TC);
-  HAL_NVIC_SetPriority({{DMA_IRQN}}, 2, 0);
+  HAL_NVIC_SetPriority({{DMA_IRQN}}, DMA_IRQ_PRIO, 0);
   HAL_NVIC_EnableIRQ({{DMA_IRQN}});
 
   __HAL_UART_ENABLE_IT(&{{HUART}}, UART_IT_IDLE);
-  HAL_NVIC_SetPriority({{IRQN}}, 1, 0);
+  /* 与 DMA 中断同优先级：不同优先级会让 IDLE 抢占正在搬运的 DMA 中断，
+     两边同时改 g_dma_idx —— 正是第二版重复搬运的根因之一。 */
+  HAL_NVIC_SetPriority({{IRQN}}, DMA_IRQ_PRIO, 0);
   HAL_NVIC_EnableIRQ({{IRQN}});
 }

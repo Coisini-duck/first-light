@@ -66,6 +66,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="COM9")
     ap.add_argument("--bytes", type=int, default=4096)
+    ap.add_argument("--rx", default="irq", choices=["irq", "dma"],
+                    help="接收方案：irq 逐字节中断 / dma DMA+空闲中断")
     args = ap.parse_args()
     card = Card()
 
@@ -73,6 +75,7 @@ def main() -> int:
     import shutil
     shutil.rmtree(OUT, ignore_errors=True)
     info = emit_project(PINS, SDK, str(OUT), roles={"PA1": "ADC1_IN1"}, selftest=True,
+                        rx_mode=args.rx,
                         pwm_freq=DESIGN_HZ, pwm_duty=DESIGN_DUTY,
                         sdk_for_makefile=SDK_WSL)
     card.add("生成工程", Path(OUT, "Core", "Src", "main.c").exists(),
