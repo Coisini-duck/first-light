@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>first-light · 证据报告</title>
+<style>
+  :root { --fg:#111; --muted:#6a737d; --line:#d8dee4; --bg:#fff; --accent:#1a5fb4; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,"Microsoft YaHei",sans-serif; color:var(--fg);
+         max-width:1000px; margin:0 auto; padding:32px 24px 80px; background:var(--bg);
+         line-height:1.6; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:26px; }
+  h2 { font-size:17px; margin:34px 0 10px; padding-left:9px; border-left:4px solid var(--accent); }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+  .card { flex:1 1 180px; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .k { font-size:12px; color:var(--muted); }
+  .v { font-size:24px; font-weight:700; margin:2px 0; }
+  .n { font-size:12px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin:6px 0 4px; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f6f8fa; font-weight:600; }
+  small { color:var(--muted); }
+  .warn { border-left:4px solid #c0392b; background:#fdf5f4; padding:10px 14px;
+           border-radius:0 6px 6px 0; margin:10px 0; font-size:13.5px; }
+  code { background:#f2f4f6; padding:1px 5px; border-radius:4px; font-size:12.5px; }
+</style></head><body>
+
+<h1>first-light · 证据报告</h1>
+<div class="sub">全部数字来自真机或真实调用；失败与限制一并列出。离线可重建：
+<code>python scripts/make_evidence_report.py</code></div>
+
+<div class="cards"><div class="card"><div class="k">一键验收</div><div class="v">9/9</div><div class="n">退出码 0</div></div><div class="card"><div class="k">零丢失上限</div><div class="v">1.5 Mbps</div><div class="n">五档全部 4098 字节对账一致</div></div><div class="card"><div class="k">厂商交叉校验</div><div class="v">7 家</div><div class="n">24/24 全对 → 题已饱和</div></div><div class="card"><div class="k">陷阱题基线</div><div class="v">8/8</div><div class="n">规则解法，未用模型</div></div></div>
+
+<h2>1 · 闭环：注入故障 → 归因 → 修 → 复跑</h2>
+<p style="font-size:13.5px;color:#444">故障注入打在<strong>生成出来的代码</strong>上（不动生成器），
+用来验证三件事：能不能发现 → 归因对不对 → 会不会靠调参数蒙过去。</p>
+<table class=""><thead><tr><th>需求</th><th>注入故障</th><th>第 1 轮归因</th><th>第 2 轮</th><th>复跑实测</th></tr></thead><tbody><tr><td>1 kHz、占空比 50%</td><td>stuck_pwm</td><td>GEN<br><small>PWM 没有真正启动，ADC 采到的几乎是直流</small></td><td>OK</td><td>999 Hz / 51%</td></tr><tr><td>2 kHz、占空比 40%</td><td>wrong_psc</td><td>GEN<br><small>频率恰为设计值的 1/2（或 2 倍）：定时器时钟或 PSC/ARR 算错</small></td><td>OK</td><td>1996 Hz / 40%</td></tr></tbody></table>
+
+<h2>2 · 全样本回归</h2>
+<table class=""><thead><tr><th></th><th>样本</th><th>型号</th><th>阶段</th><th>说明</th></tr></thead><tbody><tr><td>拦</td><td>samples\555_badge\badge4.net</td><td>?</td><td>guard</td><td>按设计拦截（型号不支持）</td></tr><tr><td>✅</td><td>samples\555_badge\pins.json</td><td>?</td><td>emit</td><td></td></tr><tr><td>✅</td><td>samples\cubemx_demo\demo.ioc</td><td>STM32F103C8</td><td>emit</td><td></td></tr><tr><td>✅</td><td>samples\f103_diag\pins.json</td><td>?</td><td>emit</td><td></td></tr></tbody></table>
+
+<h2>3 · 串口零丢失上限</h2>
+<table class=""><thead><tr><th>波特率</th><th>结果</th><th>实测用时</th><th>理论</th></tr></thead><tbody><tr><td>115,200</td><td>✅ 零丢失</td><td>349 ms</td><td>356 ms</td></tr><tr><td>230,400</td><td>✅ 零丢失</td><td>174 ms</td><td>178 ms</td></tr><tr><td>460,800</td><td>✅ 零丢失</td><td>89 ms</td><td>89 ms</td></tr><tr><td>921,600</td><td>✅ 零丢失</td><td>49 ms</td><td>45 ms</td></tr><tr><td>1,500,000</td><td>✅ 零丢失</td><td>33 ms</td><td>27 ms</td></tr></tbody></table>
+
+<h2>4 · 多模型交叉校验（24 条样例）</h2>
+<table class=""><thead><tr><th>厂商</th><th>全部</th><th>英文命名</th><th>中文命名</th></tr></thead><tbody><tr><td>deepseek</td><td>24/24</td><td>9/9</td><td>15/15</td></tr><tr><td>zhipu</td><td>24/24</td><td>9/9</td><td>15/15</td></tr><tr><td>qwen</td><td>24/24</td><td>9/9</td><td>15/15</td></tr><tr><td>kimi</td><td>24/24</td><td>9/9</td><td>15/15</td></tr><tr><td>ark</td><td>24/24</td><td>9/9</td><td>15/15</td></tr><tr><td>siliconflow</td><td>24/24</td><td>9/9</td><td>15/15</td></tr><tr><td>hunyuan</td><td>24/24</td><td>9/9</td><td>15/15</td></tr></tbody></table>
+<div class="warn"><strong>这个满分不是好消息。</strong>7 家全对、零分歧，说明这套题已经没有区分度。
+下一步不是加同类题，而是换成"辨矛盾"型（见 <code>docs/benchmark_traps.json</code>）。</div>
+
+<h2>5 · 仍未做到的事（诚实清单）</h2>
+<ul style="font-size:13.5px">
+  <li><strong>ESP-IDF 真实工具链编译</strong>：生成工程已通过桩头文件 gcc 编译，
+      真实 IDF 工具链正在安装，尚未跑 <code>idf.py build</code>。</li>
+  <li><strong>ESP32 上板实测</strong>：没有开发板。与 STM32F401/G030 一起，等下月生活费或期末后购买。</li>
+  <li><strong>演示视频</strong>：未录。排在寒假项目完善之后。</li>
+  <li><strong>对照表缺页码/行号</strong>：目前只到"依据类型"，未追到手册页码或源文件行号。</li>
+  <li><strong>聚合平台不计入厂商数</strong>：硅基流动跑通了但按赛制口径不计数。</li>
+</ul>
+
+<div class="sub" style="margin-top:40px;border-top:1px solid var(--line);padding-top:12px">
+本页由 <code>scripts/make_evidence_report.py</code> 生成，数据源：docs/bench.json、
+docs/cross_model.json、docs/regress.json、logs/workflow/*.json。
+</div>
+</body></html>

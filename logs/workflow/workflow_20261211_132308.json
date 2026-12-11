@@ -5,7 +5,7 @@
   "pwm_duty": 40
  },
  "inject": "wrong_psc",
- "started": "2026-12-11 12:45:59",
+ "started": "2026-12-11 13:22:38",
  "rounds": [
   {
    "round": 1,
@@ -19,10 +19,10 @@
    },
    "diag": {
     "kind": "GEN",
-    "cause": "定时器时钟算错（PWM 频率按错误的 TIMxCLK 计算）",
-    "fix": "生成器要把定时器时钟从 APB 分频真实推出（APB1 分频≠1 时 TIMxCLK=PCLK1×2），不能写死 72 MHz",
+    "cause": "频率恰为设计值的 1/2（或 2 倍）：定时器时钟或 PSC/ARR 算错",
+    "fix": "两处都要查：①TIMxCLK 是否按 APB 分频真实推出（APB1 分频≠1 时 ×2） ②PSC/ARR 是否算错或溢出 16 位",
     "evidence": [
-     "measured/design = 0.5000，与 TIMxCLK 比 0.5000 吻合",
+     "measured/design = 0.5000",
      "设计 2000 Hz → 实测 1000 Hz"
     ]
    }
@@ -42,5 +42,5 @@
    }
   }
  ],
- "finished": "2026-12-11 12:46:29"
+ "finished": "2026-12-11 13:23:08"
 }
