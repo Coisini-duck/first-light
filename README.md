@@ -90,7 +90,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest tests -q        # 286 passed
+python -m pytest tests -q        # 291 passed
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -104,7 +104,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`286 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`291 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -575,6 +575,45 @@ ESP32 用 **GPIO 矩阵**，几乎任何脚都能路由到任何外设，功能�
 
 桩头文件编译能抓住「字段名写错、少传参数、类型不匹配」，抓不住 IDF 版本差异与真实链接——
 所以这一格写"未做"，不写"基本可用"。
+
+---
+
+## 作为 Agent Skill 使用（AI Agent 赛道）
+
+这个项目不只是 12 个脚本——它被写成了一个**可被编码智能体直接调用的 Skill**。
+
+```bash
+python scripts/install_skill.py --list        # 看有哪些宿主可装
+python scripts/install_skill.py               # 装到 Claude Code（用户级）
+python scripts/install_skill.py --project     # 装到本仓库 .claude/skills
+```
+
+装好之后，对 Agent 说一句 **「帮我把 samples/f103_diag 点亮」**，
+它会自己走完：环境自检 → 取源 → 反向检查 → 生成 → 编译 → （问你要不要上板）
+→ 不达标则归因。中间不需要你报参数。
+
+### 三个文件分工
+
+| 文件 | 给谁看 |
+|---|---|
+| `skills/first-light/SKILL.md` | 支持 Agent Skill 的宿主（Claude Code 等）——触发条件、流程、边界、验收 |
+| `AGENTS.md` | 读 AGENTS.md 的宿主（Codex / Cursor 等）——**只讲"哪些动作不许自己做主"** |
+| `README.md` | 人——能力、数据、复现 |
+
+### 为什么 AGENTS.md 单独写"不许做什么"
+
+真板子会动、会烧、可能锁死。所以规则不是"要做什么"（那是 Skill 的事），
+而是**硬边界**：不许自己烧板子、不许为了跑通放宽约束、不许把 GEN 当 PARAM 修、
+不许编造型号与映射。
+
+这一条源自另一个开源项目（reBot 乒乓球臂）的做法：它把"agent 不许自己动机器人，
+必须先让用户把手放在急停上"直接写成了可执行条款。**AI 操作真实硬件时，这条比任何功能都重要。**
+
+### 与官方 skill 的分工
+
+官方 `easyeda-eprj3-skill` / `easyeda-cli-skill` 在**打样之前**（从电路定义生成工程）；
+本项目在**打样之后**（板子回来第一次上电）。本项目直接调用官方 CLI 取数，
+不自己解析 `.esch2`——**是上下游，不是竞品。**
 
 ---
 
@@ -1163,7 +1202,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 286 passed
+python -m pytest tests -q        # 291 passed
 ```
 
 ## 支持的模型厂商
@@ -1244,7 +1283,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（286 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（291 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [ ] 最小验证固件模板
 - [ ] 演示视频

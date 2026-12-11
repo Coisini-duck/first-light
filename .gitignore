@@ -44,3 +44,5 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+# 由 scripts/install_skill.py 生成的副本，canonical 在 skills/first-light/
+.claude/skills/
