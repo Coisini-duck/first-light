@@ -386,6 +386,24 @@ HT/TC/IDLE 三种事件切帧后搬进环形缓冲。
 复验时确认编译产物里确实是 DMA 路径（`g_dma_idx` / HT·TC 语义 / `__HAL_LINKDMA` 均在 `Core/Src/main.c`），
 不是回退成了中断版。
 
+**可复现的硬证据（复验时原文输出）：**
+
+```
+Device family : STM32F10xx Medium-density
+Verification...OK
+Programmed memory Checksum: 0x00629E4C
+
+收到横幅: [first-light] OK mcu=STM32F103C8 pins=9
+          periph=USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1) ADC1(1 通道)
+
+PWM/ADC 自测 — 999Hz/51%（误差 0.10% / 1 点，sysclk=72MHz）
+波形导出 — 512 点，1–4093
+I2C 扫描 — I2C:END:0:112
+```
+
+> 换一块板子复现时，`Programmed memory Checksum` 若不同，说明编译产物不一致（工具链版本或代码改动），
+> 不是烧录失败——先比这个数，再查别的。
+
 #### 第一版 · 只靠 IDLE 切帧 → 4096 字节只搬进 2 个
 
 循环 DMA 一直在覆写 256 字节缓冲，而 IDLE 要等总线空闲才来。
