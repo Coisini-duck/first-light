@@ -1,5 +1,10 @@
 {
- "generated": "2026-12-11 20:50:05",
+ "generated": "2026-12-11 22:09:04",
+ "params": {
+  "timeout_s": 500,
+  "max_tokens": 32000,
+  "items": 26
+ },
  "providers": [
   "kimi",
   "siliconflow",
@@ -11,41 +16,73 @@
  ],
  "summary": {
   "kimi": {
-   "score": "15/16",
-   "answered": 16
+   "score": "25/26",
+   "answered": 26,
+   "runs": [
+    "25/26"
+   ],
+   "median": "25/26"
   },
   "siliconflow": {
-   "score": "16/16",
-   "answered": 16
+   "score": "26/26",
+   "answered": 26,
+   "runs": [
+    "26/26"
+   ],
+   "median": "26/26"
   },
   "deepseek": {
-   "score": "16/16",
-   "answered": 16
+   "score": "26/26",
+   "answered": 26,
+   "runs": [
+    "26/26"
+   ],
+   "median": "26/26"
   },
   "qwen": {
-   "score": "10/16",
-   "answered": 16
+   "score": "15/26",
+   "answered": 26,
+   "runs": [
+    "15/26",
+    "16/26",
+    "15/26"
+   ],
+   "median": "15/26"
   },
   "ark": {
-   "score": "15/16",
-   "answered": 16
+   "score": "25/26",
+   "answered": 26,
+   "runs": [
+    "25/26",
+    "25/26",
+    "25/26"
+   ],
+   "median": "25/26"
   },
   "hunyuan": {
-   "score": "15/16",
-   "answered": 16
+   "score": "25/26",
+   "answered": 26,
+   "runs": [
+    "25/26"
+   ],
+   "median": "25/26"
   },
   "zhipu": {
-   "score": "16/16",
-   "answered": 16
+   "score": "26/26",
+   "answered": 26,
+   "runs": [
+    "26/26"
+   ],
+   "median": "26/26"
   }
  },
  "per_item": {
   "T01": {
    "kimi": {
-    "ok": false,
-    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "ok": true,
+    "why": "命中",
     "codes": [
-     "NONE"
+     "NET_FUNC_MISMATCH"
     ]
    },
    "siliconflow": {
@@ -246,10 +283,10 @@
   },
   "T05": {
    "kimi": {
-    "ok": true,
-    "why": "命中",
+    "ok": false,
+    "why": "漏报 ['BUS_SHARED']",
     "codes": [
-     "BUS_SHARED"
+     "NONE"
     ]
    },
    "siliconflow": {
@@ -522,10 +559,10 @@
     ]
    },
    "qwen": {
-    "ok": true,
-    "why": "命中",
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
     "codes": [
-     "NET_FUNC_MISMATCH"
+     "NONE"
     ]
    },
    "ark": {
@@ -855,11 +892,517 @@
      "NET_FUNC_MISMATCH"
     ]
    }
+  },
+  "T17": {
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   }
+  },
+  "T18": {
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T19": {
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T20": {
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T21": {
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "BUS_SHARED"
+    ]
+   }
+  },
+  "T22": {
+   "qwen": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   }
+  },
+  "T23": {
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T24": {
+   "qwen": {
+    "ok": false,
+    "why": "漏报 ['NET_FUNC_MISMATCH']",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "命中",
+    "codes": [
+     "NET_FUNC_MISMATCH"
+    ]
+   }
+  },
+  "T25": {
+   "qwen": {
+    "ok": false,
+    "why": "误报 ['PIN_CONFLICT']",
+    "codes": [
+     "PIN_CONFLICT"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
+  },
+  "T26": {
+   "qwen": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "ark": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "deepseek": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "hunyuan": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "siliconflow": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "kimi": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   },
+   "zhipu": {
+    "ok": true,
+    "why": "未报问题",
+    "codes": [
+     "NONE"
+    ]
+   }
   }
  },
- "errors": {},
- "params": {
-  "note": "分批跑：常规厂商 max_tokens=6000–8000、timeout=240；推理模型（kimi/zhipu）max_tokens=32000、timeout=420。同一家分数不同轮次可能不同，见 README 结论第 4 条。",
-  "items": 16
- }
+ "errors": {}
 }
