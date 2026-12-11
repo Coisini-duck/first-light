@@ -1,0 +1,6 @@
+[
+ {"sheet": "Schematic1/P1", "ref": "U1", "pin": "1", "name": "GPIO13", "net": "LED_STATUS"},
+ {"sheet": "Schematic1/P1", "ref": "U1", "pin": "2", "name": "GPIO14", "net": "KEY1"},
+ {"sheet": "Schematic1/P1", "ref": "U1", "pin": "3", "name": "GPIO34", "net": "BAT_SENSE"},
+ {"sheet": "Schematic1/P1", "ref": "U1", "pin": "5", "name": "GPIO25", "net": "BUZZER"}
+]

@@ -48,8 +48,10 @@
 
 <h2>5 · 仍未做到的事（诚实清单）</h2>
 <ul style="font-size:13.5px">
-  <li><strong>ESP-IDF 真实工具链编译</strong>：生成工程已通过桩头文件 gcc 编译，
-      真实 IDF 工具链正在安装，尚未跑 <code>idf.py build</code>。</li>
+  <li><strong>ESP-IDF 完整构建未通过</strong>：工具链已装好（IDF v5.2.3 +
+      xtensa-esp-elf-gcc 13.2.0），但 <code>idf.py build</code> 需要 mbedtls / mqtt / bt
+      三个子模块，它们都在 GitHub 上，而本机 WSL 到 GitHub 不通（curl 返回 000），
+      克隆卡死。试过补占位目录，一个接一个地缺，最后放弃——<strong>没有冒充完成</strong>。</li>
   <li><strong>ESP32 上板实测</strong>：没有开发板。与 STM32F401/G030 一起，等下月生活费或期末后购买。</li>
   <li><strong>演示视频</strong>：未录。排在寒假项目完善之后。</li>
   <li><strong>对照表缺页码/行号</strong>：目前只到"依据类型"，未追到手册页码或源文件行号。</li>

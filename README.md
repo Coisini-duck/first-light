@@ -572,7 +572,8 @@ ESP32 用 **GPIO 矩阵**，几乎任何脚都能路由到任何外设，功能�
 |---|---|
 | 生成工程结构 | ✅ |
 | **gcc 真编译**（按 IDF 真实签名写桩头文件，`-Wall -Wextra -Werror`）| ✅ 通过 |
-| 真实 ESP-IDF 工具链编译 | ⚠️ 未做（需装 IDF，约 2 GB）|
+| 真实 ESP-IDF 工具链编译 | ⚠️ **部分**：工具链已装（IDF v5.2.3 + xtensa-esp-elf-gcc 13.2.0），`idf.py build` 被 GitHub 子模块阻断——见下行 |
+| 完整 `idf.py build` | ❌ 未通过：IDF 的 mbedtls / mqtt / bt 子模块都在 GitHub，本机 WSL 到 GitHub 不通（`curl` 返回 `000`），克隆卡死。**没有冒充完成** |
 | 上板实测 | ⚠️ 未做（无 ESP32 开发板）|
 
 桩头文件编译能抓住「字段名写错、少传参数、类型不匹配」，抓不住 IDF 版本差异与真实链接——
