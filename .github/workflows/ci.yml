@@ -31,7 +31,7 @@ jobs:
         run: python -m pytest tests -q
 
       - name: 陷阱题规则基线
-        # 16 条"辨矛盾"题，纯规则、零 API。基线退步说明检查能力被改弱了。
+        # 26 条"辨矛盾"题，纯规则、零 API。基线退步说明检查能力被改弱了。
         env:
           PYTHONPATH: src:scripts
         run: python scripts/bench_traps.py
