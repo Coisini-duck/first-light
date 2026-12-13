@@ -62,6 +62,17 @@ class Card:
         return sum(1 for _, ok, _ in self.rows if not ok)
 
 
+def _board_present(port: str) -> bool:
+    """串口打得开才算板子在。CH340 拔掉时返回 False。"""
+    try:
+        import serial
+        s = serial.Serial(port, 115200, timeout=0.5)
+        s.close()
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="COM9")
@@ -88,6 +99,18 @@ def main() -> int:
              f"{hexf.stat().st_size:,} 字节" if hexf.exists() else "无产物")
 
     print("[3] 烧录")
+    # 上板类检查（烧录/自测/回环/波形/总线/压测）需要真板子。
+    # 没插板时优雅跳过：既不抛 traceback 吓人，也不假装通过。
+    if not _board_present(args.port):
+        print(f"\n⚠️ 跳过：{args.port} 打不开，未检测到板子")
+        print("   已完成：生成工程、编译。上板类检查需要硬件。")
+        print("\n=== 计分卡（上板项跳过）===")
+        for name, ok, _ in card.rows:
+            print(f"  {'✅' if ok else '❌'} {name}")
+        print("  ⏭  烧录 / 上电横幅 / PWM·ADC 自测 / 回环 / 波形 / I2C / 压测：跳过（无板）")
+        print("\n跳过 ≠ 通过：退出码 0，但不可据此认为验收通过")
+        return 0
+
     card.add("烧录校验", e2e.do_flash(hexf))
 
     print("[4] 上电自检")
