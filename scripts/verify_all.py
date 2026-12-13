@@ -73,6 +73,22 @@ def _board_present(port: str) -> bool:
         return False
 
 
+def _report_skip(card, port: str) -> int:
+    """没板子时的收尾：打印跳过、只报已完成的项、退出码 0。
+
+    抽成函数是为了能被测试直接调用——「跳过 ≠ 通过」这个口径必须锁住，
+    否则以后有人把 return 0 改成 return 1（或干脆假装通过），没人会发现。
+    """
+    print(f"\n⚠️ 跳过：{port} 打不开，未检测到板子")
+    print("   已完成：生成工程、编译。上板类检查需要硬件。")
+    print("\n=== 计分卡（上板项跳过）===")
+    for name, ok, _ in card.rows:
+        print(f"  {'✅' if ok else '❌'} {name}")
+    print("  ⏭  烧录 / 上电横幅 / PWM·ADC 自测 / 回环 / 波形 / I2C / 压测：跳过（无板）")
+    print("\n跳过 ≠ 通过：退出码 0，但不可据此认为验收通过")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="COM9")
@@ -102,14 +118,7 @@ def main() -> int:
     # 上板类检查（烧录/自测/回环/波形/总线/压测）需要真板子。
     # 没插板时优雅跳过：既不抛 traceback 吓人，也不假装通过。
     if not _board_present(args.port):
-        print(f"\n⚠️ 跳过：{args.port} 打不开，未检测到板子")
-        print("   已完成：生成工程、编译。上板类检查需要硬件。")
-        print("\n=== 计分卡（上板项跳过）===")
-        for name, ok, _ in card.rows:
-            print(f"  {'✅' if ok else '❌'} {name}")
-        print("  ⏭  烧录 / 上电横幅 / PWM·ADC 自测 / 回环 / 波形 / I2C / 压测：跳过（无板）")
-        print("\n跳过 ≠ 通过：退出码 0，但不可据此认为验收通过")
-        return 0
+        return _report_skip(card, args.port)
 
     card.add("烧录校验", e2e.do_flash(hexf))
 
