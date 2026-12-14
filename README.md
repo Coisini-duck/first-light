@@ -245,6 +245,33 @@ PB6/PB7 要 `AF_OD`、ADC 脚要 `ANALOG`。不配这些，**代码能编过但�
 所以工程生成器补了 `MX_Periph_GPIO_Init()`，并在 `MX_GPIO_Init` 里排除这些脚，
 避免 AF 配置被覆盖。
 
+## 源码纪律检查：编译能过、上板才炸的五类问题
+
+引脚表对了，代码仍然可能出事。`src/first_light/csrc.py` 检查的是**代码层面**的五类问题：
+
+| 规则 | 拦的是什么 | 为什么编译器不报 |
+|---|---|---|
+| `ISR_VECTOR_UNKNOWN` | 中断函数名拼错（`TIM2_IRQHandle`） | 签名合法，只是没人调用 |
+| `ISR_VAR_NOT_VOLATILE` | 中断访问非 volatile 全局（**含 extern 声明处**） | 语法正确，优化后读到旧值 |
+| `TICK_CONFLICT` | HAL/FreeRTOS 工程里再调 `SysTick_Config()` | 编译通过，时基被打断 |
+| `PRINTF_NO_REDIRECT` | 用了 `printf` 却没有 `fputc` 重定向 | Keil 不勾 MicroLIB 就是一片空白 |
+| `PIN_MULTI_INIT` | 同一引脚在两个文件里各初始化一次 | 两个都编译通过，后者覆盖前者 |
+
+```bash
+python scripts/lint_csrc.py Core/Src/main.c Core/Src/gpio.c --family f1
+python scripts/lint_csrc.py --dir Core/Src --json
+```
+
+**两条分寸**：
+
+- 没有该家族向量表（F4/L0/G0 暂缺）时，向量名这条**跳过并明确说明**，不按空集合比对——
+  缺数据默认"不确定"，不是"报错"（与 `checks.py` 的 `has_map` 同一原则）。
+- `printf` 的重定向常在另一个文件（`usart.c` 的 `fputc`），所以单文件检查会报、
+  **全工程一起检查就不报**；这条只在 `lint_files()` 里做。
+
+规则源自 `wdcjx/Embedded-programming` 的 `validate_generated.py`（MIT，898 行），
+规则保留、实现重写——那套是独立的单文件校验器，这里要的是能被流水线 import 的一层。
+
 ## 没插板子也能跑（`verify_all.py` 的降级行为）
 
 评委 clone 下来、手上没有板子时，`scripts/verify_all.py` **不会抛异常**：
