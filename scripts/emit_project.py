@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from first_light.project import emit_project      # noqa: E402
 from first_light.checks import check, summarise    # noqa: E402
+from first_light.csrc import report_tree as csrc_report_tree   # noqa: E402
 from first_light.parser import load_netlist, load_pins_json   # noqa: E402
 from first_light.parser.ioc import load_ioc        # noqa: E402
 
@@ -74,6 +75,13 @@ def main() -> int:
         print(summarise(check(prj, args.mcu or info.get("target", ""))))
     except Exception as exc:
         print(f"反向检查跳过：{type(exc).__name__}: {exc}")
+
+    # 源码纪律检查：引脚表对了代码仍可能出错（向量名拼错 / 非 volatile / SysTick 重配 / printf 无重定向）
+    try:
+        print()
+        print(csrc_report_tree(args.out, args.mcu or info.get("target", "")))
+    except Exception as exc:
+        print(f"源码纪律检查跳过：{type(exc).__name__}: {exc}")
     print(f"外设占用脚 : {', '.join(info['claimed']) or '（无）'}")
     if info["missing"]:
         print(f"⚠️  SDK 缺文件: {', '.join(info['missing'])}")

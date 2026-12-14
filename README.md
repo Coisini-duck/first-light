@@ -92,7 +92,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 349 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 352 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -106,7 +106,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`349 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`352 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -271,6 +271,18 @@ python scripts/lint_csrc.py --dir Core/Src --json
 
 规则源自 `wdcjx/Embedded-programming` 的 `validate_generated.py`（MIT，898 行），
 规则保留、实现重写——那套是独立的单文件校验器，这里要的是能被流水线 import 的一层。
+
+**已接进流水线**：`scripts/emit_project.py` 生成完工程后自动跑 `report_tree()`
+（跳过 `Drivers/ CMSIS/ Middlewares/ build/`），输出：
+
+```
+反向检查：未发现问题
+源码纪律检查：未发现问题
+```
+
+> 第一次端到端跑就抓出一条误报：`USART1_IRQHandler` 里访问 `huart1` 被判成"非 volatile 全局"。
+> HAL 句柄是 HAL 的 ISR 按设计访问的，CubeMX 从不声明它们 volatile——
+> 所以 `*_HandleTypeDef` 已排除，否则每个 HAL 工程都会 FAIL。
 
 ## 五态输出：FAIL / RISK / UNKNOWN（不是「报错 / 提醒」两档）
 
@@ -1578,7 +1590,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 349 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 352 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商

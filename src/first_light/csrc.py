@@ -146,7 +146,13 @@ def _is_isr(name: str, params: str = "") -> bool:
 
 
 def _file_globals(text: str, funcs: Sequence[dict]) -> List[Tuple[str, bool, int]]:
-    """文件级变量定义 → [(名字, 是否 volatile, 行号)]，跳过 extern。"""
+    """文件级变量定义 → [(名字, 是否 volatile, 行号)]，跳过 extern。
+
+    **跳过 HAL 句柄（*_HandleTypeDef）**：CubeMX 生成的 huart1/htim2 这类句柄被
+    HAL 的 ISR（如 USART1_IRQHandler → HAL_UART_IRQHandler(&huart1)）按设计访问，
+    HAL 从不把它们声明成 volatile；把它们判成"ISR 访问非 volatile 全局"会让
+    每个 HAL 工程都 FAIL（实测第一次跑就误报了 huart1）。
+    """
     spans = sorted((f["start"], _match_brace(text, text.index("{", f["start"]))) for f in funcs)
     spans = [(a, b) for a, b in spans if b != -1]
     out: List[Tuple[str, bool, int]] = []
@@ -155,10 +161,14 @@ def _file_globals(text: str, funcs: Sequence[dict]) -> List[Tuple[str, bool, int
         for dm in DECL_RE.finditer(text[prev:s]):
             if dm.group(0).lstrip().startswith("extern"):
                 continue
+            if "HandleTypeDef" in dm.group(0):
+                continue
             out.append((dm.group("name"), bool(dm.group("vol")), _line_of(text, prev + dm.start("name"))))
         prev = e + 1
     for dm in DECL_RE.finditer(text[prev:]):
         if dm.group(0).lstrip().startswith("extern"):
+            continue
+        if "HandleTypeDef" in dm.group(0):
             continue
         out.append((dm.group("name"), bool(dm.group("vol")), _line_of(text, prev + dm.start("name"))))
     return out
@@ -366,3 +376,28 @@ def summarise(findings: Sequence[Finding]) -> str:
     lines = [f"源码纪律检查：{st['FAIL']} FAIL / {st['RISK']} RISK / {st['UNKNOWN']} UNKNOWN"]
     lines += ["  " + str(f) for f in findings]
     return "\n".join(lines)
+
+
+def report_tree(out_dir, mcu: str = "") -> str:
+    """对一个生成出的工程目录做源码纪律检查（emit_project 生成后自动调用）。
+
+    跳过 Drivers/CMSIS/Middlewares/build：那是厂商库与中间产物，不属于我们生成的代码。
+    """
+    from pathlib import Path
+
+    m = (mcu or "").lower()
+    if "f103" in m or "f1" in m:
+        family = "f1"
+    elif "f4" in m:
+        family = "f4"
+    elif "g0" in m:
+        family = "g0"
+    elif "l0" in m:
+        family = "l0"
+    else:
+        family = "f1"
+    files = [p for p in Path(out_dir).rglob("*.c")
+             if not any(part in ("Drivers", "CMSIS", "Middlewares", "build") for part in p.parts)]
+    if not files:
+        return "源码纪律检查：没有找到生成的 .c 文件（跳过）"
+    return summarise(lint_files(files, family=family))

@@ -240,6 +240,41 @@ def test_summarise_mentions_counts():
     assert summarise([]) == "源码纪律检查：未发现问题"
 
 
+def test_hal_handle_in_isr_is_not_flagged(tmp_path):
+    """HAL 句柄（UART_HandleTypeDef huart1）被 HAL 的 ISR 按设计访问，不能报。"""
+    src = """
+UART_HandleTypeDef huart1;
+void USART1_IRQHandler(void)
+{
+    HAL_UART_IRQHandler(&huart1);
+}
+"""
+    f = lint_text(src, "main.c")
+    assert "ISR_VAR_NOT_VOLATILE" not in [x.code for x in f], \
+        "HAL 句柄不是普通全局——CubeMX 从不声明成 volatile，报了就是每个 HAL 工程都 FAIL"
+
+
+def test_report_tree_scans_generated_project(tmp_path):
+    """emit_project 生成后要自动跑这层：目录里 .c 被扫到、结论可读。"""
+    from first_light.csrc import report_tree
+    (tmp_path / "Core" / "Src").mkdir(parents=True)
+    (tmp_path / "Core" / "Src" / "main.c").write_text(NONVOL, encoding="utf-8")
+    rep = report_tree(tmp_path, "STM32F103C8")
+    assert "ISR_VAR_NOT_VOLATILE" in rep
+
+
+def test_report_tree_skips_vendor_and_build_dirs(tmp_path):
+    """Drivers/CMSIS/build 里的厂商代码不参与纪律检查（否则全是误报）。"""
+    from first_light.csrc import report_tree
+    (tmp_path / "Core" / "Src").mkdir(parents=True)
+    (tmp_path / "Core" / "Src" / "main.c").write_text("int main(void){return 0;}\n", encoding="utf-8")
+    (tmp_path / "Drivers" / "STM32F1xx_HAL_Driver" / "Src").mkdir(parents=True)
+    (tmp_path / "Drivers" / "STM32F1xx_HAL_Driver" / "Src" / "x.c").write_text(NONVOL, encoding="utf-8")
+    rep = report_tree(tmp_path, "STM32F103C8")
+    assert "ISR_VAR_NOT_VOLATILE" not in rep
+    assert "未发现问题" in rep
+
+
 # ── 真实生成物：自己的实验代码不许被误判 ─────────────────
 @pytest.mark.parametrize("fname", [
     "exp04_pwm_breath.c", "exp05_adc_pot.c", "exp06_key_exti.c",
