@@ -46,3 +46,6 @@ desktop.ini
 *.swp
 # 由 scripts/install_skill.py 生成的副本，canonical 在 skills/first-light/
 .claude/skills/
+
+# ST-LINK CLI / 运行期日志（不要入库）
+*.log
