@@ -26,7 +26,7 @@ from __future__ import annotations
 import re
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from .checks import Finding
+from .checks import Finding, states
 
 # ─────────────────────────────────────────────────────────────
 # 向量表（STM32F103 中密度，startup_stm32f10x_md.s 逐项核对）
@@ -352,7 +352,7 @@ def lint_files(paths: Iterable, family: str = "f1") -> List[Finding]:
     _rule_pin_multi_init(per_file, out)
     if no_table:
         out.append(Finding(
-            "VECTOR_TABLE_MISSING", "warn", family or "?",
+            "VECTOR_TABLE_MISSING", "unknown", family or "?",
             f"没有 {family} 家族的中断向量表，向量名核对已跳过（跳过 ≠ 没问题）",
             ["目前只有 F1 中密度向量表是逐项核对的；F4/L0/G0 待补实测基准"],
         ))
@@ -362,8 +362,7 @@ def lint_files(paths: Iterable, family: str = "f1") -> List[Finding]:
 def summarise(findings: Sequence[Finding]) -> str:
     if not findings:
         return "源码纪律检查：未发现问题"
-    errs = sum(1 for f in findings if f.level == "error")
-    warns = len(findings) - errs
-    lines = [f"源码纪律检查：{errs} 个错误 / {warns} 个提醒"]
+    st = states(findings)
+    lines = [f"源码纪律检查：{st['FAIL']} FAIL / {st['RISK']} RISK / {st['UNKNOWN']} UNKNOWN"]
     lines += ["  " + str(f) for f in findings]
     return "\n".join(lines)

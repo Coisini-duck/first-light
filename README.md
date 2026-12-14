@@ -92,7 +92,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 342 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 349 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -106,7 +106,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`342 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`349 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -271,6 +271,27 @@ python scripts/lint_csrc.py --dir Core/Src --json
 
 规则源自 `wdcjx/Embedded-programming` 的 `validate_generated.py`（MIT，898 行），
 规则保留、实现重写——那套是独立的单文件校验器，这里要的是能被流水线 import 的一层。
+
+## 五态输出：FAIL / RISK / UNKNOWN（不是「报错 / 提醒」两档）
+
+2026-12-14 起，findings 的 level 从两档改成三档，对齐业界做法（参 `Austin176/ohmwatch`）：
+
+| 我们的 level | 五态 | 含义 | 该做什么 |
+|---|---|---|---|
+| `error` | **FAIL** | 设计不成立 | 改设计（例如一个脚被两个外设占）|
+| `warn` | **RISK** | 合法但要人工确认 | 人工拍板（例如多从设备共总线，地址要核）|
+| `unknown` | **UNKNOWN** | **没查得了**（缺数据）| 补数据/补工具，**不能当通过** |
+| （无 finding） | **PASS** | 该查的都查了，没发现问题 | — |
+| 由调用方标注 | **NOT_APPLICABLE** | 该检查不适用于这张表 | — |
+
+```
+反向检查：0 FAIL / 0 RISK / 1 UNKNOWN（无 FAIL 不等于通过：UNKNOWN 是没查得了）
+  ? [PIN_DATA_MISSING] STM32F401CC: 1 个引脚查不到 STM32F401CC 的功能表，名实核对已跳过…
+```
+
+**改动本身很小，意义在这句**：以前「缺引脚功能表、跳过名实核对」写的是 `warn`，
+读起来像"有点小问题"——它其实是"**没查得了**"。把 UNKNOWN 单列，才不会让人把"没查"当成"查过了没问题"。
+回归测试：`tests/test_states.py`（7 条）。
 
 ## 没插板子也能跑（`verify_all.py` 的降级行为）
 
@@ -1557,7 +1578,7 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 342 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 349 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商

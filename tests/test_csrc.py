@@ -236,7 +236,7 @@ def test_empty_source_is_clean():
 
 def test_summarise_mentions_counts():
     f = lint_text(NONVOL, "main.c")
-    assert "错误" in summarise(f)
+    assert "FAIL" in summarise(f)
     assert summarise([]) == "源码纪律检查：未发现问题"
 
 

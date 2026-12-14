@@ -52,14 +52,35 @@ _NET_HINTS = {
 @dataclass
 class Finding:
     code: str          # PIN_CONFLICT / NET_FUNC_MISMATCH / BUS_SHARED / BUS_ADDR_UNKNOWN
-    level: str         # error / warn
+    level: str         # error / warn / unknown → 五态里的 FAIL / RISK / UNKNOWN
     target: str        # 涉及的引脚或总线
     message: str
     evidence: List[str] = field(default_factory=list)
 
     def __str__(self) -> str:
-        mark = "✗" if self.level == "error" else "!"
+        mark = {"error": "✗", "unknown": "?"}.get(self.level, "!")
         return f"{mark} [{self.code}] {self.target}: {self.message}"
+
+
+# 五态（2026-12-14 加）：对齐 OhmWatch 的做法——
+# PASS / FAIL / RISK / UNKNOWN / NOT_APPLICABLE。
+# 这里能产生的是后三种之外的三态：error=FAIL、warn=RISK、unknown=UNKNOWN；
+# PASS 是"该查的查了没发现问题"（不产生 Finding），NOT_APPLICABLE 留给调用方按场景标注。
+# 为什么要加 unknown：以前的实现把"缺引脚功能表、跳过核对"写成 warn，
+# 读起来像"有点小问题"；它其实是"没查得了"——这两件事的后续动作完全不同。
+STATE_OF_LEVEL = {"error": "FAIL", "warn": "RISK", "unknown": "UNKNOWN"}
+
+
+def state_of(level: str) -> str:
+    return STATE_OF_LEVEL.get(level, "UNKNOWN")
+
+
+def states(findings: Sequence["Finding"]) -> Dict[str, int]:
+    """统计五态（只出现有 Finding 的三态；PASS 需要看'零 finding'，由调用方决定）。"""
+    out = {"FAIL": 0, "RISK": 0, "UNKNOWN": 0}
+    for f in findings:
+        out[state_of(f.level)] += 1
+    return out
 
 
 def _pin_loc(name: str):
@@ -126,7 +147,7 @@ def check(prj, mcu_name: str = "", roles: Optional[Dict[str, str]] = None,
 
     if no_data:
         out.append(Finding(
-            "PIN_DATA_MISSING", "warn", model or "?",
+            "PIN_DATA_MISSING", "unknown", model or "?",
             f"{len(no_data)} 个引脚查不到 {model} 的功能表，名实核对已跳过（跳过 ≠ 没问题）",
             [f"缺数据引脚：{', '.join(sorted(set(no_data))[:8])}"
              + ("…" if len(set(no_data)) > 8 else "")]))
@@ -157,8 +178,8 @@ def check(prj, mcu_name: str = "", roles: Optional[Dict[str, str]] = None,
 def summarise(findings: Sequence[Finding]) -> str:
     if not findings:
         return "反向检查：未发现问题"
-    errs = sum(1 for f in findings if f.level == "error")
-    warns = len(findings) - errs
-    lines = [f"反向检查：{errs} 个错误 / {warns} 个提醒"]
+    st = states(findings)
+    lines = [f"反向检查：{st['FAIL']} FAIL / {st['RISK']} RISK / {st['UNKNOWN']} UNKNOWN"
+             + ("（无 FAIL 不等于通过：UNKNOWN 是没查得了）" if st["UNKNOWN"] else "")]
     lines += ["  " + str(f) for f in findings]
     return "\n".join(lines)
