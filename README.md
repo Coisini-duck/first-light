@@ -95,6 +95,45 @@ CubeMX 从「我要用哪些外设」开始——你得先知道自己要什么�
 **为什么这么问有用**：它不靠感觉——`read_pins` 的"不确定"、`lint_csrc` 的 `UNKNOWN`、`verify_all` 的"跳过"三处都**不假装绿灯**；
 每句话都带一个可复核的产物（引脚占用表 / 告警数 / 计分卡）。
 
+### 真实输出（2026-12-15 20:3x 在本机复跑，可直接对）
+
+场景 ①（`python scripts/demo_f103_diag.py`，用的是 `samples/f103_diag/pins.json`）：
+
+```
+== 引脚表 ==
+  PC13   pin 2   net=LED_PC13
+  PA0    pin 10  net=PWM_OUT
+  PA1    pin 11  net=ADC_IN
+  PA9    pin 30  net=UART1_TX
+  PA10   pin 31  net=UART1_RX
+  VSS    pin 47  net=GND
+  VDD    pin 48  net=3V3
+  PB6    pin 42  net=I2C1_SCL
+  PB7    pin 43  net=I2C1_SDA
+
+== 识别结果 ==
+   USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1) ADC1(1 通道)
+   未识别： PC13, VSS, VDD
+
+== 生成的代码 ==
+/* 由 first-light 从网表自动生成 · 目标 STM32F103C8Tx */
+static void MX_GPIO_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  /* PC13 ← LED_PC13（网络名含输出特征（LED/EN/CS/MOSI…）） */
+  GPIO_InitStruct.Pin = GPIO_PIN_13;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+```
+
+场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **352 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
+
+> 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
+
+
 ---
 
 ## 快速开始
