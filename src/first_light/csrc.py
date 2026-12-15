@@ -298,6 +298,63 @@ def _pins_per_file(text: str, funcs) -> Set[Tuple[str, int]]:
     return out
 
 
+_CLK_PATTERNS = [
+    # (外设正则, 时钟宏名模板)
+    (re.compile(r"\bTIM_HandleTypeDef\s+htim(\d+)\b|\bTIM(\d+)\s*->"), "__HAL_RCC_TIM{n}_CLK_ENABLE"),
+    (re.compile(r"\bh(?:u?art|uart)(\d+)\b|\bUSART(\d+)\s*->"), "__HAL_RCC_USART{n}_CLK_ENABLE"),
+    (re.compile(r"\bhadc(\d+)\b|\bADC(\d+)\s*->"), "__HAL_RCC_ADC{n}_CLK_ENABLE"),
+    (re.compile(r"\bhspi(\d+)\b|\bSPI(\d+)\s*->"), "__HAL_RCC_SPI{n}_CLK_ENABLE"),
+    (re.compile(r"\bhi2c(\d+)\b|\bI2C(\d+)\s*->"), "__HAL_RCC_I2C{n}_CLK_ENABLE"),
+]
+_GPIO_CLK_RE = re.compile(r"\bGPIO([A-H])\s*->|\bHAL_GPIO_Init\s*\(\s*GPIO([A-H])\b")
+_COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+
+
+def _rule_clk_not_enabled(texts: Dict[str, str], out: List[Finding]) -> None:
+    """用了外设却整份工程里都没有对应的 `__HAL_RCC_x_CLK_ENABLE()`。
+
+    真机闭环第一次烧录失败的根因就是缺 `__HAL_RCC_TIM2_CLK_ENABLE`：
+    编译、链接、烧录全都发现不了，只有上板采样把问题暴露出来。
+    时钟使能可以写在另一个文件（CubeMX 的 msp.c 就是分开的），
+    所以只在**整份工程**都没有 enable 时才报。
+    """
+    joined = "\n".join(texts.values())
+    for fname, text in texts.items():
+        code = _COMMENT_RE.sub(" ", text)
+        reported: Set[str] = set()
+        for rx, tmpl in _CLK_PATTERNS:
+            for m in rx.finditer(code):
+                n = m.group(1) or (m.group(2) if m.lastindex and m.lastindex >= 2 else None)
+                if not n:
+                    continue
+                macro = tmpl.format(n=n)
+                if n in reported:
+                    continue
+                alt = macro.replace("ADC2", "ADC1") if "ADC" in macro else macro
+                if macro in joined or alt in joined:
+                    continue
+                reported.add(n)
+                out.append(Finding(
+                    "CLK_NOT_ENABLED", "error", f"{fname}:{_line_of(text, code.find(m.group(0)))}",
+                    f"用了外设 {m.group(0).strip()}，但整份工程里没有 {macro}()",
+                    ["外设时钟没开：HAL_xxx_Init 会卡在等待，或寄存器写不进去",
+                     "真机闭环第一次烧录失败的根因就是缺 __HAL_RCC_TIM2_CLK_ENABLE —— 编译/烧录都发现不了",
+                     "在初始化函数里先加 __HAL_RCC_<外设>_CLK_ENABLE()（或交给 CubeMX 生成的 MSP）"],
+                ))
+        for m in _GPIO_CLK_RE.finditer(code):
+            port = m.group(1) or m.group(2)
+            macro = f"__HAL_RCC_GPIO{port}_CLK_ENABLE"
+            if macro in joined or f"GPIO{port}" in reported:
+                continue
+            reported.add(f"GPIO{port}")
+            out.append(Finding(
+                "CLK_NOT_ENABLED", "error", f"{fname}:{_line_of(text, code.find(m.group(0)))}",
+                f"用了 GPIO{port}，但整份工程里没有 {macro}()",
+                ["GPIO 端口时钟没开：HAL_GPIO_Init 写了也不生效",
+                 "先加 __HAL_RCC_GPIO" + port + "_CLK_ENABLE()（CubeMX 生成的 MX_GPIO_Init 里通常已有）"],
+            ))
+
+
 def _rule_pin_multi_init(per_file: Dict[str, Set[Tuple[str, int]]], out: List[Finding]) -> None:
     owners: Dict[Tuple[str, int], List[str]] = {}
     for fname, pins in per_file.items():
@@ -359,6 +416,7 @@ def lint_files(paths: Iterable, family: str = "f1") -> List[Finding]:
     if any(re.search(r"\b(fputc|_write|__io_putchar)\b", t) for t in texts.values()):
         out = [f for f in out if f.code != "PRINTF_NO_REDIRECT"]
 
+    _rule_clk_not_enabled(texts, out)
     _rule_pin_multi_init(per_file, out)
     if no_table:
         out.append(Finding(

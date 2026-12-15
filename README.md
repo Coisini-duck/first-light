@@ -23,6 +23,17 @@ PCB 打样寄到了，板上电，灯不亮。
 > first-light 从引脚表**生成可烧录固件**并真机上板验证（**造板**）。
 > 一句话：**它查板，我们造板；它找错，我们让板子先活起来。**
 
+---
+
+## 30 秒看懂
+
+- **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
+- **一条命令**：`python -m pytest` → **356 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
+- **一条真事故**：真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE`——编译、链接、烧录全发现不了，只有上板采样暴露；现在它是 csrc 第 7 条规则 `CLK_NOT_ENABLED`
+- **三个场景**：见下节「三个场景：直接复制给 AI 的一句话」（①上电前 ②生成后 ③上电后）
+- **边界（诚实）**：STM32 走全链，引脚表只有 **F103**；F4 时钟树有、引脚表未做；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
+- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（356 项 + 4 项明确未覆盖）
+
 ## 为什么不是 CubeMX
 
 CubeMX 从「我要用哪些外设」开始——你得先知道自己要什么。
@@ -129,7 +140,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 ```
 
-场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **352 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
+场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **356 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
 
 > 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
 
@@ -150,7 +161,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 352 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 356 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -164,7 +175,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`352 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`356 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -303,9 +314,9 @@ PB6/PB7 要 `AF_OD`、ADC 脚要 `ANALOG`。不配这些，**代码能编过但�
 所以工程生成器补了 `MX_Periph_GPIO_Init()`，并在 `MX_GPIO_Init` 里排除这些脚，
 避免 AF 配置被覆盖。
 
-## 源码纪律检查：编译能过、上板才炸的五类问题
+## 源码纪律检查：编译能过、上板才炸的七类问题
 
-引脚表对了，代码仍然可能出事。`src/first_light/csrc.py` 检查的是**代码层面**的五类问题：
+引脚表对了，代码仍然可能出事。`src/first_light/csrc.py` 检查的是**代码层面**的七类问题：
 
 | 规则 | 拦的是什么 | 为什么编译器不报 |
 |---|---|---|
@@ -314,6 +325,8 @@ PB6/PB7 要 `AF_OD`、ADC 脚要 `ANALOG`。不配这些，**代码能编过但�
 | `TICK_CONFLICT` | HAL/FreeRTOS 工程里再调 `SysTick_Config()` | 编译通过，时基被打断 |
 | `PRINTF_NO_REDIRECT` | 用了 `printf` 却没有 `fputc` 重定向 | Keil 不勾 MicroLIB 就是一片空白 |
 | `PIN_MULTI_INIT` | 同一引脚在两个文件里各初始化一次 | 两个都编译通过，后者覆盖前者 |
+| `ISR_BLOCKING` | 中断里调用 `HAL_Delay` / `printf` / 忙等 | 编译通过，中断里卡死 |
+| `CLK_NOT_ENABLED` | 用了 TIM/USART/ADC/SPI/I2C/GPIO，但整份工程没有对应的 `__HAL_RCC_x_CLK_ENABLE()` | 编译、链接、烧录全过；HAL 卡在等待或寄存器写不进——**真机闭环第一次烧录失败就是这个**（缺 `__HAL_RCC_TIM2_CLK_ENABLE`）|
 
 ```bash
 python scripts/lint_csrc.py Core/Src/main.c Core/Src/gpio.c --family f1
@@ -324,6 +337,7 @@ python scripts/lint_csrc.py --dir Core/Src --json
 
 - 没有该家族向量表（F4/L0/G0 暂缺）时，向量名这条**跳过并明确说明**，不按空集合比对——
   缺数据默认"不确定"，不是"报错"（与 `checks.py` 的 `has_map` 同一原则）。
+- `CLK_NOT_ENABLED` 只在**整份工程**都没有该外设的 `__HAL_RCC_x_CLK_ENABLE()` 时才报：CubeMX 常把 enable 写在 `stm32f1xx_hal_msp.c` 另一个文件里，单文件看会误报。
 - `printf` 的重定向常在另一个文件（`usart.c` 的 `fputc`），所以单文件检查会报、
   **全工程一起检查就不报**；这条只在 `lint_files()` 里做。
 
@@ -1644,11 +1658,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-352 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+356 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 352 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 356 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商
@@ -1729,7 +1743,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（352 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（356 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
 - [ ] 演示视频

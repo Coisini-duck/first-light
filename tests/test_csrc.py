@@ -285,3 +285,63 @@ def test_own_lab_code_has_no_false_positive(fname):
         pytest.skip("实验源码不在本机")
     findings = [x for x in lint_files([p], family="f1") if x.level == "error"]
     assert not findings, f"{fname} 被误判：{[str(x) for x in findings]}"
+
+
+# ── ⑥ 外设时钟没使能（整份工程里都没有 __HAL_RCC_x_CLK_ENABLE）──
+CLK_NO_UART = '''
+UART_HandleTypeDef huart1;
+static void MX_USART1_UART_Init(void)
+{
+  huart1.Instance = USART1;
+  if (HAL_UART_Init(&huart1) != HAL_OK) { Error_Handler(); }
+}
+'''
+CLK_WITH_UART = '''
+UART_HandleTypeDef huart1;
+static void MX_USART1_UART_Init(void)
+{
+  __HAL_RCC_USART1_CLK_ENABLE();
+  huart1.Instance = USART1;
+  if (HAL_UART_Init(&huart1) != HAL_OK) { Error_Handler(); }
+}
+'''
+
+
+def _write(tmp_path, name, text):
+    p = tmp_path / name
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def test_clk_missing_is_flagged(tmp_path):
+    p = _write(tmp_path, "usart.c", CLK_NO_UART)
+    f = lint_files([p], family="f1")
+    assert "CLK_NOT_ENABLED" in _codes(f)
+    assert any("USART1_CLK_ENABLE" in x.message for x in f if x.code == "CLK_NOT_ENABLED")
+
+
+def test_clk_present_is_not_flagged(tmp_path):
+    p = _write(tmp_path, "usart.c", CLK_WITH_UART)
+    assert "CLK_NOT_ENABLED" not in _codes(lint_files([p], family="f1"))
+
+
+def test_clk_enabled_in_another_file_is_not_flagged(tmp_path):
+    """CubeMX 的 msp.c 会把时钟使能写在别的文件——整份工程里有就不报。"""
+    a = _write(tmp_path, "usart.c", CLK_NO_UART)
+    b = _write(tmp_path, "stm32f1xx_hal_msp.c",
+               "void HAL_UART_MspInit(UART_HandleTypeDef *h) { __HAL_RCC_USART1_CLK_ENABLE(); }\n")
+    assert "CLK_NOT_ENABLED" not in _codes(lint_files([a, b], family="f1"))
+
+
+def test_clk_gpio_without_port_clock_is_flagged(tmp_path):
+    src = """
+void MX_GPIO_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  GPIO_InitStruct.Pin = GPIO_PIN_5;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+}
+"""
+    p = _write(tmp_path, "gpio.c", src)
+    f = lint_files([p], family="f1")
+    assert any(x.code == "CLK_NOT_ENABLED" and "GPIOA" in x.message for x in f)
