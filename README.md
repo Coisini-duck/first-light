@@ -955,6 +955,14 @@ python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
 | `bench` | 跑陷阱题基线（26 条）| 默认只跑规则（零成本）；跑模型需 `confirm_cost=true` |
 | `verify` | 烧录 + 九项验收 | **需要 `confirm_board=true`** |
 
+### 修复验收：`verify_fix`（告警归零 ≠ 修好了）
+
+```bash
+python scripts/verify_fix.py --before <修前> --after <修后>     # 退出码 0 仅 PASS
+```
+
+把修前/修后两棵树各跑一遍 7 条规则，给 `resolved / remaining / new`；另抓三种假修复——**删函数**、**删文件/代码骤减**、**塞抑制注释**（`// csrc-ignore`、`#if 0`）。四档：`PASS / REMAINING / NEW / SUSPECT`。详见 [`docs/verify_fix.md`](docs/verify_fix.md)。
+
 ### 上板类工具的人工闸门
 
 `verify` 没有 `confirm_board` 时直接拒绝：
