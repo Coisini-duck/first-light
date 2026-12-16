@@ -2,6 +2,11 @@
 
 ## 未发布（2026-12-16）
 
+- **F401CC 引脚表**（由 STM32CubeMX 6.18.1 MCU db 自动生成，`scripts/gen_pinmap_from_cubemx.py` → `mcu/f401cc.py`）：名实核对/封装校验对 F401 生效（不再 PIN_DATA_MISSING）；`tests/test_states.py` 的缺表用例改用 F401RE。+7 测试
+- **多页原理图实测**：`load_pins_json` 对同一 (位号,引脚,引脚名,网络) 的重复行去重（`tests/fixtures/multipage_pins.json` + 4 测试）；真冲突不去重
+- **假修复演示** `scripts/demo_fake_fix.py`（五档：PASS/SUSPECT/SUSPECT/NEW/REMAINING）+ 1 测试
+- 375 passed
+
 - **`verify_fix`（修复前后语义 Diff）**：`scripts/verify_fix.py --before <旧> --after <新>` 对两棵源码树各跑一遍 csrc，按 (规则码, 目标) 给 `resolved / remaining / new`；专抓三种假修复（删函数 / 删文件或代码骤减 / 新增抑制注释）→ `PASS / REMAINING / NEW / SUSPECT`，退出码仅 PASS 为 0。**告警归零 ≠ 修好了**。+7 测试 → **363 passed**
 - **`docs/JUDGES_GUIDE.md`**：3 分钟评委导览（30 秒看懂 / 三条离线命令 + 预期输出 / 结果对照 / 7 规则 / 真机证据 / 边界），README 与 REVIEW 首屏已挂链接
 - README：补「通道如实披露」（7 家均为官方 base_url 直连，无代理）

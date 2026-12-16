@@ -38,8 +38,8 @@ def test_states_counts_by_level():
 
 
 def test_missing_pin_map_is_unknown_not_warn():
-    """F401 现在没有引脚功能表：必须报 UNKNOWN（没查得了），不是 RISK。"""
-    fs = check(_prj(Pin("U1", "1", semantic_name="PA9", net="UART1_TX")), "STM32F401CC")
+    """没有引脚功能表的型号（2026-12-16 起 F401CC 已有表，改用 F401RE）：必须报 UNKNOWN，不是 RISK。"""
+    fs = check(_prj(Pin("U1", "1", semantic_name="PA9", net="UART1_TX")), "STM32F401RE")
     hit = [f for f in fs if f.code == "PIN_DATA_MISSING"]
     assert hit, "缺功能表必须有一条 PIN_DATA_MISSING"
     assert hit[0].level == "unknown"
@@ -47,7 +47,7 @@ def test_missing_pin_map_is_unknown_not_warn():
 
 
 def test_summarise_prints_three_states_and_warns_about_unknown():
-    fs = check(_prj(Pin("U1", "1", semantic_name="PA9", net="UART1_TX")), "STM32F401CC")
+    fs = check(_prj(Pin("U1", "1", semantic_name="PA9", net="UART1_TX")), "STM32F401RE")
     text = summarise(fs)
     assert "UNKNOWN" in text and "FAIL" in text and "RISK" in text
     assert "无 FAIL 不等于通过" in text

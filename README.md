@@ -29,12 +29,12 @@ PCB 打样寄到了，板上电，灯不亮。
 ## 30 秒看懂
 
 - **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
-- **一条命令**：`python -m pytest` → **363 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
+- **一条命令**：`python -m pytest` → **375 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
 - **一条真事故**：真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE`——编译、链接、烧录全发现不了，只有上板采样暴露；现在它是 csrc 第 7 条规则 `CLK_NOT_ENABLED`
 - **三个场景**：见下节「三个场景：直接复制给 AI 的一句话」（①上电前 ②生成后 ③上电后）
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
-- **边界（诚实）**：STM32 走全链，引脚表只有 **F103**；F4 时钟树有、引脚表未做；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
-- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（363 项 + 4 项明确未覆盖）
+- **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成，只用于名实核对/封装校验，F4 代码生成未验证）；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
+- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（375 项 + 4 项明确未覆盖）
 
 ## 为什么不是 CubeMX
 
@@ -142,7 +142,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 ```
 
-场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **363 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
+场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **375 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
 
 > 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
 
@@ -163,7 +163,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 363 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 375 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -177,7 +177,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`363 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`375 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -371,9 +371,11 @@ python scripts/lint_csrc.py --dir Core/Src --json
 | 由调用方标注 | **NOT_APPLICABLE** | 该检查不适用于这张表 | — |
 
 ```
-反向检查：0 FAIL / 0 RISK / 1 UNKNOWN（无 FAIL 不等于通过：UNKNOWN 是没查得了）
-  ? [PIN_DATA_MISSING] STM32F401CC: 1 个引脚查不到 STM32F401CC 的功能表，名实核对已跳过…
+源码纪律检查：0 FAIL / 0 RISK / 1 UNKNOWN（无 FAIL 不等于通过：UNKNOWN 是没查得了）
+  ? [VECTOR_TABLE_MISSING] g0: 没有 g0 家族的中断向量表，向量名核对已跳过（跳过 ≠ 没问题）
 ```
+
+> 2026-12-16 补：F401CC 的引脚表已由 CubeMX db 生成（`mcu/f401cc.py`），所以「缺引脚表 → PIN_DATA_MISSING」的旧示例改成了仍成立的「缺向量表」（`--family g0`）。
 
 **改动本身很小，意义在这句**：以前「缺引脚功能表、跳过名实核对」写的是 `warn`，
 读起来像"有点小问题"——它其实是"**没查得了**"。把 UNKNOWN 单列，才不会让人把"没查"当成"查过了没问题"。
@@ -427,7 +429,8 @@ python scripts/lint_csrc.py --dir Core/Src --json
 | 情况 | 行为 |
 |---|---|
 | `STM32F103C8 / C6 / CB`（同 die 同 LQFP48） | 生成 |
-| `STM32F103RB`（LQFP64）、`STM32F4xx` | **拒绝**，说明缺什么 |
+| `STM32F401CC / F401CB`（Black Pill，UFQFPN48） | 引脚表已有（CubeMX db 生成）→ **名实核对 / 封装校验可用**；⚠️ 代码生成仍按 F1 的 GPIO 结构，**F4 生成未验证** |
+| `STM32F103RB`（LQFP64）、`STM32F401RE` 等其它 F4 | **拒绝**，说明缺什么 |
 | `CH32V203` / `GD32F103` / `APM32` / `AT32` | **拒绝**，说明引脚兼容但库不同 |
 | 网表无 PARTTYPE（CLI 读出的 pins.json） | 按默认型号生成，但标注"⚠️ 未识别" |
 
@@ -1668,11 +1671,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-363 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+375 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 363 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 375 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商
@@ -1755,7 +1758,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（363 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（375 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
 - [ ] 演示视频

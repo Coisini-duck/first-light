@@ -1,0 +1,8 @@
+[
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "10", "name": "PA0", "net": "ADC_IN"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "12", "name": "PA9", "net": "USART1_TX"},
+  {"sheet": "Schematic1/P1", "ref": "U1", "pin": "2", "name": "PC13", "net": "LED"},
+  {"sheet": "Schematic1/P2", "ref": "U1", "pin": "2", "name": "PC13", "net": "LED"},
+  {"sheet": "Schematic1/P2", "ref": "U1", "pin": "11", "name": "PA1", "net": "KEY"},
+  {"sheet": "Schematic1/P2", "ref": "J1", "pin": "1", "name": "VCC", "net": "3V3"}
+]

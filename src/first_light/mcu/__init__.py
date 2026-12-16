@@ -60,8 +60,11 @@ _STM32F103C8: Dict[PortPin, List[str]] = {
     ("B", 11): ["USART3_RX", "I2C2_SDA"],
 }
 
+from .f401cc import PIN_FUNCS as _F401CC_PIN_FUNCS, PACKAGE_PORTS as _F401CC_PACKAGE  # 自动生成（CubeMX db）
+
 PINOUTS: Dict[str, Dict[PortPin, List[str]]] = {
     "STM32F103C8": _STM32F103C8,
+    "STM32F401CC": _F401CC_PIN_FUNCS,
 }
 
 # ── 封装：LQFP48 实际引出的端口引脚 ────────────────────────────────────
@@ -71,6 +74,7 @@ PACKAGE_PORTS: Dict[str, Dict[str, set]] = {
         "B": set(range(16)),                       # PB0-PB15
         "C": {13, 14, 15},                         # 只有 PC13-PC15
     },
+    "STM32F401CC": _F401CC_PACKAGE,             # UFQFPN48：PA0-15 / PB0-10,12-15 / PC13-15 / PH0-1
 }
 
 # ── 型号别名：同 die、同封装、同引脚表 ─────────────────────────────────
@@ -87,6 +91,11 @@ _alias("STM32F103C8",
        # C6/CB 与 C8 同为 LQFP48 低密度器件，引脚表一致，只是 Flash 大小不同
        "stm32f103c6", "stm32f103c6t6", "stm32f103cb", "stm32f103cbt6", "stm32f103cbtx")
 
+# F401C(B-C)Ux 同一颗 die（UFQFPN48）：CB=128K / CC=256K，引脚表一致
+_alias("STM32F401CC",
+       "stm32f401cc", "stm32f401ccu6", "stm32f401ccu6tr",
+       "stm32f401cb", "stm32f401cbu6")
+
 # ── 容量：同 die 不同型号，Flash/RAM 不一样 ────────────────────────────
 # 别名会把 C6/CB 都归一到 C8 的引脚表，但**不能连容量一起归一**：
 # 给 C6 生成 64K 的链接脚本，会编译通过、烧进去跑不起来。
@@ -95,6 +104,7 @@ MEMORY_KB: Dict[str, Tuple[int, int]] = {
     "STM32F103C8": (64, 20),
     "STM32F103CB": (128, 20),
     # 其他家族：容量按型号后缀，别跟 F1 混
+    "STM32F401CB": (128, 64),     # 同 die，Flash 128K
     "STM32F401CC": (256, 64),     # Black Pill，xC 版
     "STM32F401RE": (512, 96),     # Nucleo-64，xE 版
     "STM32G030F6": (32, 8),       # 20 脚小封装
@@ -126,8 +136,11 @@ _UNSUPPORTED_PATTERNS: List[Tuple["re.Pattern[str]", str]] = [
      "LQFP64 封装（PA-PD），本工具目前只收录 LQFP48 的引脚表；补表才能生成，不猜"),
     (re.compile(r"^STM32F10[3-9]V", re.I),
      "LQFP100 封装（PA-PE），引脚表未收录"),
+    (re.compile(r"^STM32F4", re.I),
+     "F4 目前只收录 STM32F401CC（Black Pill / UFQFPN48）的引脚表（由 CubeMX db 生成）；"
+     "F401RE / F407 / F411 等需补表——不猜"),
     (re.compile(r"^STM32F[2-9]", re.I),
-     "STM32F2 以上系列的 GPIO 初始化结构体与 F1 不同（多 Alternate 字段），需单独后端"),
+     "STM32F2 以上系列（非 F4）的 GPIO 初始化结构体与 F1 不同（多 Alternate 字段），需单独后端"),
     (re.compile(r"^CH32V", re.I),
      "CH32V203 是 RISC-V 内核，引脚名与 STM32F103 相同但指令集与固件库完全不同；"
      "生成 STM32 HAL 代码能编过，却烧不进、跑不对"),

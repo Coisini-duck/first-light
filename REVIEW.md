@@ -12,13 +12,13 @@
 | 文件 | 看什么 |
 |---|---|
 | [README 第一屏「30 秒看懂」](README.md#30-秒看懂) | 是什么 / 一条命令 / 一条真事故 / 边界 |
-| [`docs/testcases.md`](docs/testcases.md) | 验收表：363 项自动化 + **4 项明确未覆盖**（诚实标注）|
+| [`docs/testcases.md`](docs/testcases.md) | 验收表：375 项自动化 + **4 项明确未覆盖**（诚实标注）|
 | [`docs/evidence.html`](docs/evidence.html) | 证据页（真机闭环记录、计分卡）|
 
 ## 3. 三条命令（都不联网、不需要 EDA 客户端）
 
 ```bash
-python -m pytest                       # 363 passed
+python -m pytest                       # 375 passed
 python scripts/demo_f103_diag.py       # 引脚表 → 识别 → 生成代码（样本 samples/f103_diag/pins.json）
 python -m pytest tests/test_csrc.py -v  # 7 条源码纪律规则的回归测试（该报的报、不该报的不报；接生成物时是 lint_csrc.py --dir <生成目录>）
 python scripts/verify_fix.py --before <修前> --after <修后>   # 修复验收：resolved/remaining/new + 假修复三信号
@@ -34,7 +34,7 @@ python scripts/verify_fix.py --before <修前> --after <修后>   # 修复验收
 
 ## 5. 边界（写死，别信“全都能”）
 
-1. 引脚表只有 **STM32F103**；F4 时钟树有、引脚表未做；G0 未开始
+1. 引脚表：**STM32F103C8 + STM32F401CC**（F4 表由 CubeMX db 生成，仅用于名实核对/封装校验，F4 代码生成未验证）；其它 F4 / G0 未做
 2. **ESP-IDF** 只到「生成 + 桩编译」；真 `idf.py build` 被 GitHub 子模块网络卡住（未验）
 3. 多页原理图 / 多板工程**未实测**（单页样本）
 4. 非 STM32 家族（GD32/CH32…）**按设计拒绝**（`samples/555_badge` 是 CH32V203 → guard 拦截）

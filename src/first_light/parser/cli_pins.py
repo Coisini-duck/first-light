@@ -77,12 +77,21 @@ def load_pins_json(path: str) -> Project:
 
     pins: List[Pin] = []
     seen_parts: Dict[str, dict] = {}
+    seen_rows: set = set()
     for row in _flatten_pins(raw):
         ref = str(row.get("ref", "")).strip()
         num = str(row.get("pin", "")).strip()
         if not ref or not num:
             continue
         net = (row.get("net") or "").strip() or None
+        name = (row.get("name") or "").strip() or None
+        # 多页原理图：同一个 (位号, 引脚, 引脚名, 网络) 在两张页里各出现一次（例如
+        # 多部件符号/模板复制）→ 去重，否则下游 finds/引脚计数会翻倍。
+        # 只去**完全相同**的行：同名脚不同网络（真冲突）保留两条，交给 checks 去报。
+        key = (ref, num, name, net)
+        if key in seen_rows:
+            continue
+        seen_rows.add(key)
         pins.append(Pin(
             designator=ref,
             number=num,

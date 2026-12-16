@@ -19,7 +19,7 @@
 ## 2. 3 分钟离线体验（三条命令，原样复制）
 
 ```bash
-python -m pytest                        # ① 363 passed in ~2s
+python -m pytest                        # ① 375 passed in ~2s
 python scripts/demo_f103_diag.py        # ② 引脚表 → 识别外设 → 生成代码
 python scripts/lint_csrc.py --dir <生成目录>   # ③ 7 条源码纪律规则
 ```
@@ -28,7 +28,7 @@ python scripts/lint_csrc.py --dir <生成目录>   # ③ 7 条源码纪律规则
 
 | 命令 | 应该看到 |
 |---|---|
-| `python -m pytest` | `363 passed`，退出码 0，**0 failed** |
+| `python -m pytest` | `375 passed`，退出码 0，**0 failed** |
 | `python scripts/demo_f103_diag.py` | 识别出 `USART1 / I2C1 / TIM2 / ADC1`，产出 `MX_GPIO_Init` 等初始化函数；末尾一行 `未识别 3 个引脚（未生成初始化）：PC13, VSS, VDD`（如实说不认识，不硬猜）|
 | `python scripts/lint_csrc.py --dir …` | `0 FAIL`；若有问题按 `[规则码] 文件: 行为` 给出定位 |
 
@@ -40,7 +40,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 
 它回答「告警归零之后，到底是不是修好了」：按 `(规则码, 目标)` 对齐，给出
 `resolved / remaining / new`；并且专门抓三种**假修复**——删掉出问题的函数、删文件/删代码、
-塞抑制注释（`// csrc-ignore`、`#if 0`）。结论四档：`PASS / REMAINING / NEW / SUSPECT`（退出码 0 仅 `PASS`）。
+塞抑制注释（`// csrc-ignore`、`#if 0`）。结论四档：`PASS / REMAINING / NEW / SUSPECT`（退出码 0 仅 `PASS`）。五档现场演示：`python scripts/demo_fake_fix.py`。
 
 ## 3. 结果对照表
 
@@ -68,7 +68,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 
 | 证据 | 数字 | 在哪 |
 |---|---|---|
-| 自动化测试 | **363 passed**（不联网；CI 绿）| `docs/testcases.md` |
+| 自动化测试 | **375 passed**（不联网；CI 绿）| `docs/testcases.md` |
 | 真机闭环 | 生成代码替换手写固件 **5/5 通过**；第一次烧录失败（采样全 0，根因缺 TIM2 时钟使能）| `docs/验收_生成代码上岗_20261208.md` |
 | 编译 | `arm-none-eabi-gcc 13.2.1 -Wall -Wextra` **零告警** | README「编译验证」|
 | 多模型 | 7 家厂商 T1（4 脚判模式）**4/4**；每家有落盘记录（含 `model_version` / `version_source` / `command` / `expected`）| `docs/verified/*.json` |
@@ -77,7 +77,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 ## 6. 验收索引
 
 - `REVIEW.md` — 5 分钟导览（本页的加长版）
-- `docs/testcases.md` — 逐条验收表（363 项 + **4 项明确未覆盖**）
+- `docs/testcases.md` — 逐条验收表（375 项 + **4 项明确未覆盖**）
 - `docs/验收_生成代码上岗_20261208.md` — 真机验收记录（含失败那次的根因）
 - `docs/evidence.html` — 证据页（真机闭环、计分卡）
 - `docs/verified/*.json` — 厂商实测记录
@@ -85,8 +85,8 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 
 ## 7. 真实限制（写死，别信「全都能」）
 
-1. 引脚表只有 **STM32F103**（中密度）；F4 时钟树有、引脚表未做；G0 未开始。
+1. 引脚表：**STM32F103C8 + STM32F401CC**（F4 表由 CubeMX 6.18.1 的 MCU db 自动生成，只用于名实核对/封装校验；F4 代码生成未验证）；其它 F4 / G0 未做。
 2. **ESP-IDF** 只到「生成 + 桩编译」；真 `idf.py build` 被子模块网络卡住（**未验**）。
-3. 多页原理图、多板工程**未实测**（单页样本）。
+3. 多页原理图：**合成多页表**已实测（合并 / 重复行去重 / 两页都进代码 / 真冲突不吞，`tests/test_multipage.py`）；**真实多页 `.eprj3` 未验**；多板工程（位号重名）不支持。
 4. 非 STM32 家族（GD32 / CH32 …）**按设计拒绝**（`samples/555_badge` 是 CH32V203，被 guard 拦下）。
 5. 「校验位/时序」这类上板后的行为不在静态检查范围——要靠 `verify_all` 上板采样（无板即跳过）。
