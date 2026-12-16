@@ -1,5 +1,11 @@
 # Changelog
 
+## 未发布（2026-12-16）
+
+- **`verify_fix`（修复前后语义 Diff）**：`scripts/verify_fix.py --before <旧> --after <新>` 对两棵源码树各跑一遍 csrc，按 (规则码, 目标) 给 `resolved / remaining / new`；专抓三种假修复（删函数 / 删文件或代码骤减 / 新增抑制注释）→ `PASS / REMAINING / NEW / SUSPECT`，退出码仅 PASS 为 0。**告警归零 ≠ 修好了**。+7 测试 → **363 passed**
+- **`docs/JUDGES_GUIDE.md`**：3 分钟评委导览（30 秒看懂 / 三条离线命令 + 预期输出 / 结果对照 / 7 规则 / 真机证据 / 边界），README 与 REVIEW 首屏已挂链接
+- README：补「通道如实披露」（7 家均为官方 base_url 直连，无代理）
+
 ## 未发布（main）
 
 - **csrc 第 7 条规则 `CLK_NOT_ENABLED`**：用了外设但整份工程没有 `__HAL_RCC_x_CLK_ENABLE()` → FAIL（真机闭环第一次烧录失败就是缺 `__HAL_RCC_TIM2_CLK_ENABLE`）；整份工程里有 enable 就不报（CubeMX 写在 msp.c 也算）。+4 测试 → 356 passed

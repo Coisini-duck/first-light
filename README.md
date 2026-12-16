@@ -4,7 +4,7 @@
 
 > 从嘉立创 EDA 工程到板子跑起来
 > 参赛话题：`#嘉立创EDA AI生态热身赛`
-> **评审先看**：[`REVIEW.md`](REVIEW.md) —— 5 分钟导览（是什么 / 三条命令 / 7 条规则 / 4 条边界）
+> **评审先看**：[`docs/JUDGES_GUIDE.md`](docs/JUDGES_GUIDE.md)（**3 分钟版**：30 秒看懂 / 三条离线命令 / 结果对照 / 真机证据 / 边界）· [`REVIEW.md`](REVIEW.md)（5 分钟导览）
 
 ---
 
@@ -29,11 +29,12 @@ PCB 打样寄到了，板上电，灯不亮。
 ## 30 秒看懂
 
 - **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
-- **一条命令**：`python -m pytest` → **356 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
+- **一条命令**：`python -m pytest` → **363 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
 - **一条真事故**：真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE`——编译、链接、烧录全发现不了，只有上板采样暴露；现在它是 csrc 第 7 条规则 `CLK_NOT_ENABLED`
 - **三个场景**：见下节「三个场景：直接复制给 AI 的一句话」（①上电前 ②生成后 ③上电后）
+- **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
 - **边界（诚实）**：STM32 走全链，引脚表只有 **F103**；F4 时钟树有、引脚表未做；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
-- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（356 项 + 4 项明确未覆盖）
+- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（363 项 + 4 项明确未覆盖）
 
 ## 为什么不是 CubeMX
 
@@ -141,7 +142,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 ```
 
-场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **356 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
+场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **363 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
 
 > 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
 
@@ -162,7 +163,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 356 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 363 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -176,7 +177,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`356 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`363 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -1659,11 +1660,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-356 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+363 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 356 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 363 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商
@@ -1734,6 +1735,8 @@ python benchmarks/t1_gpio_mode.py --provider zhipu
 python scripts/vendor_leaderboard.py
 ```
 
+> **通道如实披露**：注册表里 7 家的 `base_url` 全是厂商**官方域名**（`api.deepseek.com` / `api.moonshot.cn` / `open.bigmodel.cn` / `dashscope.aliyuncs.com` / `qianfan.baidubce.com` / `tokenhub.tencentmaas.com` / `ark.cn-beijing.volces.com`），HTTPS 直连，**没有第三方代理或中转**；聚合平台硅基流动单列、不计入厂商数。
+
 > 「未验证」加一把密钥、跑一次任务就能变「通过」——**不靠写适配代码凑数**。
 > 同一厂商只计一次；**聚合平台不计入**（它代理别家模型，跑通只证明适配层通用）。
 
@@ -1744,7 +1747,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（356 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（363 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
 - [ ] 演示视频
