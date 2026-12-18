@@ -9,7 +9,7 @@ lceda-pro open --path <工程>.eprj3 --headless true        # → sessionId
 lceda-pro invoke --session <id> --code-file scripts/read-pins.js
 ```
 
-源工程：`Desktop\555_blinky\samples\badge4\prompt-badge-4layer.eprj3`
+源工程：`workspace\嘉立创赛\555_blinky\samples\badge4\prompt-badge-4layer.eprj3`
 （四层板，带 USB、CH340、STM32F103 主控、若干外围）
 
 ## 读到什么

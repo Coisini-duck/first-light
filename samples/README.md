@@ -9,7 +9,7 @@
 
 ## 本地取材
 
-评测用的官方四层板样本放在本地 `Desktop\555_blinky\samples\`，已排除在 `.gitignore` 之外。
+评测用的官方四层板样本放在本地 `workspace\嘉立创赛\555_blinky\samples\`（通过 `.gitignore` 排除，不入库）。
 
 ## 可入库的内容
 
