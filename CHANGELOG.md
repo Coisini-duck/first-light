@@ -13,6 +13,7 @@
 | 反事实 | 去掉 NVIC+ISR 的 `main.c` → `UART_IRQ_NOT_ENABLED`（+ 单文件 CLK）；原版 4 文件 → **0 FAIL / 1 RISK（gpio.c 不存在）** |
 | 自动化测试 | `python -m pytest` → **395 passed in 2.41s** |
 | 不误报 | 有 `USART1_IRQHandler` ✓ 有 `HAL_NVIC_EnableIRQ`（另一文件）✓ 纯轮询 ✓ huart1 有、huart2 没 → 只报 USART2 ✓ |
+| CI | GitHub Actions `CI` → **success**（`40a8fce`，12-20；bench_traps 26/26 · negative 3/3 · regress 6/6 · MCP 6/6）|
 
 
 ## 未发布（2026-12-20）— 真实多页 .eprj3 实测（read-pins.js 三坑）
