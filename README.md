@@ -463,6 +463,8 @@ $ python scripts/emit_project.py --pins samples/555_badge/badge4.net --sdk ...
 
 硬件：蓝板 STM32F103C8T6 + ST-Link V2 + CH340（PA9/PA10，115200 8N1）。
 
+**2026-12-20 复验（`verify_all.py --port COM7`，真板，退出码 0）→ 计分卡 9/9**：生成工程 ✓ · 编译 0 告警 ✓ · 烧录 Verification OK（Checksum 0x0061CE56）✓ · 上电横幅 ✓ · PWM/ADC 自测 **999Hz/51%（误差 0.10% / 1 点，sysclk=72MHz）** ✓ · USART 回环 ✓ · 波形 512 点（1–4095）✓ · I2C 扫描 `I2C:END:0:112` ✓ · 4096 字节压测（计数 4098 / 溢出 0）✓。
+
 ### 这一步挖出一个"编译器永远发现不了"的 bug
 
 第一次烧录后串口**只收到 1 个 0x00 字节**。用已知能工作的固件（听诊器 v4）做对照，
