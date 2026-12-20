@@ -13,6 +13,7 @@
 | 自动化测试 | `python -m pytest` → **386 passed in 2.10s**（离线，不需要 EDA 客户端 / API Key）|
 | revdiff 样例 | `samples/f103_diag` → `f103_diag_revb`：**6 moved / 0 added / 0 removed**，退出码 1 |
 | rev B 重生成 | `out/revb_init.c` 5,079 B：USART2 / I2C2 / TIM1 / ADC1，无重复函数 |
+| CI | GitHub Actions `CI` → **success**（`9559fc6`，2026-12-20）|
 | 边界 | 按网络比（非脚号）；N.C. 不比；不解析 .eprj3 本身（输入是 pins.json）|
 
 
