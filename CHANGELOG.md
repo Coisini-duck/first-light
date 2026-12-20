@@ -11,6 +11,20 @@
 - **`docs/JUDGES_GUIDE.md`**：3 分钟评委导览（30 秒看懂 / 三条离线命令 + 预期输出 / 结果对照 / 7 规则 / 真机证据 / 边界），README 与 REVIEW 首屏已挂链接
 - README：补「通道如实披露」（7 家均为官方 base_url 直连，无代理）
 
+## 未发布（2026-12-20）— 验证表
+
+> 自 2026-12-20 起：**每个版本下面必须带这张表**（数字都要能当场复现）。
+> 写法参考 EasyEdaTool（cc38324/PcbCliTool）的 CHANGELOG——每个版本附多平台测试数 + Demo 结果。
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **375 passed in 1.50s**（离线，不需要 EDA 客户端 / API Key）|
+| CI | GitHub Actions `CI` → **success**（`9540d1a`，2026-12-18）|
+| 编译 | `arm-none-eabi-gcc 13.2.1 -Wall -Wextra` → **0 告警** |
+| 真机 | 生成代码替换手写固件 **5/5 通过**（`docs/验收_生成代码上岗_20261208.md`）|
+| 多模型 | 7 家厂商 T1（4 脚判模式）**4/4**（`docs/verified/*.json`）|
+| 假修复演示 | `scripts/demo_fake_fix.py` 五档全出（PASS / SUSPECT×2 / NEW / REMAINING）|
+
 ## 未发布（main）
 
 - **csrc 第 7 条规则 `CLK_NOT_ENABLED`**：用了外设但整份工程没有 `__HAL_RCC_x_CLK_ENABLE()` → FAIL（真机闭环第一次烧录失败就是缺 `__HAL_RCC_TIM2_CLK_ENABLE`）；整份工程里有 enable 就不报（CubeMX 写在 msp.c 也算）。+4 测试 → 356 passed

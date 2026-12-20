@@ -44,7 +44,7 @@
 - 新增能力后必须跑全量回归，确认没有把别的样本改坏：
 
 ```bash
-PYTHONPATH=src python -m pytest tests -q     # 310 passed 是当前基线
+PYTHONPATH=src python -m pytest tests -q     # 375 passed 是当前基线
 PYTHONPATH=src python scripts/regress.py     # 4 样本，其中 1 个按设计拦截
 ```
 
@@ -54,3 +54,15 @@ PYTHONPATH=src python scripts/regress.py     # 4 样本，其中 1 个按设计�
 - 反向检查报了 `PIN_CONFLICT` 或 `NET_FUNC_MISMATCH`
 - 同一块板子上出现两个不同的 MCU 型号
 - 用户要求"先跑起来再说"但检查没通过
+
+## 七、交付门禁（提交前必过）
+
+详见 [`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md)。四条硬规则：
+
+1. `python -m pytest` 必须全绿（当前基线 **375 passed**，0 failed）。
+2. **改了东西就更新 CHANGELOG**，并在该版本下补「验证表」一行（数字来自本次实测，不是抄旧表）。
+3. 修 bug 必须过 `scripts/verify_fix.py` 的 `PASS`；删函数 / 删代码 / 塞抑制注释 = 假修复，不算。
+4. 没有实测的数字就写「未验证」，不许编。
+
+> 规矩来自 2026-12-20 对 EasyEdaTool（cc38324/PcbCliTool）CHANGELOG 的借鉴：它每个版本都附
+> 多平台测试数 + Demo 结果——一张表就被人信。我们照这个节奏办。

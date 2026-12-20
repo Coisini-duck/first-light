@@ -24,6 +24,8 @@ PCB 打样寄到了，板上电，灯不亮。
 > first-light 从引脚表**生成可烧录固件**并真机上板验证（**造板**）。
 > 一句话：**它查板，我们造板；它找错，我们让板子先活起来。**
 
+> **和「EDA 里画板」类工具的区别**：另一类（如闭源的 EasyEdaTool / cc38324/PcbCliTool）做的是在 EDA 里生成工程、自动布线、铺铜、DRC、出 Gerber/BOM——管的是**画板**。first-light **不画板、不布线、不导生产文件**：它接在板子打样回来之后。一句话：**它们管画，我们管活。**
+
 ---
 
 ## 30 秒看懂
@@ -35,6 +37,7 @@ PCB 打样寄到了，板上电，灯不亮。
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
 - **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成，只用于名实核对/封装校验，F4 代码生成未验证）；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
 - **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（375 项 + 4 项明确未覆盖）
+- **交付门禁**：[`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md) —— 提交前必过：`pytest` 全绿 + CHANGELOG 带验证表 + `verify_fix` 真修复（**告警归零 ≠ 修好了**）
 
 ## 为什么不是 CubeMX
 
