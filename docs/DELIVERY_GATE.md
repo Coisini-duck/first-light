@@ -7,7 +7,7 @@
 
 | # | 规则 | 怎么查 | 不过怎么办 |
 |---|---|---|---|
-| 1 | **测试全绿** | `python -m pytest` → **405 passed**（0 failed）| 不许提交 |
+| 1 | **测试全绿** | `python -m pytest` → **410 passed**（0 failed）| 不许提交 |
 | 2 | **版本带验证表** | `CHANGELOG.md` 该版本下面有「验证表」 | 补上表才能提交 |
 | 3 | **真修复** | `python scripts/verify_fix.py --before <旧> --after <新>` → **PASS** | REMAINING / NEW / SUSPECT 都不算修好 |
 | 4 | **不编数字** | 表里每个数字都能指回一条命令或一个文件 | 没实测就写「未验证」 |
@@ -15,7 +15,7 @@
 ## 复现命令（离线，不需要 EDA 客户端 / API Key）
 
 ```bash
-python -m pytest                          # 405 passed
+python -m pytest                          # 410 passed
 python scripts/demo_f103_diag.py          # 引脚表 → 识别外设 → 生成代码
 python scripts/lint_csrc.py --dir <生成目录>  # 8 条源码纪律
 python scripts/verify_fix.py --before <旧> --after <新>   # 修复前后语义 Diff

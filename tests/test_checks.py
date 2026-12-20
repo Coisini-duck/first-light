@@ -120,3 +120,40 @@ def test_summary_renders():
     text = summarise(fs)
     assert "反向检查" in text and "NET_FUNC_MISMATCH" in text
     assert summarise([]) == "反向检查：未发现问题"
+
+# ── ④ 多板工程检测（2026-12-20 加）─────────────────────────
+def test_multi_board_two_mcus_flagged():
+    """两个位号都像 MCU（各 ≥3 个端口脚）→ 判为多板工程。"""
+    fs = check(_prj(
+        Pin("U1", "1", semantic_name="PA9", net="UART1_TX"),
+        Pin("U1", "2", semantic_name="PA10", net="UART1_RX"),
+        Pin("U1", "3", semantic_name="PB6", net="I2C1_SCL"),
+        Pin("U3", "1", semantic_name="PA9", net="UART1_TX"),
+        Pin("U3", "2", semantic_name="PA10", net="UART1_RX"),
+        Pin("U3", "3", semantic_name="PB7", net="I2C1_SDA")), "STM32F103C8")
+    hit = [f for f in fs if f.code == "MULTI_BOARD"]
+    assert hit and hit[0].level == "error"
+    assert "U1" in " ".join(hit[0].evidence) and "U3" in " ".join(hit[0].evidence)
+
+
+def test_two_i2c_slaves_are_not_multi_board():
+    """单板上的 I2C 从设备（每个位号 1–2 个端口脚）不算多板 —— 陷阱 T05/T13 的教训。"""
+    fs = check(_prj(
+        Pin("U1", "1", semantic_name="PB6", net="EEPROM_SCL"),
+        Pin("U1", "2", semantic_name="PB7", net="EEPROM_SDA"),
+        Pin("U2", "3", semantic_name="PB6", net="SENSOR_SCL"),
+        Pin("U2", "4", semantic_name="PB7", net="SENSOR_SDA")), "STM32F103C8")
+    assert not [f for f in fs if f.code == "MULTI_BOARD"]
+
+
+def test_multi_board_same_slot_different_pin_names_flagged():
+    """同一位号同一脚号、两个不同引脚名 → 很可能是两块板各有一颗 U1。"""
+    fs = check(_prj(
+        Pin("U1", "10", semantic_name="PA0", net="X"),
+        Pin("U1", "10", semantic_name="PB5", net="Y")), "STM32F103C8")
+    assert any(f.code == "MULTI_BOARD" for f in fs)
+
+
+def test_single_mcu_not_flagged_as_multi_board():
+    fs = check(_prj(Pin("U1", "1", semantic_name="PA9", net="UART1_TX")), "STM32F103C8")
+    assert not [f for f in fs if f.code == "MULTI_BOARD"]

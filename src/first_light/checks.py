@@ -172,6 +172,35 @@ def check(prj, mcu_name: str = "", roles: Optional[Dict[str, str]] = None,
                 ["多从设备共总线是合法的，但地址必须互不冲突",
                  "本工具不解析器件型号，无法判断地址——需人工确认"]))
 
+    # ── ④ 多板工程（一工程两块板 / 位号重名）不支持 ────────────
+    # 引脚表只有「位号」没有「板名」：两块板都叫 U1 时，两张表会被当成同一颗拼在一起。
+    # 两种征兆：① 出现 ≥2 个「带端口脚」的位号（像两颗 MCU）；
+    #           ② 同一位号同一脚号，却有两个不同的引脚名。
+    # 单板上的 I2C 从设备也会用 PB6/PB7 这种端口名（见陷阱题 T05/T13/T21），
+    # 所以「位号有端口脚」要凑够 ≥3 个脚才算「像一颗 MCU」，否则会大面积误报。
+    _port_cnt: Dict[str, int] = {}
+    for p in getattr(prj, "pins", []):
+        if _pin_loc(getattr(p, "semantic_name", "")):
+            d = getattr(p, "designator", "") or "?"
+            _port_cnt[d] = _port_cnt.get(d, 0) + 1
+    mcu_like = sorted(d for d, n in _port_cnt.items() if n >= 3)
+    slot_names: Dict[tuple, set] = {}
+    for p in getattr(prj, "pins", []):
+        slot_names.setdefault((getattr(p, "designator", ""), getattr(p, "number", "")),
+                              set()).add(getattr(p, "semantic_name", ""))
+    clash = sorted(k for k, v in slot_names.items() if len(v) > 1)
+    if len(mcu_like) > 1 or clash:
+        ev = ["引脚表只有「位号」没有「板名」：两块板的 U1 会被拼成同一颗",
+              "请按单块板分开导出 pins.json 再跑（多板工程不支持）"]
+        if len(mcu_like) > 1:
+            ev.append(f"像 MCU 的位号 {len(mcu_like)} 个：{', '.join(mcu_like)}")
+        if clash:
+            ev.append("同一位号同一脚号却有不同引脚名："
+                      + ", ".join(f"{d}.{n}" for d, n in clash[:5]))
+        out.append(Finding(
+            "MULTI_BOARD", "error", "多板工程",
+            "一个工程里有多块板 / 重名位号 —— 不支持，引脚表会被混在一起", ev))
+
     return out
 
 

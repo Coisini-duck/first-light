@@ -44,7 +44,7 @@
 - 新增能力后必须跑全量回归，确认没有把别的样本改坏：
 
 ```bash
-PYTHONPATH=src python -m pytest tests -q     # 405 passed 是当前基线
+PYTHONPATH=src python -m pytest tests -q     # 410 passed 是当前基线
 PYTHONPATH=src python scripts/regress.py     # 4 样本，其中 1 个按设计拦截
 ```
 
@@ -59,7 +59,7 @@ PYTHONPATH=src python scripts/regress.py     # 4 样本，其中 1 个按设计�
 
 详见 [`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md)。四条硬规则：
 
-1. `python -m pytest` 必须全绿（当前基线 **405 passed**，0 failed）。
+1. `python -m pytest` 必须全绿（当前基线 **410 passed**，0 failed）。
 2. **改了东西就更新 CHANGELOG**，并在该版本下补「验证表」一行（数字来自本次实测，不是抄旧表）。
 3. 修 bug 必须过 `scripts/verify_fix.py` 的 `PASS`；删函数 / 删代码 / 塞抑制注释 = 假修复，不算。
 4. 没有实测的数字就写「未验证」，不许编。

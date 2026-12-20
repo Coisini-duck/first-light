@@ -45,6 +45,15 @@ SDK = r"E:/MCU/projects/F103_Diag"
 SDK_WSL = "/mnt/e/MCU/projects/F103_Diag"
 OUT = ROOT / "build" / "verify_all"
 
+# 家族 → SDK 目录（本地 Windows 路径 + WSL 路径）与型号
+# F4 的 SDK 是 ST 官方 STM32CubeF4（补过 Core/Startup 等骨架，见 docs/esp_idf_build_20261220.md 无关；
+# 说明在 CHANGELOG 2026-12-20「F4 代码生成适配」）。
+PROFILES = {
+    "f1": {"sdk": SDK, "sdk_wsl": SDK_WSL, "mcu": None},
+    "f4": {"sdk": r"E:/MCU/sdk/STM32CubeF4", "sdk_wsl": "/mnt/e/MCU/sdk/STM32CubeF4",
+           "mcu": "STM32F401CC"},
+}
+
 DESIGN_HZ, DESIGN_DUTY = 1000, 50
 
 
@@ -95,16 +104,19 @@ def main() -> int:
     ap.add_argument("--bytes", type=int, default=4096)
     ap.add_argument("--rx", default="irq", choices=["irq", "dma"],
                     help="接收方案：irq 逐字节中断 / dma DMA+空闲中断")
+    ap.add_argument("--mcu", default=None,
+                    help="目标型号：不给=F1（STM32F103C8）；给 STM32F401CC 走 F4 分支（SDK 换 STM32CubeF4）")
     args = ap.parse_args()
+    prof = PROFILES["f4" if (args.mcu or "").lower().startswith("stm32f4") else "f1"]
     card = Card()
 
     print("[1] 生成工程")
     import shutil
     shutil.rmtree(OUT, ignore_errors=True)
-    info = emit_project(PINS, SDK, str(OUT), roles={"PA1": "ADC1_IN1"}, selftest=True,
-                        rx_mode=args.rx,
+    info = emit_project(PINS, prof["sdk"], str(OUT), roles={"PA1": "ADC1_IN1"}, selftest=True,
+                        rx_mode=args.rx, mcu_name=prof["mcu"],
                         pwm_freq=DESIGN_HZ, pwm_duty=DESIGN_DUTY,
-                        sdk_for_makefile=SDK_WSL)
+                        sdk_for_makefile=prof["sdk_wsl"])
     card.add("生成工程", Path(OUT, "Core", "Src", "main.c").exists(),
              info["peripherals"])
 

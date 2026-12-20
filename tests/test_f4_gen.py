@@ -84,3 +84,14 @@ def test_emit_project_f4_writes_f4_files(fake_sdk_f4, tmp_path):
     assert "stm32f4xx_hal.h" in (out / "Core" / "Inc" / "main.h").read_text(encoding="utf-8")
     src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
     assert "GPIO_AF7_USART1" in src and "PLLM = 25" in src
+
+def test_f4_adc_uses_f4_fields_not_f1_macros():
+    """F4 的 ADC 初始化和 F1 不是一套：ClockPrescaler/Resolution/56CYCLES，没有 RCC_ADCPCLK2_DIV。"""
+    from first_light import codegen
+    from first_light.parser import load_pins_json
+    from first_light.pinmap import mcu_pins
+    prj = load_pins_json(str(FIXTURE_PINS))
+    code = codegen.emit_peripherals(mcu_pins(prj), mcu_name="STM32F401CC",
+                                    roles={"PA1": "ADC1_IN1"})
+    assert "ClockPrescaler" in code and "ADC_SAMPLETIME_56CYCLES" in code
+    assert "RCC_ADCPCLK2_DIV" not in code and "ADC_REGULAR_RANK_" not in code

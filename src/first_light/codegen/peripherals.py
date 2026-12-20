@@ -331,9 +331,60 @@ def emit_timers(plan: PeripheralPlan, freq: int = DEFAULT_TIM_FREQ,
     return "\n".join(L)
 
 
+def _emit_adc_f4(plan: PeripheralPlan, sample_cycles: str, trigger: Optional[str]) -> str:
+    """F4 的 ADC 初始化（和 F1 不是一套）。
+
+    F4 的差异：分频在 `ADC_CCR`（ClockPrescaler 字段，没有 RCC_PeriphCLKInitTypeDef 那条路）；
+    多填 Resolution / EOCSelection / DMAContinuousRequests；Rank 是数字（没有 ADC_REGULAR_RANK_1）；
+    采样时间宏叫 `ADC_SAMPLETIME_56CYCLES`（F1 是 55CYCLES_5）；不用 HAL_ADCEx_Calibration_Start。
+    """
+    inst = plan.adc.instance
+    idx = inst[-1]
+    st = "ADC_SAMPLETIME_56CYCLES" if "55CYCLES" in (sample_cycles or "") else sample_cycles
+    L: List[str] = []
+    L.append(f"ADC_HandleTypeDef hadc{idx};")
+    L.append("")
+    L.append(f"static void MX_{inst}_Init(void)")
+    L.append("{")
+    L.append(f"  ADC_ChannelConfTypeDef sConfig = {{0}};")
+    L.append("")
+    L.append(f"  __HAL_RCC_{inst}_CLK_ENABLE();")
+    L.append("")
+    L.append(f"  hadc{idx}.Instance = {inst};")
+    L.append(f"  hadc{idx}.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;   /* PCLK2/4 = 21 MHz（F401 ADC 上限 36 MHz） */")
+    L.append(f"  hadc{idx}.Init.Resolution = ADC_RESOLUTION_12B;")
+    L.append(f"  hadc{idx}.Init.ScanConvMode = "
+             + ("ENABLE;" if len(plan.adc.pins) > 1 else "DISABLE;"))
+    L.append(f"  hadc{idx}.Init.ContinuousConvMode = DISABLE;")
+    L.append(f"  hadc{idx}.Init.DiscontinuousConvMode = DISABLE;")
+    if trigger:
+        L.append(f"  hadc{idx}.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;")
+        L.append(f"  hadc{idx}.Init.ExternalTrigConv = ADC_EXTERNALTRIGCONV_{trigger};")
+    else:
+        L.append(f"  hadc{idx}.Init.ExternalTrigConv = ADC_SOFTWARE_START;")
+    L.append(f"  hadc{idx}.Init.DataAlign = ADC_DATAALIGN_RIGHT;")
+    L.append(f"  hadc{idx}.Init.NbrOfConversion = {len(plan.adc.pins)};")
+    L.append(f"  hadc{idx}.Init.DMAContinuousRequests = DISABLE;")
+    L.append(f"  hadc{idx}.Init.EOCSelection = ADC_EOC_SINGLE_CONV;")
+    L.append(f"  if (HAL_ADC_Init(&hadc{idx}) != HAL_OK) {{ Error_Handler(); }}")
+    L.append("")
+    for rank, pin in enumerate(plan.adc.pins, start=1):
+        port, num = parse_port_pin(pin.semantic_name)
+        ch = _adc_channel_of(pin, port, num)
+        L.append(f"  /* rank {rank} ← {pin.semantic_name}（ADC_IN{ch}） */")
+        L.append(f"  sConfig.Channel = ADC_CHANNEL_{ch};")
+        L.append(f"  sConfig.Rank = {rank};")
+        L.append(f"  sConfig.SamplingTime = {st};")
+        L.append(f"  sConfig.Offset = 0;")
+        L.append(f"  if (HAL_ADC_ConfigChannel(&hadc{idx}, &sConfig) != HAL_OK) {{ Error_Handler(); }}")
+    L.append("}")
+    L.append("")
+    return "\n".join(L)
+
+
 def emit_adc(plan: PeripheralPlan, sample_cycles: str = "ADC_SAMPLETIME_55CYCLES_5",
              trigger: Optional[str] = None, adc_div: int = 6,
-             calibrate: bool = True) -> str:
+             calibrate: bool = True, family: str = "F1") -> str:
     """生成 ADC 初始化。
 
     Args:
@@ -345,6 +396,8 @@ def emit_adc(plan: PeripheralPlan, sample_cycles: str = "ADC_SAMPLETIME_55CYCLES
     """
     if plan.adc is None or not plan.adc.pins:
         return ""
+    if family == "F4":
+        return _emit_adc_f4(plan, sample_cycles, trigger)
     L: List[str] = []
     inst = plan.adc.instance
     idx = inst[-1]
@@ -524,7 +577,8 @@ def emit_peripherals(pins, mcu_name: str = "STM32F103C8Tx",
     ]
     for timer, hz in sorted((trigger_timers or {}).items()):
         parts.append(emit_timer_trigger(timer, hz, tim_clk_mhz=tim_clk_mhz))
-    parts.append(emit_adc(plan, trigger=adc_trigger, adc_div=adc_div, calibrate=calibrate))
+    family = "F4" if "f4" in (mcu_name or "").lower() else "F1"
+    parts.append(emit_adc(plan, trigger=adc_trigger, adc_div=adc_div, calibrate=calibrate, family=family))
 
     body = "\n".join(x for x in parts if x)
     L.append(body)
