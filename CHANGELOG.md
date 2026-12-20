@@ -1,5 +1,24 @@
 # Changelog
 
+## 未发布（2026-12-20）— 真实多页 .eprj3 实测（read-pins.js 三坑）
+
+- **新样例 `samples/two_page_f103/`**（真 `.eprj3` + `design.json` + `pins.json` + README）：P1 R1/R2 分压（`MID` 跨页端口）；P2 `U1` STM32F103C8T6（48 脚 / 13 有网络 / 其余 NC）
+- **`scripts/read-pins.js` 修 3 个真坑**（客户端 4.1.128 实测）：
+  ① 刚 open 时 `getAllSchematicPagesInfo()` 先返回 `[]`（文档还在加载）→ 轮询等图页；
+  ② `openDocument` 后 `getAll()` 抛 `DOCUMENT_NOT_ACTIVE` / 返回空 → 重试 + 轮询；
+  ③ 4.1.128 引脚对象**没有 net 字段** → 网表 `sch_Netlist.getNetlist()` 补 net，且**要等图页打开之后再调**（一上来调返回空串）
+- **新测试 `tests/test_multipage_real.py`** 4 项 → **390 passed**
+- `docs/testcases.md`：多页行改为「真实两页已验」；多板（位号重名）仍不支持
+
+| 验证 | 本次结果 |
+|---|---|
+| 实时导出 | `lceda-pro open --headless` → `invoke --code-file scripts/read-pins.js` → **52 行 / 13 有网络 / P1+P2**（4.2 s，一次调用，新起客户端）|
+| 解析 | 52 行全进；`mcu_pins` 37（48 脚减电源/晶振/NRST/BOOT0）；`MID` 跨页 2 行；`checks` 0 条 |
+| codegen | `emit_gpio_init` 含 `GPIO_PIN_13`（PC13-TAMPER-RTC）/`GPIO_PIN_0`（PA0-WKUP）/`GPIO_PIN_1`/`GPIO_PIN_9`/`GPIO_PIN_6` |
+| 自动化测试 | `python -m pytest` → **390 passed in 2.28s** |
+| 边界 | 多板工程（一位号重名两板）仍不支持 |
+
+
 ## 未发布（2026-12-20）— 改板回归 revdiff
 
 - **新增 `src/first_light/revdiff.py` + `scripts/diff_revisions.py`**：两版引脚表逐网络 Diff（`moved / added / removed`）；`moved` 或 `removed` → **DRIFT**，退出码 1 可进 CI；`old_pins()` 列「**旧固件还写着的脚**」；`--roles … --out` 按 rev B 重新生成初始化
