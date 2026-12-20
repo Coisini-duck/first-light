@@ -35,6 +35,6 @@ python scripts/verify_fix.py --before <修前> --after <修后>   # 修复验收
 ## 5. 边界（写死，别信“全都能”）
 
 1. 引脚表：**STM32F103C8 + STM32F401CC**（F4 表由 CubeMX db 生成，仅用于名实核对/封装校验，F4 代码生成未验证）；其它 F4 / G0 未做
-2. **ESP-IDF** 只到「生成 + 桩编译」；真 `idf.py build` 被 GitHub 子模块网络卡住（未验）
-3. 多页原理图 / 多板工程**未实测**（单页样本）
+2. **ESP-IDF** 生成 + 桩编译 + **真 `idf.py build` 已过**（12-20，v5.5.7 → `first_light.bin` 168,672 B）；上板未测（无 ESP32 板）
+3. 多页原理图：**真实两页 `.eprj3` 已验**（12-20，`samples/two_page_f103/` + `tests/test_multipage_real.py`）；多板工程（位号重名）**不支持**
 4. 非 STM32 家族（GD32/CH32…）**按设计拒绝**（`samples/555_badge` 是 CH32V203 → guard 拦截）

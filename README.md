@@ -39,7 +39,7 @@ PCB 打样寄到了，板上电，灯不亮。
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
 - **改板回归**：`python scripts/diff_revisions.py --a <旧 pins> --b <新 pins>` 逐网络 diff → 网络换脚/删网络判 **DRIFT**（退出码 1，可进 CI），并列出「旧固件还写着的脚」——改板后按 rev B 重新生成
 - **多页原理图**：真实两页 `.eprj3` 已验（`samples/two_page_f103/`：P1 分压 + P2 STM32F103C8T6，52 行 / 13 个网络跨页合并；`scripts/read-pins.js` 适配客户端 4.1.128）
-- **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成，只用于名实核对/封装校验，F4 代码生成未验证）；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
+- **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成，只用于名实核对/封装校验，F4 代码生成未验证）；ESP-IDF **真 `idf.py build` 已通过**（12-20，v5.5.7，first_light.bin 168 KB；上板未测）；非 STM32 按设计拒绝
 - **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（395 项 + 4 项明确未覆盖）
 - **交付门禁**：[`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md) —— 提交前必过：`pytest` 全绿 + CHANGELOG 带验证表 + `verify_fix` 真修复（**告警归零 ≠ 修好了**）
 
@@ -779,12 +779,11 @@ ESP32 用 **GPIO 矩阵**，几乎任何脚都能路由到任何外设，功能�
 |---|---|
 | 生成工程结构 | ✅ |
 | **gcc 真编译**（按 IDF 真实签名写桩头文件，`-Wall -Wextra -Werror`）| ✅ 通过 |
-| 真实 ESP-IDF 工具链编译 | ⚠️ **部分**：工具链已装（IDF v5.2.3 + xtensa-esp-elf-gcc 13.2.0），`idf.py build` 被 GitHub 子模块阻断——见下行 |
-| 完整 `idf.py build` | ❌ 未通过：IDF 的 mbedtls / mqtt / bt 子模块都在 GitHub，本机 WSL 到 GitHub 不通（`curl` 返回 `000`），克隆卡死。**没有冒充完成** |
+| 真实 ESP-IDF 工具链（`idf.py build`） | ✅ **通过**（2026-12-20，IDF **v5.5.7** / target esp32）：`first_light.bin` **168,672 B**（`0x292e0`），bootloader + partition-table 齐，app 分区余 84%。见 [`docs/esp_idf_build_20261220.md`](docs/esp_idf_build_20261220.md) |
 | 上板实测 | ⚠️ 未做（无 ESP32 开发板）|
 
-桩头文件编译能抓住「字段名写错、少传参数、类型不匹配」，抓不住 IDF 版本差异与真实链接——
-所以这一格写"未做"，不写"基本可用"。
+注：`samples/esp32_demo` 里 `GPIO6 (FLASH_CS)` 占了 SPI flash 脚 —— 生成器已标「无法启动」并跳过；
+所以「编译通过」≠「这块板子能跑」。
 
 ---
 

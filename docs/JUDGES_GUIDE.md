@@ -87,7 +87,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 ## 7. 真实限制（写死，别信「全都能」）
 
 1. 引脚表：**STM32F103C8 + STM32F401CC**（F4 表由 CubeMX 6.18.1 的 MCU db 自动生成，只用于名实核对/封装校验；F4 代码生成未验证）；其它 F4 / G0 未做。
-2. **ESP-IDF** 只到「生成 + 桩编译」；真 `idf.py build` 被子模块网络卡住（**未验**）。
-3. 多页原理图：**合成多页表**已实测（合并 / 重复行去重 / 两页都进代码 / 真冲突不吞，`tests/test_multipage.py`）；**真实多页 `.eprj3` 未验**；多板工程（位号重名）不支持。
+2. **ESP-IDF** 生成 + 桩编译 + **真 `idf.py build` 已通过**（12-20，v5.5.7 → `first_light.bin` 168 KB）；上板未测。
+3. 多页原理图：**真实两页 `.eprj3` 已验**（12-20，`samples/two_page_f103/`，52 行导出 / 37 GPIO / checks 0 条）；合成多页表 4 项保留；多板工程（位号重名）不支持。
 4. 非 STM32 家族（GD32 / CH32 …）**按设计拒绝**（`samples/555_badge` 是 CH32V203，被 guard 拦下）。
 5. 「校验位/时序」这类上板后的行为不在静态检查范围——要靠 `verify_all` 上板采样（无板即跳过）。

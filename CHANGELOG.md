@@ -1,5 +1,20 @@
 # Changelog
 
+## 未发布（2026-12-20）— ESP-IDF v5.5.7 真 `idf.py build` 跑通
+
+- **WSL 装好 ESP-IDF v5.5.7**（`~/esp/esp-idf`）：release zip 272 MB 来自 `dl.espressif.cn` + `IDF_GITHUB_ASSETS=dl.espressif.cn/github_assets ./install.sh esp32` + 清华 pypi 装 python env；`pip install ninja`（IDF env）; `export.sh` 写进 `~/.profile`（`bash -lc` 生效 → `idf.py --version` = v5.5.7）
+- `emit_esp_idf.py --pins samples/esp32_demo/pins.json --out build/esp32_real` → `idf.py set-target esp32` → `idf.py build` → **Project build complete**
+  - `first_light.bin` **168,672 B**（`0x292e0`）；app 分区 1 MB 余 **84%**；bootloader / partition-table 齐
+- 文档：README「第二个目标平台：ESP-IDF」验证表 ❌ → ✅；边界句 / REVIEW / JUDGES_GUIDE 同步；新增 `docs/esp_idf_build_20261220.md`
+- 仍是 `samples/esp32_demo` 的 `GPIO6 (FLASH_CS)` 占 SPI flash 脚（生成器已标「无法启动」并跳过）→ **编译通过 ≠ 能跑**；上板实测仍未做（无 ESP32 板）
+
+| 验证 | 本次结果 |
+|---|---|
+| idf.py build | ✅ Project build complete；first_light.bin 168,672 B；84% free |
+| 版本 | ESP-IDF v5.5.7 / target esp32 / tools 860 MB（`/root/.espressif`）|
+| 自动化测试 | 无变化（CI 里没有 IDF，这条是本地实测）|
+
+
 ## 未发布（2026-12-20）— csrc 第 8 条规则 UART_IRQ_NOT_ENABLED
 
 - **新规则 `UART_IRQ_NOT_ENABLED`**（`src/first_light/csrc.py`）：调了 `HAL_UART_*_IT(&huartN)`（Receive_IT / Transmit_IT / ReceiveToIdle_IT），但整份工程里没有 `USART{N}_IRQHandler` 或 `HAL_NVIC_EnableIRQ(USART{N}_IRQn)` → FAIL。整份工程有任一条就不报（CubeMX 分别写 it.c / msp.c）；纯轮询 `HAL_UART_Receive` 不报；注释里提到函数名不算数
