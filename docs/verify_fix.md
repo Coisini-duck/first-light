@@ -13,7 +13,7 @@ python scripts/verify_fix.py --before out/before --after out/after --json
 
 ## 它怎么做
 
-1. 对修前、修后两棵源码树**各跑一遍 `csrc.lint_files`**（7 条规则）。
+1. 对修前、修后两棵源码树**各跑一遍 `csrc.lint_files`**（8 条规则）。
 2. 按 `(规则码, 目标)` 对齐成三张表：`resolved` / `remaining` / `new`。
 3. 另外抓**三种假修复**（任一条出现 → SUSPECT）：
    - `deleted_functions`：修前有的函数在修后**不见了**（删函数=告警自然消失）
@@ -37,6 +37,6 @@ python scripts/verify_fix.py --before out/before --after out/after --json
 
 ## 边界
 
-- 只看 **csrc 的 7 条规则**产出的 finding，不评价引脚表（那是 `checks.py` 的事）。
+- 只看 **csrc 的 8 条规则**产出的 finding，不评价引脚表（那是 `checks.py` 的事）。
 - `code_lines_dropped` 是启发式（10% 阈值、且只在 `resolved>0` 时判），**大重构**会误报；此时看 `suspects` 里具体数字自己判断。
 - 不做跨文件函数体语义比较（不是 AST diff）——判断「改对了没」仍要靠修后的 lint + 上板 `verify_all`。

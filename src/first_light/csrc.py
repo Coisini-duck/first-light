@@ -355,6 +355,49 @@ def _rule_clk_not_enabled(texts: Dict[str, str], out: List[Finding]) -> None:
             ))
 
 
+_UART_IT_PATTERNS = [
+    re.compile(r"\bHAL_UART_Receive_IT\s*\(\s*&\s*huart(\d+)"),
+    re.compile(r"\bHAL_UART_Transmit_IT\s*\(\s*&\s*huart(\d+)"),
+    re.compile(r"\bHAL_UARTEx_ReceiveToIdle_IT\s*\(\s*&\s*huart(\d+)"),
+]
+
+
+def _rule_uart_irq_not_enabled(texts: Dict[str, str], out: List[Finding]) -> None:
+    """调了 `HAL_UART_*_IT(&huartN)`，但整份工程里没有 USART{N} 的中断入口。
+
+    2026-12-20 反应力测试器真机踩的坑：串口发 `CMD:INFO` 一点回应都没有（只有开机那句
+    `BOOT:REACTION`），查半天是 **USART1 全局中断没开** —— `HAL_UART_Receive_IT` 挂上了，
+    可 RXNE 中断永远进不来，回调不会被调。补 `HAL_NVIC_EnableIRQ(USART1_IRQn)` +
+    `USART1_IRQHandler` 就好了。编译、烧录都发现不了。
+
+    只要工程里出现下面任一就算「有入口」：
+      · `void USART{N}_IRQHandler(` 定义（CubeMX 写在 stm32f1xx_it.c）
+      · `HAL_NVIC_EnableIRQ(USART{N}_IRQn)`（CubeMX 写在 msp.c）
+    """
+    # 注释里提到 "USARTx_IRQHandler" 不算数（写代码的人常把名字写进注释）
+    joined = "\n".join(_COMMENT_RE.sub(" ", t) for t in texts.values())
+    for fname, text in texts.items():
+        code = _COMMENT_RE.sub(" ", text)
+        reported: Set[str] = set()
+        for rx in _UART_IT_PATTERNS:
+            for m in rx.finditer(code):
+                n = m.group(1)
+                if n in reported:
+                    continue
+                if (f"USART{n}_IRQHandler" in joined
+                        or re.search(rf"HAL_NVIC_EnableIRQ\s*\(\s*USART{n}_IRQn\s*\)", joined)):
+                    continue
+                reported.add(n)
+                out.append(Finding(
+                    "UART_IRQ_NOT_ENABLED", "error",
+                    f"{fname}:{_line_of(text, code.find(m.group(0)))}",
+                    f"调了 HAL_UART_*_IT(&huart{n})，但整份工程里没有 USART{n}_IRQHandler 或 HAL_NVIC_EnableIRQ(USART{n}_IRQn)",
+                    [f"USART{n} 全局中断没开：HAL_UART_Receive_IT 挂上了也永远不会进回调（RXNE 中断进不来）",
+                     "真机表现：开机横幅照打（阻塞发送不受影响），发命令一点回应都没有",
+                     f"补 HAL_NVIC_EnableIRQ(USART{n}_IRQn) + void USART{n}_IRQHandler(void){{ HAL_UART_IRQHandler(&huart{n}); }}"],
+                ))
+
+
 def _rule_pin_multi_init(per_file: Dict[str, Set[Tuple[str, int]]], out: List[Finding]) -> None:
     owners: Dict[Tuple[str, int], List[str]] = {}
     for fname, pins in per_file.items():
@@ -417,6 +460,7 @@ def lint_files(paths: Iterable, family: str = "f1") -> List[Finding]:
         out = [f for f in out if f.code != "PRINTF_NO_REDIRECT"]
 
     _rule_clk_not_enabled(texts, out)
+    _rule_uart_irq_not_enabled(texts, out)
     _rule_pin_multi_init(per_file, out)
     if no_table:
         out.append(Finding(

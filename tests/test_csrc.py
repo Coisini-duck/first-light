@@ -345,3 +345,81 @@ void MX_GPIO_Init(void)
     p = _write(tmp_path, "gpio.c", src)
     f = lint_files([p], family="f1")
     assert any(x.code == "CLK_NOT_ENABLED" and "GPIOA" in x.message for x in f)
+
+# ── UART_IRQ_NOT_ENABLED（2026-12-20 反应力测试器真机事故背书）──────────────
+
+UART_IT_NO_IRQ = """
+void MX_USART1_UART_Init(void)
+{
+  __HAL_RCC_USART1_CLK_ENABLE();
+  HAL_UART_Init(&huart1);
+  HAL_UART_Receive_IT(&huart1, &rx_byte, 1);
+}
+"""
+
+
+def test_uart_it_without_irq_entry_is_flagged(tmp_path):
+    """HAL_UART_Receive_IT 挂了，但没中断入口 → 回调永远进不来。"""
+    p = _write(tmp_path, "usart.c", UART_IT_NO_IRQ)
+    f = lint_files([p], family="f1")
+    hit = [x for x in f if x.code == "UART_IRQ_NOT_ENABLED"]
+    assert len(hit) == 1
+    assert "USART1" in hit[0].message and "huart1" in hit[0].message
+
+
+def test_uart_it_with_irq_handler_is_not_flagged(tmp_path):
+    src = UART_IT_NO_IRQ + """
+void USART1_IRQHandler(void)
+{
+  HAL_UART_IRQHandler(&huart1);
+}
+"""
+    p = _write(tmp_path, "usart.c", src)
+    assert "UART_IRQ_NOT_ENABLED" not in _codes(lint_files([p], family="f1"))
+
+
+def test_uart_it_with_nvic_enable_in_another_file_is_not_flagged(tmp_path):
+    """CubeMX 把 NVIC 使能写在 msp.c / it.c 另一个文件里——整份工程有就算。"""
+    a = _write(tmp_path, "usart.c", UART_IT_NO_IRQ)
+    b = _write(tmp_path, "stm32f1xx_it.c", """
+void HAL_UART_MspInit(UART_HandleTypeDef *h)
+{
+  HAL_NVIC_SetPriority(USART1_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(USART1_IRQn);
+}
+""")
+    assert "UART_IRQ_NOT_ENABLED" not in _codes(lint_files([a, b], family="f1"))
+
+
+def test_uart_polling_is_not_flagged(tmp_path):
+    """轮询 HAL_UART_Receive 不需要中断入口，不该报。"""
+    src = """
+void MX_USART1_UART_Init(void)
+{
+  __HAL_RCC_USART1_CLK_ENABLE();
+  HAL_UART_Init(&huart1);
+  HAL_UART_Receive(&huart1, buf, 1, 10);
+}
+"""
+    p = _write(tmp_path, "usart.c", src)
+    assert "UART_IRQ_NOT_ENABLED" not in _codes(lint_files([p], family="f1"))
+
+
+def test_uart_irq_only_reports_the_missing_one(tmp_path):
+    src = """
+void init(void)
+{
+  __HAL_RCC_USART1_CLK_ENABLE();
+  __HAL_RCC_USART2_CLK_ENABLE();
+  HAL_UART_Receive_IT(&huart1, &rx1, 1);
+  HAL_UART_Receive_IT(&huart2, &rx2, 1);
+}
+
+void USART1_IRQHandler(void)
+{
+  HAL_UART_IRQHandler(&huart1);
+}
+"""
+    p = _write(tmp_path, "usart.c", src)
+    hit = [x for x in lint_files([p], family="f1") if x.code == "UART_IRQ_NOT_ENABLED"]
+    assert len(hit) == 1 and "USART2" in hit[0].message

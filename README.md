@@ -33,14 +33,14 @@ PCB 打样寄到了，板上电，灯不亮。
 ## 30 秒看懂
 
 - **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
-- **一条命令**：`python -m pytest` → **390 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
-- **一条真事故**：真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE`——编译、链接、烧录全发现不了，只有上板采样暴露；现在它是 csrc 第 7 条规则 `CLK_NOT_ENABLED`
+- **一条命令**：`python -m pytest` → **395 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
+- **两条真事故**：① 真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE` → csrc 第 7 条规则 `CLK_NOT_ENABLED`；② 反应力测试器串口发命令没回应，根因 `HAL_UART_Receive_IT` 挂了但 USART 中断没开 → 第 8 条规则 `UART_IRQ_NOT_ENABLED`
 - **三个场景**：见下节「三个场景：直接复制给 AI 的一句话」（①上电前 ②生成后 ③上电后）
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
 - **改板回归**：`python scripts/diff_revisions.py --a <旧 pins> --b <新 pins>` 逐网络 diff → 网络换脚/删网络判 **DRIFT**（退出码 1，可进 CI），并列出「旧固件还写着的脚」——改板后按 rev B 重新生成
 - **多页原理图**：真实两页 `.eprj3` 已验（`samples/two_page_f103/`：P1 分压 + P2 STM32F103C8T6，52 行 / 13 个网络跨页合并；`scripts/read-pins.js` 适配客户端 4.1.128）
 - **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成，只用于名实核对/封装校验，F4 代码生成未验证）；ESP-IDF 只到桩编译（真 `idf.py build` 被网络卡住）；非 STM32 按设计拒绝
-- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（390 项 + 4 项明确未覆盖）
+- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（395 项 + 4 项明确未覆盖）
 - **交付门禁**：[`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md) —— 提交前必过：`pytest` 全绿 + CHANGELOG 带验证表 + `verify_fix` 真修复（**告警归零 ≠ 修好了**）
 
 ## 为什么不是 CubeMX
@@ -170,7 +170,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 390 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 395 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -184,7 +184,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`390 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`395 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -325,7 +325,7 @@ PB6/PB7 要 `AF_OD`、ADC 脚要 `ANALOG`。不配这些，**代码能编过但�
 
 ## 源码纪律检查：编译能过、上板才炸的七类问题
 
-引脚表对了，代码仍然可能出事。`src/first_light/csrc.py` 检查的是**代码层面**的七类问题：
+引脚表对了，代码仍然可能出事。`src/first_light/csrc.py` 检查的是**代码层面**的八类问题：
 
 | 规则 | 拦的是什么 | 为什么编译器不报 |
 |---|---|---|
@@ -336,6 +336,7 @@ PB6/PB7 要 `AF_OD`、ADC 脚要 `ANALOG`。不配这些，**代码能编过但�
 | `PIN_MULTI_INIT` | 同一引脚在两个文件里各初始化一次 | 两个都编译通过，后者覆盖前者 |
 | `ISR_BLOCKING` | 中断里调用 `HAL_Delay` / `printf` / 忙等 | 编译通过，中断里卡死 |
 | `CLK_NOT_ENABLED` | 用了 TIM/USART/ADC/SPI/I2C/GPIO，但整份工程没有对应的 `__HAL_RCC_x_CLK_ENABLE()` | 编译、链接、烧录全过；HAL 卡在等待或寄存器写不进——**真机闭环第一次烧录失败就是这个**（缺 `__HAL_RCC_TIM2_CLK_ENABLE`）|
+| `UART_IRQ_NOT_ENABLED` | 调了 `HAL_UART_*_IT(&huartN)`，但整份工程没有 `USART{N}_IRQHandler` 或 `HAL_NVIC_EnableIRQ(USART{N}_IRQn)` | 开机横幅照打（阻塞发送不受影响），发命令一点回应都没有；RXNE 中断进不来，回调永远不会被调——**反应力测试器真机踩的坑** |
 
 ```bash
 python scripts/lint_csrc.py Core/Src/main.c Core/Src/gpio.c --family f1
@@ -347,6 +348,7 @@ python scripts/lint_csrc.py --dir Core/Src --json
 - 没有该家族向量表（F4/L0/G0 暂缺）时，向量名这条**跳过并明确说明**，不按空集合比对——
   缺数据默认"不确定"，不是"报错"（与 `checks.py` 的 `has_map` 同一原则）。
 - `CLK_NOT_ENABLED` 只在**整份工程**都没有该外设的 `__HAL_RCC_x_CLK_ENABLE()` 时才报：CubeMX 常把 enable 写在 `stm32f1xx_hal_msp.c` 另一个文件里，单文件看会误报。
+- `UART_IRQ_NOT_ENABLED` 同理：`USARTx_IRQHandler` 一般在 `stm32f1xx_it.c`、`HAL_NVIC_EnableIRQ` 在 `msp.c`，整份工程里有任一就不报；纯轮询 `HAL_UART_Receive` 不报。
 - `printf` 的重定向常在另一个文件（`usart.c` 的 `fputc`），所以单文件检查会报、
   **全工程一起检查就不报**；这条只在 `lint_files()` 里做。
 
@@ -973,7 +975,7 @@ python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
 python scripts/verify_fix.py --before <修前> --after <修后>     # 退出码 0 仅 PASS
 ```
 
-把修前/修后两棵树各跑一遍 7 条规则，给 `resolved / remaining / new`；另抓三种假修复——**删函数**、**删文件/代码骤减**、**塞抑制注释**（`// csrc-ignore`、`#if 0`）。四档：`PASS / REMAINING / NEW / SUSPECT`。详见 [`docs/verify_fix.md`](docs/verify_fix.md)。
+把修前/修后两棵树各跑一遍 8 条规则，给 `resolved / remaining / new`；另抓三种假修复——**删函数**、**删文件/代码骤减**、**塞抑制注释**（`// csrc-ignore`、`#if 0`）。四档：`PASS / REMAINING / NEW / SUSPECT`。详见 [`docs/verify_fix.md`](docs/verify_fix.md)。
 
 ### 改板回归：`revdiff`（改板后旧固件不会自己知道脚换了）
 
@@ -1692,11 +1694,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-390 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+395 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 390 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 395 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商
@@ -1779,7 +1781,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（390 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（395 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
 - [ ] 演示视频

@@ -12,21 +12,21 @@
 | 文件 | 看什么 |
 |---|---|
 | [README 第一屏「30 秒看懂」](README.md#30-秒看懂) | 是什么 / 一条命令 / 一条真事故 / 边界 |
-| [`docs/testcases.md`](docs/testcases.md) | 验收表：390 项自动化 + **4 项明确未覆盖**（诚实标注）|
+| [`docs/testcases.md`](docs/testcases.md) | 验收表：395 项自动化 + **4 项明确未覆盖**（诚实标注）|
 | [`docs/evidence.html`](docs/evidence.html) | 证据页（真机闭环记录、计分卡）|
 
 ## 3. 三条命令（都不联网、不需要 EDA 客户端）
 
 ```bash
-python -m pytest                       # 390 passed
+python -m pytest                       # 395 passed
 python scripts/demo_f103_diag.py       # 引脚表 → 识别 → 生成代码（样本 samples/f103_diag/pins.json）
-python -m pytest tests/test_csrc.py -v  # 7 条源码纪律规则的回归测试（该报的报、不该报的不报；接生成物时是 lint_csrc.py --dir <生成目录>）
+python -m pytest tests/test_csrc.py -v  # 8 条源码纪律规则的回归测试（该报的报、不该报的不报；接生成物时是 lint_csrc.py --dir <生成目录>）
 python scripts/verify_fix.py --before <修前> --after <修后>   # 修复验收：resolved/remaining/new + 假修复三信号
 ```
 
 ## 4. 亮点（每条都有证据）
 
-- **7 条源码纪律规则**（编译能过、上板才炸）：`ISR_VECTOR_UNKNOWN` / `ISR_VAR_NOT_VOLATILE` / `TICK_CONFLICT` / `ISR_BLOCKING` / `PRINTF_NO_REDIRECT` / `PIN_MULTI_INIT` / **`CLK_NOT_ENABLED`**
+- **8 条源码纪律规则**（编译能过、上板才炸）：`ISR_VECTOR_UNKNOWN` / `ISR_VAR_NOT_VOLATILE` / `TICK_CONFLICT` / `ISR_BLOCKING` / `PRINTF_NO_REDIRECT` / `PIN_MULTI_INIT` / `CLK_NOT_ENABLED` / **`UART_IRQ_NOT_ENABLED`**
   - `CLK_NOT_ENABLED` 有**真事故**背书：真机闭环第一次烧录失败 = 生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE`，编译/链接/烧录全发现不了，只有上板采样暴露
 - **不假装绿灯**：`read_pins` 的不确定、`lint_csrc` 的 UNKNOWN、`verify_all` 的无板「跳过」——三处都不当通过
 - **失败归因**（`diagnose`）：GEN（生成器）/ PARAM（参数）/ HW（硬件）；归因 GEN 时禁止调参数

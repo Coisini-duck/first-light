@@ -13,22 +13,22 @@
 |---|---|
 | 输入 | `.eprj3` 工程（官方 CLI 导出的引脚表）|
 | 输出 | 可编译的 STM32 HAL 工程 + 上电自检清单 |
-| 底座 | 7 条「编译能过、上板才炸」的源码纪律规则 |
-| 唯一硬证据 | 真机闭环：生成代码替换手写固件后 **5/5 通过**；第一次烧录失败过，根因 `__HAL_RCC_TIM2_CLK_ENABLE` 缺失 → 成为第 7 条规则 |
+| 底座 | 8 条「编译能过、上板才炸」的源码纪律规则 |
+| 硬证据 | ① 真机闭环：生成代码替换手写固件后 **5/5 通过**；第一次烧录失败过，根因 `__HAL_RCC_TIM2_CLK_ENABLE` 缺失 → 第 7 条规则；② 反应力测试器（12-20）串口发命令没回应，根因 USART 中断没开 → 第 8 条规则 `UART_IRQ_NOT_ENABLED` |
 
 ## 2. 3 分钟离线体验（三条命令，原样复制）
 
 ```bash
-python -m pytest                        # ① 390 passed in ~2s
+python -m pytest                        # ① 395 passed in ~2s
 python scripts/demo_f103_diag.py        # ② 引脚表 → 识别外设 → 生成代码
-python scripts/lint_csrc.py --dir <生成目录>   # ③ 7 条源码纪律规则
+python scripts/lint_csrc.py --dir <生成目录>   # ③ 8 条源码纪律规则
 ```
 
 **预期输出（本机 2026-12-16 实测）**
 
 | 命令 | 应该看到 |
 |---|---|
-| `python -m pytest` | `390 passed`，退出码 0，**0 failed** |
+| `python -m pytest` | `395 passed`，退出码 0，**0 failed** |
 | `python scripts/demo_f103_diag.py` | 识别出 `USART1 / I2C1 / TIM2 / ADC1`，产出 `MX_GPIO_Init` 等初始化函数；末尾一行 `未识别 3 个引脚（未生成初始化）：PC13, VSS, VDD`（如实说不认识，不硬猜）|
 | `python scripts/lint_csrc.py --dir …` | `0 FAIL`；若有问题按 `[规则码] 文件: 行为` 给出定位 |
 
@@ -52,7 +52,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 | `UNKNOWN` | **没查得了**，不等于没问题 | 该家族没有向量表 → 向量名核对**跳过并写明** |
 | 跳过（无板）| `verify_all` 检测不到串口 | 记「跳过」，**不算通过** |
 
-## 4. 七条源码纪律规则（每条都有「该报 + 不该报」的回归测试）
+## 4. 八条源码纪律规则（每条都有「该报 + 不该报」的回归测试）
 
 | 规则码 | 拦的是什么（编译能过、上板才炸） |
 |---|---|
@@ -63,12 +63,13 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 | `PRINTF_NO_REDIRECT` | 用 `printf` 却没重定向（`fputc/_write/__io_putchar`）|
 | `PIN_MULTI_INIT` | 同一引脚在两个文件里各初始化一次（跨文件汇总）|
 | **`CLK_NOT_ENABLED`** | 用了外设但整份工程没有 `__HAL_RCC_x_CLK_ENABLE()` ← **真机事故背书** |
+| **`UART_IRQ_NOT_ENABLED`** | 调了 `HAL_UART_*_IT` 但整份工程没有 `USARTx_IRQHandler` / `HAL_NVIC_EnableIRQ` ← 反应力测试器 12-20 真机踩的 |
 
 ## 5. 独立验证证据
 
 | 证据 | 数字 | 在哪 |
 |---|---|---|
-| 自动化测试 | **390 passed**（不联网；CI 绿）| `docs/testcases.md` |
+| 自动化测试 | **395 passed**（不联网；CI 绿）| `docs/testcases.md` |
 | 真机闭环 | 生成代码替换手写固件 **5/5 通过**；第一次烧录失败（采样全 0，根因缺 TIM2 时钟使能）| `docs/验收_生成代码上岗_20261208.md` |
 | 编译 | `arm-none-eabi-gcc 13.2.1 -Wall -Wextra` **零告警** | README「编译验证」|
 | 多模型 | 7 家厂商 T1（4 脚判模式）**4/4**；每家有落盘记录（含 `model_version` / `version_source` / `command` / `expected`）| `docs/verified/*.json` |
@@ -77,7 +78,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 ## 6. 验收索引
 
 - `REVIEW.md` — 5 分钟导览（本页的加长版）
-- `docs/testcases.md` — 逐条验收表（390 项 + **4 项明确未覆盖**）
+- `docs/testcases.md` — 逐条验收表（395 项 + **4 项明确未覆盖**）
 - `docs/验收_生成代码上岗_20261208.md` — 真机验收记录（含失败那次的根因）
 - `docs/evidence.html` — 证据页（真机闭环、计分卡）
 - `docs/verified/*.json` — 厂商实测记录
