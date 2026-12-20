@@ -55,6 +55,10 @@ def discover() -> list:
             # roles.json 是角色覆盖表（顶层是对象，不是引脚数组）
             if "with_net" in low or low.startswith("roles"):
                 continue
+            # design.json 是 easyeda-eprj3-skill 的布局输入（顶层是对象，不是引脚数组），
+            # 是生成 .eprj3 的源文件，不是待生成的引脚表 —— 不是入口。
+            if low.startswith("design"):
+                continue
             # esp32_demo 是 ESP32 目标平台的样本，走的是 targets/esp_idf.py，
             # 不属于这条 STM32 生成链；放进来会把"不是同一个管线"误报成失败。
             if "esp32" in str(p).lower():
