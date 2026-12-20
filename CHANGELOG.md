@@ -1,5 +1,21 @@
 # Changelog
 
+## 未发布（2026-12-20）— 改板回归 revdiff
+
+- **新增 `src/first_light/revdiff.py` + `scripts/diff_revisions.py`**：两版引脚表逐网络 Diff（`moved / added / removed`）；`moved` 或 `removed` → **DRIFT**，退出码 1 可进 CI；`old_pins()` 列「**旧固件还写着的脚**」；`--roles … --out` 按 rev B 重新生成初始化
+- **新样例 `samples/f103_diag_revb/`**（改板后）：LED PC13→PB13、PWM PA0→PA8(TIM1_CH1)、USART1→USART2(PA2/PA3)、I2C1→I2C2(PB10/PB11) → 6 个网络换脚
+- **11 个新测试**（`tests/test_revdiff.py`）→ **386 passed**
+- README：`30 秒看懂` 加「改板回归」；`verify_fix` 之后加 `revdiff` 一节；首屏加一句「和『引脚契约』类工具的区别 —— **它出引脚宏，我们出能烧的完整初始化**」
+- `docs/revdiff.md`（新）：判据四类 / 样例输出 / 边界 / 回归
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **386 passed in 2.10s**（离线，不需要 EDA 客户端 / API Key）|
+| revdiff 样例 | `samples/f103_diag` → `f103_diag_revb`：**6 moved / 0 added / 0 removed**，退出码 1 |
+| rev B 重生成 | `out/revb_init.c` 5,079 B：USART2 / I2C2 / TIM1 / ADC1，无重复函数 |
+| 边界 | 按网络比（非脚号）；N.C. 不比；不解析 .eprj3 本身（输入是 pins.json）|
+
+
 ## 未发布（2026-12-16）
 
 - **F401CC 引脚表**（由 STM32CubeMX 6.18.1 MCU db 自动生成，`scripts/gen_pinmap_from_cubemx.py` → `mcu/f401cc.py`）：名实核对/封装校验对 F401 生效（不再 PIN_DATA_MISSING）；`tests/test_states.py` 的缺表用例改用 F401RE。+7 测试
