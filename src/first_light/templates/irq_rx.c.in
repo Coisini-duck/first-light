@@ -54,7 +54,7 @@ void {{IRQ_HANDLER}}(void)
 {{IRQ_EXTRA}}
 }
 
-static void probe_rx_start(void)
+static void __attribute__((unused)) probe_rx_start(void)   /* dma 模式不用它，别报 unused */
 {
   HAL_NVIC_SetPriority({{IRQN}}, 1, 0);
   HAL_NVIC_EnableIRQ({{IRQN}});

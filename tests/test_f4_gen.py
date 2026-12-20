@@ -95,3 +95,14 @@ def test_f4_adc_uses_f4_fields_not_f1_macros():
                                     roles={"PA1": "ADC1_IN1"})
     assert "ClockPrescaler" in code and "ADC_SAMPLETIME_56CYCLES" in code
     assert "RCC_ADCPCLK2_DIV" not in code and "ADC_REGULAR_RANK_" not in code
+
+def test_f4_dma_rx_uses_stream_and_channel(fake_sdk_f4, tmp_path):
+    """F4 的 DMA 接收是 Stream+Channel（F1 是 Channel 一级）；HT/TC 标志用自动取索引的宏。"""
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk_f4), str(out),
+                 mcu_name="STM32F401CC", rx_mode="dma")
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "DMA2_Stream2" in src and "DMA_CHANNEL_4" in src
+    assert "DMA_FLAG_HT5" not in src and "DMA_FLAG_TC5" not in src
+    assert "__HAL_DMA_GET_HT_FLAG_INDEX" in src
+    assert "probe_dma_idle_handler" in src

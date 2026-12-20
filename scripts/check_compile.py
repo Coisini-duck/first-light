@@ -38,12 +38,35 @@ DEMO_PINS = [
     {"sheet": "S/P1", "ref": "U1", "pin": "8", "name": "VSS", "x": 0, "y": 0, "dir": "down", "net": "GND"},
 ]
 
-REQUIRED_INCLUDES = [
-    "Drivers/STM32F1xx_HAL_Driver/Inc",
-    "Drivers/CMSIS/Device/ST/STM32F1xx/Include",
-    "Drivers/CMSIS/Include",
-    "Core/Inc",
-]
+# 家族 → 编译选项 / 容量宏 / 头文件目录 / HAL 头（2026-12-20 补 F4）
+FAMILIES = {
+    "f1": {
+        "mcu": "STM32F103C8Tx",
+        "cpu": ["-mcpu=cortex-m3", "-mthumb"],
+        "define": "STM32F103xB",
+        "header": "stm32f1xx_hal.h",
+        "includes": [
+            "Drivers/STM32F1xx_HAL_Driver/Inc",
+            "Drivers/CMSIS/Device/ST/STM32F1xx/Include",
+            "Drivers/CMSIS/Include",
+            "Core/Inc",
+        ],
+    },
+    "f4": {
+        "mcu": "STM32F401CC",
+        "cpu": ["-mcpu=cortex-m4", "-mthumb", "-mfpu=fpv4-sp-d16", "-mfloat-abi=hard"],
+        "define": "STM32F401xC",
+        "header": "stm32f4xx_hal.h",
+        "includes": [
+            "Drivers/STM32F4xx_HAL_Driver/Inc",
+            "Drivers/STM32F4xx_HAL_Driver/Inc/Legacy",
+            "Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+            "Drivers/CMSIS/Include",
+            "Core/Inc",
+        ],
+    },
+}
+REQUIRED_INCLUDES = FAMILIES["f1"]["includes"]      # 兼容旧引用（F1 默认）
 
 
 def find_gcc(cli: str | None) -> str:
@@ -59,14 +82,15 @@ def find_gcc(cli: str | None) -> str:
     )
 
 
-def build_translation_unit(hal_root: Path) -> str:
+def build_translation_unit(hal_root: Path, family: str = "f1") -> str:
     """把生成的函数拼成一个可编译的 .c 单元。"""
+    fam = FAMILIES[family]
     prj = load_pins_json_from_dict(DEMO_PINS)
     pins = pinmap.mcu_pins(prj)
-    body = codegen.emit_gpio_init(pins, mcu_name="STM32F103C8Tx")
+    body = codegen.emit_gpio_init(pins, mcu_name=fam["mcu"])
     return (
         "/* 由 scripts/check_compile.py 生成 —— 仅用于编译校验 */\n"
-        '#include "stm32f1xx_hal.h"\n\n'
+        f'#include "{fam["header"]}"\n\n'
         f"{body}\n\n"
         "/* 引用一次，避免 static 未使用告警 */\n"
         "void first_light_smoke(void) { MX_GPIO_Init(); }\n"
@@ -89,7 +113,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--gcc", help="arm-none-eabi-gcc 路径")
     ap.add_argument("--hal", help="含 Drivers/ 与 Core/ 的 CubeMX 工程目录")
+    ap.add_argument("--mcu", default=None,
+                    help="目标型号：不给=F1（STM32F103C8）；给 STM32F401CC 走 F4（头文件/CMSIS 目录换 F4）")
     args = ap.parse_args()
+
+    family = "f4" if (args.mcu or "").lower().startswith("stm32f4") else "f1"
+    fam = FAMILIES[family]
 
     gcc = find_gcc(args.gcc)
     hal = args.hal or os.environ.get("HAL_PROJECT") or r"E:\MCU\projects\F103_LED"
@@ -97,22 +126,22 @@ def main() -> int:
     if not hal_root.is_dir():
         raise SystemExit(f"找不到工程目录：{hal_root}")
 
-    missing = [i for i in REQUIRED_INCLUDES if not (hal_root / i).is_dir()]
+    missing = [i for i in fam["includes"] if not (hal_root / i).is_dir()]
     if missing:
         raise SystemExit(f"{hal_root} 下缺少这些头目录：{missing}")
 
-    src = build_translation_unit(hal_root)
+    src = build_translation_unit(hal_root, family)
     with tempfile.TemporaryDirectory() as td:
         c_file = Path(td) / "first_light_gpio.c"
         o_file = Path(td) / "first_light_gpio.o"
         c_file.write_text(src, encoding="utf-8")
 
         cmd = [
-            gcc, "-mcpu=cortex-m3", "-mthumb", "-std=c11",
+            gcc, *fam["cpu"], "-std=c11",
             "-Wall", "-Wextra", "-Wno-unused-parameter",
             "-Os", "-c",
-            "-DSTM32F103xB", "-DUSE_HAL_DRIVER",
-            *[f"-I{hal_root / i}" for i in REQUIRED_INCLUDES],
+            f"-D{fam['define']}", "-DUSE_HAL_DRIVER",
+            *[f"-I{hal_root / i}" for i in fam["includes"]],
             str(c_file), "-o", str(o_file),
         ]
         print("编译命令：")

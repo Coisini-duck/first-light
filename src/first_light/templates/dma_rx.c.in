@@ -52,19 +52,19 @@ void probe_dma_idle_handler(void)
 /* DMA 中断：半传输 / 传输完成各搬一次 */
 void {{DMA_IRQ}}(void)
 {
-  if (__HAL_DMA_GET_FLAG(&g_hdma_rx, DMA_FLAG_HT5) != RESET) {
-    __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, DMA_FLAG_HT5);
+  if (__HAL_DMA_GET_FLAG(&g_hdma_rx, {{DMA_HT_FLAG}}) != RESET) {
+    __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, {{DMA_HT_FLAG}});
     probe_dma_drain_to(DMA_RX_SZ / 2u);
   }
-  if (__HAL_DMA_GET_FLAG(&g_hdma_rx, DMA_FLAG_TC5) != RESET) {
-    __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, DMA_FLAG_TC5);
+  if (__HAL_DMA_GET_FLAG(&g_hdma_rx, {{DMA_TC_FLAG}}) != RESET) {
+    __HAL_DMA_CLEAR_FLAG(&g_hdma_rx, {{DMA_TC_FLAG}});
     probe_dma_drain_to(0u);
   }
 }
 
 static void probe_dma_start(void)
 {
-  __HAL_RCC_DMA1_CLK_ENABLE();
+  {{DMA_CLK}}
 
   g_dma_uart = &{{HUART}};
   g_dma_idx  = 0;
@@ -77,7 +77,7 @@ static void probe_dma_start(void)
   g_hdma_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
   g_hdma_rx.Init.Mode = DMA_CIRCULAR;
   g_hdma_rx.Init.Priority = DMA_PRIORITY_HIGH;
-  HAL_DMA_Init(&g_hdma_rx);
+{{DMA_EXTRA}}  HAL_DMA_Init(&g_hdma_rx);
   __HAL_LINKDMA(&{{HUART}}, hdmarx, g_hdma_rx);
 
   HAL_UART_Receive_DMA(&{{HUART}}, g_dma_buf, DMA_RX_SZ);

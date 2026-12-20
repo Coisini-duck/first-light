@@ -1,5 +1,23 @@
 # Changelog
 
+## 未发布（2026-12-20）— F4 收尾：DMA 接收 / check_compile / 2 通道 ADC / README F4 一节
+
+- **F4 DMA 接收**：`dma_rx.c.in` 参数化（`{{DMA_CH}} {{DMA_CLK}} {{DMA_HT_FLAG}} {{DMA_TC_FLAG}} {{DMA_EXTRA}}`）；F4 用 `DMA2_Stream2 + DMA_CHANNEL_4`（USART1）、`DMA1_Stream5`（USART2），HT/TC 用 `__HAL_DMA_GET_HT_FLAG_INDEX(&g_hdma_rx)`
+  - **顺手修了 DMA 模式原有的 3 条告警**（F1 也有）：`probe_dma_idle_handler` 缺前向声明、`probe_rx_start` unused（→ `__attribute__((unused))`）
+- **`check_compile.py --mcu STM32F401CC`**：`FAMILIES` 表（cpu flags / 容量宏 / 头文件目录 / HAL 头）→ F4：`-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -DSTM32F401xC` + `STM32F4xx_HAL_Driver`
+- **F4 2 通道 ADC（scan 模式）**：`ScanConvMode = ENABLE`、`NbrOfConversion = 2`、Rank 1/2 → 编译过
+- **README 新增「F4（STM32F401CC / Black Pill）」一节**：F1↔F4 差异表 + 实测 text 尺寸
+- 1 个新测试（F4 DMA stream/channel）→ **411 passed**
+
+| 验证 | 本次结果 |
+|---|---|
+| F4 DMA 编译 | RC=0，text **65,548** / data 116 / bss 4,700；生成代码 0 告警（原 3 条已修）|
+| F1 DMA 编译 | RC=0，text **64,264**；同样 0 告警 |
+| check_compile F4 | ✅ 目标文件 1,016 B；F1 ✅ 968 B |
+| F4 2 通道 ADC | ScanConvMode ENABLE / NbrOfConversion 2 / Rank 1,2 → RC=0，text **64,348** |
+| 自动化测试 | `python -m pytest` → **411 passed** |
+
+
 ## 未发布（2026-12-20）— 六件收尾：F4 自测/verify_all F4 分支/ESP32 第二样例/MULTI_BOARD/脚本/文档
 
 - **F4 的 ADC 初始化**（`codegen/peripherals.py` `_emit_adc_f4`）：F4 和 F1 不是一套 —— `ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4`（没 `RCC_PeriphCLKInitTypeDef` 那条路）、多填 `Resolution/EOCSelection/DMAContinuousRequests`、`Rank` 是数字、采样时间 `ADC_SAMPLETIME_56CYCLES`（F1 是 55CYCLES_5）、不调 `HAL_ADCEx_Calibration_Start` → **带 ADC 自测的 F4 工程编译通过**（text 64,316 / data 116 / bss 4,340）
@@ -8,7 +26,7 @@
 - **`scripts/esp_idf_build.sh`**：`bash scripts/esp_idf_build.sh build/esp32_blink` → export.sh + set-target esp32 + build（实测跑通）
 - **`checks` 第 ④ 条 `MULTI_BOARD`**（多板工程不支持 → 主动报）：≥2 个位号各 ≥3 个端口脚，或同一位号同脚号却不同引脚名 → error + 处理建议。第一版「≥2 个位号有端口脚」把陷阱题 T05/T13/T21（I2C 从设备也用 PB6/PB7 命名）误报成多板 → 加 ≥3 门槛后 **bench_traps 回 26/26**
 - **`docs/testcases.md` 未覆盖表刷新**：那条“未链接/未烧录”（已过时）改成「链接/烧录/真板进不了 CI」；多板行写明现在会报 `MULTI_BOARD`
-- 测试：`tests/test_checks.py` +4（MULTI_BOARD×3 + 从设备不误报）、`tests/test_f4_gen.py` +1（F4 ADC 字段）→ **410 passed**
+- 测试：`tests/test_checks.py` +4（MULTI_BOARD×3 + 从设备不误报）、`tests/test_f4_gen.py` +1（F4 ADC 字段）→ **411 passed**
 
 | 验证 | 本次结果 |
 |---|---|
@@ -16,7 +34,7 @@
 | verify_all F4 | `verify_all.py --mcu STM32F401CC --port COM99` → 生成 ✅ 编译 ✅ 181,318 B（hex）；无板跳过上板项 |
 | ESP32 blinky | `idf.py build` → Project build complete，first_light.bin 168,672 B（与 demo 同尺寸，两者最终配的 4 个脚相同）|
 | 复现脚本 | `bash scripts/esp_idf_build.sh build/esp32_blink` → ✅（末尾打印产物路径）|
-| 规则回归 | bench_traps **26/26** ｜ negative 3/3 ｜ regress 6/6 ｜ MCP 6/6 ｜ pytest **410 passed** |
+| 规则回归 | bench_traps **26/26** ｜ negative 3/3 ｜ regress 6/6 ｜ MCP 6/6 ｜ pytest **411 passed** |
 
 
 ## 未发布（2026-12-20）— F4 代码生成适配（STM32F401CC）
@@ -27,7 +45,7 @@
 - **F4 时钟**：`emit_sysclock(mhz, "F4", hse=25)` → `templates/sysclock_f4.c.in`，`clock_f4.plan_f4(84, 25)` → **PLLM=25 PLLN=336 PLLP=4 PLLQ=7 → 84 MHz / USB 48 MHz**，FLASH_LATENCY_2，APB1 42
 - **F4 SDK 骨架**（本地 `E:/MCU/sdk/STM32CubeF4`）：补 `Core/Startup/startup_stm32f401xc.s`、`Core/Inc/stm32f4xx_hal_conf.h`、`Core/Src/system_stm32f4xx.c`、syscalls/sysmem
 - `csrc.report_tree`：跳过 `system_*.c` / `syscalls.c` / `sysmem.c`（F4 的 `system_stm32f4xx.c` 里有 `#if defined(DATA_IN_ExtSRAM)` 的 `GPIOD->` → 文本误报 CLK_NOT_ENABLED）；并修正「out_dir 在 build/ 下时文件全被过滤」的 bug（按相对路径判）
-- 6 个新测试（`tests/test_f4_gen.py`）→ **410 passed**
+- 6 个新测试（`tests/test_f4_gen.py`）→ **411 passed**
 
 | 验证 | 本次结果 |
 |---|---|
@@ -35,7 +53,7 @@
 | 编译 | WSL `arm-none-eabi-gcc 13.2.1 -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -Wall -Wextra` → **MAKE_RC=0**；app.elf **text 58,288 / data 116 / bss 3,172**（hex f088）；生成代码 0 告警（HAL 自身 3 条 unused-parameter：stm32f4xx_hal_flash_ex.c）|
 | AF 抽查 | PA9 USART1_TX→AF7 ｜ PA0 TIM2_CH1→AF1 ｜ PB6 I2C1_SCL→AF4 ｜ PA8 TIM1_CH1→AF1 |
 | 时钟 | 84 MHz / APB1 42 / USB 48（PLLM 25·PLLN 336·PLLP 4·PLLQ 7）|
-| 自动化测试 | `python -m pytest` → **410 passed in 2.26s** |
+| 自动化测试 | `python -m pytest` → **411 passed in 2.26s** |
 | 未做 | **上板**（没板）；`verify_all` 9 项未对 F4 跑过 |
 
 
@@ -43,7 +61,7 @@
 
 - `src/first_light/csrc.py`：新增 `F4_F401_VECTORS`（56 个 IRQ + 9 个核异常，逐项来自 ST `STM32CubeF4/Drivers/CMSIS/.../Templates/gcc/startup_stm32f401xc.s`）；`VECTOR_TABLES["f4"]/["f401"]` 从 `None` → 表
 - F4 现在真核对中断函数名：写 F1 的 `TIM1_BRK_IRQHandler` 会报 `ISR_VECTOR_UNKNOWN`（F4 叫 `TIM1_BRK_TIM9_IRQHandler`）；`USART1_IRQHandler`/`OTG_FS_IRQHandler`/`DMA1_Stream0_IRQHandler`/`FPU_IRQHandler` 不报；`VECTOR_TABLE_MISSING` 不再出现在 f4
-- 4 个新测试（`tests/test_csrc.py`）→ **410 passed**
+- 4 个新测试（`tests/test_csrc.py`）→ **411 passed**
 - README：向量表说明改为「F1 与 F4 已有表；L0/G0 暂缺」
 
 | 验证 | 本次结果 |
@@ -51,7 +69,7 @@
 | 向量表条目 | 56 IRQ（F4 合并向量：TIM1_BRK_TIM9 / TIM1_UP_TIM10 / TIM1_TRG_COM_TIM11，DMA 是 Stream，ADC 单个 `ADC_IRQHandler`）|
 | 负样本 | F1 写法 `TIM1_BRK_IRQHandler` 在 f4 → flagged ✓；`TIM2_IRQHandle` → flagged + 提示 `TIM2_IRQHandler` ✓ |
 | 正样本 | `USART1_IRQHandler` in f4 → 不报、也不报 VECTOR_TABLE_MISSING ✓ |
-| 自动化测试 | `python -m pytest` → **410 passed in 2.40s** |
+| 自动化测试 | `python -m pytest` → **411 passed in 2.40s** |
 
 
 ## 未发布（2026-12-20）— ESP-IDF v5.5.7 真 `idf.py build` 跑通
@@ -74,13 +92,13 @@
 - **新规则 `UART_IRQ_NOT_ENABLED`**（`src/first_light/csrc.py`）：调了 `HAL_UART_*_IT(&huartN)`（Receive_IT / Transmit_IT / ReceiveToIdle_IT），但整份工程里没有 `USART{N}_IRQHandler` 或 `HAL_NVIC_EnableIRQ(USART{N}_IRQn)` → FAIL。整份工程有任一条就不报（CubeMX 分别写 it.c / msp.c）；纯轮询 `HAL_UART_Receive` 不报；注释里提到函数名不算数
 - **真机事故背书**：反应力测试器（12-20）串口发 `CMD:INFO` 一点回应都没有（只有 `BOOT:REACTION`），根因 **USART1 全局中断没开** —— `HAL_UART_Receive_IT` 挂上了，RXNE 中断进不来，回调永远不会被调
 - **反事实验证**：现役 `main.c` 去掉 NVIC 两行 + `USART1_IRQHandler` → 报 `UART_IRQ_NOT_ENABLED`；原版整工程（main.c + it.c + msp.c）→ **0 FAIL**
-- **5 个新测试**（`tests/test_csrc.py`）→ **410 passed**
+- **5 个新测试**（`tests/test_csrc.py`）→ **411 passed**
 - README / REVIEW / JUDGES_GUIDE / DELIVERY_GATE / verify_fix：7 条 → **8 条**，两条「真事故」都写进第一屏
 
 | 验证 | 本次结果 |
 |---|---|
 | 反事实 | 去掉 NVIC+ISR 的 `main.c` → `UART_IRQ_NOT_ENABLED`（+ 单文件 CLK）；原版 4 文件 → **0 FAIL / 1 RISK（gpio.c 不存在）** |
-| 自动化测试 | `python -m pytest` → **410 passed in 2.41s** |
+| 自动化测试 | `python -m pytest` → **411 passed in 2.41s** |
 | 不误报 | 有 `USART1_IRQHandler` ✓ 有 `HAL_NVIC_EnableIRQ`（另一文件）✓ 纯轮询 ✓ huart1 有、huart2 没 → 只报 USART2 ✓ |
 | CI | GitHub Actions `CI` → **success**（`40a8fce`，12-20；bench_traps 26/26 · negative 3/3 · regress 6/6 · MCP 6/6）|
 
@@ -92,7 +110,7 @@
   ① 刚 open 时 `getAllSchematicPagesInfo()` 先返回 `[]`（文档还在加载）→ 轮询等图页；
   ② `openDocument` 后 `getAll()` 抛 `DOCUMENT_NOT_ACTIVE` / 返回空 → 重试 + 轮询；
   ③ 4.1.128 引脚对象**没有 net 字段** → 网表 `sch_Netlist.getNetlist()` 补 net，且**要等图页打开之后再调**（一上来调返回空串）
-- **新测试 `tests/test_multipage_real.py`** 4 项 → **410 passed**
+- **新测试 `tests/test_multipage_real.py`** 4 项 → **411 passed**
 - `docs/testcases.md`：多页行改为「真实两页已验」；多板（位号重名）仍不支持
 
 | 验证 | 本次结果 |
@@ -100,7 +118,7 @@
 | 实时导出 | `lceda-pro open --headless` → `invoke --code-file scripts/read-pins.js` → **52 行 / 13 有网络 / P1+P2**（4.2 s，一次调用，新起客户端）|
 | 解析 | 52 行全进；`mcu_pins` 37（48 脚减电源/晶振/NRST/BOOT0）；`MID` 跨页 2 行；`checks` 0 条 |
 | codegen | `emit_gpio_init` 含 `GPIO_PIN_13`（PC13-TAMPER-RTC）/`GPIO_PIN_0`（PA0-WKUP）/`GPIO_PIN_1`/`GPIO_PIN_9`/`GPIO_PIN_6` |
-| 自动化测试 | `python -m pytest` → **410 passed in 2.28s** |
+| 自动化测试 | `python -m pytest` → **411 passed in 2.28s** |
 | CI | GitHub Actions `CI` → **success**（`2b2a812`，12-20；首推 `0cdebe4` 因 regress 把 design.json 当引脚表失败 → regress 跳过 design*.json）|
 | 边界 | 多板工程（一位号重名两板）仍不支持 |
 

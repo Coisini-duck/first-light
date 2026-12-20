@@ -327,7 +327,7 @@ def emit_sysclock(target_mhz: int = 72, family: str = "F1", hse_mhz: float = 8.0
                .replace("{{APB2_DIV}}", str(ck.apb2_div))
                .replace("{{LATENCY}}", str(ck.latency)))
 
-def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq") -> str:
+def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq", family: str = "F1") -> str:
     """生成主循环里的在线探针（回环 / 波形导出 / I2C 扫描）。
 
     横幅证明能发，自测证明跑对了，探针证明能把证据交出来：
@@ -401,13 +401,40 @@ def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq") -> str:
               .replace("{{HUART}}", h))
     if rx_mode == "dma":
         dma = (_TEMPLATE_DIR / "dma_rx.c.in").read_text(encoding="utf-8")
-        ch = "DMA1_Channel5" if usart[0] == "USART1" else "DMA1_Channel6"
-        dma = (dma.replace("{{HUART}}", h)
-                  .replace("{{DMA_CH}}", ch)
-                  .replace("{{DMA_IRQ}}", ch + "_IRQHandler")
-                  .replace("{{DMA_IRQN}}", ch + "_IRQn")
-                  .replace("{{IRQN}}", usart[0] + "_IRQn"))
-        return irq + chr(10) + dma + chr(10) + probe
+        if family == "F4":
+            # F4 是 Stream + Channel 两级（F1 是 Channel 一级）；HT/TC 标志用宏按 Stream 自动取
+            f4_rx = {"USART1": ("DMA2_Stream2", "DMA_CHANNEL_4", "DMA2"),
+                     "USART2": ("DMA1_Stream5", "DMA_CHANNEL_4", "DMA1")}
+            if usart[0] not in f4_rx:
+                raise ValueError(f"F4 DMA 接收只配了 {', '.join(f4_rx)} 的映射，没有 {usart[0]}")
+            ch, chan, ctrl = f4_rx[usart[0]]
+            extra = (f"  g_hdma_rx.Init.Channel = {chan};\n"
+                     "  g_hdma_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;\n"
+                     "  g_hdma_rx.Init.FIFOThreshold = DMA_FIFO_THRESHOLD_FULL;\n"
+                     "  g_hdma_rx.Init.MemBurst = DMA_MBURST_SINGLE;\n"
+                     "  g_hdma_rx.Init.PeriphBurst = DMA_PBURST_SINGLE;")
+            dma = (dma.replace("{{HUART}}", h)
+                      .replace("{{DMA_CH}}", ch)
+                      .replace("{{DMA_IRQ}}", ch + "_IRQHandler")
+                      .replace("{{DMA_IRQN}}", ch + "_IRQn")
+                      .replace("{{IRQN}}", usart[0] + "_IRQn")
+                      .replace("{{DMA_CLK}}", f"__HAL_RCC_{ctrl}_CLK_ENABLE();")
+                      .replace("{{DMA_HT_FLAG}}", "__HAL_DMA_GET_HT_FLAG_INDEX(&g_hdma_rx)")
+                      .replace("{{DMA_TC_FLAG}}", "__HAL_DMA_GET_TC_FLAG_INDEX(&g_hdma_rx)")
+                      .replace("{{DMA_EXTRA}}", extra))
+        else:
+            ch = "DMA1_Channel5" if usart[0] == "USART1" else "DMA1_Channel6"
+            dma = (dma.replace("{{HUART}}", h)
+                      .replace("{{DMA_CH}}", ch)
+                      .replace("{{DMA_IRQ}}", ch + "_IRQHandler")
+                      .replace("{{DMA_IRQN}}", ch + "_IRQn")
+                      .replace("{{IRQN}}", usart[0] + "_IRQn")
+                      .replace("{{DMA_CLK}}", "__HAL_RCC_DMA1_CLK_ENABLE();")
+                      .replace("{{DMA_HT_FLAG}}", "DMA_FLAG_HT5")
+                      .replace("{{DMA_TC_FLAG}}", "DMA_FLAG_TC5")
+                      .replace("{{DMA_EXTRA}}", ""))
+        # probe_dma_idle_handler 在 dma 段里定义、却在上面 irq 段的 USART 中断里被调用 → 先声明
+        return ("void probe_dma_idle_handler(void);\n" + irq + chr(10) + dma + chr(10) + probe)
 
     return irq + chr(10) + probe
 
@@ -453,7 +480,8 @@ int __io_putchar(int ch)
         banner_call = "  /* 没有串口，无法打印自检横幅 */"
 
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
-    echo = echo_body(plan, n_samp, rx_mode)
+    echo = echo_body(plan, n_samp, rx_mode,
+                     family="F4" if "f4" in (mcu_name or "").lower() else "F1")
     echo_poll = 'probe_poll();' if echo else ''
     _fn = 'probe_dma_start' if rx_mode == 'dma' else 'probe_rx_start'
     echo_start = ('  ' + _fn + '();   /* 开接收 + 环形缓冲 */') if echo else ''
