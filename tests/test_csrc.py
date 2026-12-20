@@ -423,3 +423,36 @@ void USART1_IRQHandler(void)
     p = _write(tmp_path, "usart.c", src)
     hit = [x for x in lint_files([p], family="f1") if x.code == "UART_IRQ_NOT_ENABLED"]
     assert len(hit) == 1 and "USART2" in hit[0].message
+
+# ── F4 向量表（2026-12-20 补：startup_stm32f401xc.s，ST CubeF4 官方）──────────
+
+def test_f4_vector_table_is_loaded():
+    from first_light import csrc
+    t = csrc.VECTOR_TABLES.get("f4")
+    assert t
+    for name in ("OTG_FS_IRQHandler", "TIM1_BRK_TIM9_IRQHandler",
+                 "DMA1_Stream0_IRQHandler", "FPU_IRQHandler", "ADC_IRQHandler"):
+        assert name in t, name
+    assert "TIM1_BRK_IRQHandler" not in t   # F1 的写法，F4 上不存在
+
+
+def test_f4_f1_style_tim_isr_name_is_flagged():
+    """把 F1 的 TIM1_BRK_IRQHandler 写到 F4 → 不在向量表里（F4 是 TIM1_BRK_TIM9_IRQHandler）。"""
+    src = "void TIM1_BRK_IRQHandler(void)\n{\n}\n"
+    f = lint_text(src, "it.c", family="f4")
+    hit = [x for x in f if x.code == "ISR_VECTOR_UNKNOWN"]
+    assert hit and "TIM1_BRK_IRQHandler" in hit[0].message
+
+
+def test_f4_typo_isr_name_flagged_with_hint():
+    src = "void TIM2_IRQHandle(void)\n{\n}\n"
+    f = lint_text(src, "it.c", family="f4")
+    hit = [x for x in f if x.code == "ISR_VECTOR_UNKNOWN"]
+    assert hit and "TIM2_IRQHandler" in hit[0].message
+
+
+def test_f4_known_isr_no_vector_table_missing(tmp_path):
+    p = _write(tmp_path, "it.c", "void USART1_IRQHandler(void)\n{\n}\n")
+    f = lint_files([p], family="f4")
+    assert "ISR_VECTOR_UNKNOWN" not in _codes(f)
+    assert "VECTOR_TABLE_MISSING" not in _codes(f)

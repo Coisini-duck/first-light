@@ -19,7 +19,7 @@
 ## 2. 3 分钟离线体验（三条命令，原样复制）
 
 ```bash
-python -m pytest                        # ① 395 passed in ~2s
+python -m pytest                        # ① 399 passed in ~2s
 python scripts/demo_f103_diag.py        # ② 引脚表 → 识别外设 → 生成代码
 python scripts/lint_csrc.py --dir <生成目录>   # ③ 8 条源码纪律规则
 ```
@@ -28,7 +28,7 @@ python scripts/lint_csrc.py --dir <生成目录>   # ③ 8 条源码纪律规则
 
 | 命令 | 应该看到 |
 |---|---|
-| `python -m pytest` | `395 passed`，退出码 0，**0 failed** |
+| `python -m pytest` | `399 passed`，退出码 0，**0 failed** |
 | `python scripts/demo_f103_diag.py` | 识别出 `USART1 / I2C1 / TIM2 / ADC1`，产出 `MX_GPIO_Init` 等初始化函数；末尾一行 `未识别 3 个引脚（未生成初始化）：PC13, VSS, VDD`（如实说不认识，不硬猜）|
 | `python scripts/lint_csrc.py --dir …` | `0 FAIL`；若有问题按 `[规则码] 文件: 行为` 给出定位 |
 
@@ -69,7 +69,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 
 | 证据 | 数字 | 在哪 |
 |---|---|---|
-| 自动化测试 | **395 passed**（不联网；CI 绿）| `docs/testcases.md` |
+| 自动化测试 | **399 passed**（不联网；CI 绿）| `docs/testcases.md` |
 | 真机闭环 | 生成代码替换手写固件 **5/5 通过**；第一次烧录失败（采样全 0，根因缺 TIM2 时钟使能）| `docs/验收_生成代码上岗_20261208.md` |
 | 编译 | `arm-none-eabi-gcc 13.2.1 -Wall -Wextra` **零告警** | README「编译验证」|
 | 多模型 | 7 家厂商 T1（4 脚判模式）**4/4**；每家有落盘记录（含 `model_version` / `version_source` / `command` / `expected`）| `docs/verified/*.json` |
@@ -78,7 +78,7 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 ## 6. 验收索引
 
 - `REVIEW.md` — 5 分钟导览（本页的加长版）
-- `docs/testcases.md` — 逐条验收表（395 项 + **4 项明确未覆盖**）
+- `docs/testcases.md` — 逐条验收表（399 项 + **4 项明确未覆盖**）
 - `docs/验收_生成代码上岗_20261208.md` — 真机验收记录（含失败那次的根因）
 - `docs/evidence.html` — 证据页（真机闭环、计分卡）
 - `docs/verified/*.json` — 厂商实测记录

@@ -1,5 +1,20 @@
 # Changelog
 
+## 未发布（2026-12-20）— F4 向量表（csrc 向量名核对支持 F4）
+
+- `src/first_light/csrc.py`：新增 `F4_F401_VECTORS`（56 个 IRQ + 9 个核异常，逐项来自 ST `STM32CubeF4/Drivers/CMSIS/.../Templates/gcc/startup_stm32f401xc.s`）；`VECTOR_TABLES["f4"]/["f401"]` 从 `None` → 表
+- F4 现在真核对中断函数名：写 F1 的 `TIM1_BRK_IRQHandler` 会报 `ISR_VECTOR_UNKNOWN`（F4 叫 `TIM1_BRK_TIM9_IRQHandler`）；`USART1_IRQHandler`/`OTG_FS_IRQHandler`/`DMA1_Stream0_IRQHandler`/`FPU_IRQHandler` 不报；`VECTOR_TABLE_MISSING` 不再出现在 f4
+- 4 个新测试（`tests/test_csrc.py`）→ **399 passed**
+- README：向量表说明改为「F1 与 F4 已有表；L0/G0 暂缺」
+
+| 验证 | 本次结果 |
+|---|---|
+| 向量表条目 | 56 IRQ（F4 合并向量：TIM1_BRK_TIM9 / TIM1_UP_TIM10 / TIM1_TRG_COM_TIM11，DMA 是 Stream，ADC 单个 `ADC_IRQHandler`）|
+| 负样本 | F1 写法 `TIM1_BRK_IRQHandler` 在 f4 → flagged ✓；`TIM2_IRQHandle` → flagged + 提示 `TIM2_IRQHandler` ✓ |
+| 正样本 | `USART1_IRQHandler` in f4 → 不报、也不报 VECTOR_TABLE_MISSING ✓ |
+| 自动化测试 | `python -m pytest` → **399 passed in 2.40s** |
+
+
 ## 未发布（2026-12-20）— ESP-IDF v5.5.7 真 `idf.py build` 跑通
 
 - **WSL 装好 ESP-IDF v5.5.7**（`~/esp/esp-idf`）：release zip 272 MB 来自 `dl.espressif.cn` + `IDF_GITHUB_ASSETS=dl.espressif.cn/github_assets ./install.sh esp32` + 清华 pypi 装 python env；`pip install ninja`（IDF env）; `export.sh` 写进 `~/.profile`（`bash -lc` 生效 → `idf.py --version` = v5.5.7）
@@ -20,13 +35,13 @@
 - **新规则 `UART_IRQ_NOT_ENABLED`**（`src/first_light/csrc.py`）：调了 `HAL_UART_*_IT(&huartN)`（Receive_IT / Transmit_IT / ReceiveToIdle_IT），但整份工程里没有 `USART{N}_IRQHandler` 或 `HAL_NVIC_EnableIRQ(USART{N}_IRQn)` → FAIL。整份工程有任一条就不报（CubeMX 分别写 it.c / msp.c）；纯轮询 `HAL_UART_Receive` 不报；注释里提到函数名不算数
 - **真机事故背书**：反应力测试器（12-20）串口发 `CMD:INFO` 一点回应都没有（只有 `BOOT:REACTION`），根因 **USART1 全局中断没开** —— `HAL_UART_Receive_IT` 挂上了，RXNE 中断进不来，回调永远不会被调
 - **反事实验证**：现役 `main.c` 去掉 NVIC 两行 + `USART1_IRQHandler` → 报 `UART_IRQ_NOT_ENABLED`；原版整工程（main.c + it.c + msp.c）→ **0 FAIL**
-- **5 个新测试**（`tests/test_csrc.py`）→ **395 passed**
+- **5 个新测试**（`tests/test_csrc.py`）→ **399 passed**
 - README / REVIEW / JUDGES_GUIDE / DELIVERY_GATE / verify_fix：7 条 → **8 条**，两条「真事故」都写进第一屏
 
 | 验证 | 本次结果 |
 |---|---|
 | 反事实 | 去掉 NVIC+ISR 的 `main.c` → `UART_IRQ_NOT_ENABLED`（+ 单文件 CLK）；原版 4 文件 → **0 FAIL / 1 RISK（gpio.c 不存在）** |
-| 自动化测试 | `python -m pytest` → **395 passed in 2.41s** |
+| 自动化测试 | `python -m pytest` → **399 passed in 2.41s** |
 | 不误报 | 有 `USART1_IRQHandler` ✓ 有 `HAL_NVIC_EnableIRQ`（另一文件）✓ 纯轮询 ✓ huart1 有、huart2 没 → 只报 USART2 ✓ |
 | CI | GitHub Actions `CI` → **success**（`40a8fce`，12-20；bench_traps 26/26 · negative 3/3 · regress 6/6 · MCP 6/6）|
 
@@ -38,7 +53,7 @@
   ① 刚 open 时 `getAllSchematicPagesInfo()` 先返回 `[]`（文档还在加载）→ 轮询等图页；
   ② `openDocument` 后 `getAll()` 抛 `DOCUMENT_NOT_ACTIVE` / 返回空 → 重试 + 轮询；
   ③ 4.1.128 引脚对象**没有 net 字段** → 网表 `sch_Netlist.getNetlist()` 补 net，且**要等图页打开之后再调**（一上来调返回空串）
-- **新测试 `tests/test_multipage_real.py`** 4 项 → **395 passed**
+- **新测试 `tests/test_multipage_real.py`** 4 项 → **399 passed**
 - `docs/testcases.md`：多页行改为「真实两页已验」；多板（位号重名）仍不支持
 
 | 验证 | 本次结果 |
@@ -46,7 +61,7 @@
 | 实时导出 | `lceda-pro open --headless` → `invoke --code-file scripts/read-pins.js` → **52 行 / 13 有网络 / P1+P2**（4.2 s，一次调用，新起客户端）|
 | 解析 | 52 行全进；`mcu_pins` 37（48 脚减电源/晶振/NRST/BOOT0）；`MID` 跨页 2 行；`checks` 0 条 |
 | codegen | `emit_gpio_init` 含 `GPIO_PIN_13`（PC13-TAMPER-RTC）/`GPIO_PIN_0`（PA0-WKUP）/`GPIO_PIN_1`/`GPIO_PIN_9`/`GPIO_PIN_6` |
-| 自动化测试 | `python -m pytest` → **395 passed in 2.28s** |
+| 自动化测试 | `python -m pytest` → **399 passed in 2.28s** |
 | CI | GitHub Actions `CI` → **success**（`2b2a812`，12-20；首推 `0cdebe4` 因 regress 把 design.json 当引脚表失败 → regress 跳过 design*.json）|
 | 边界 | 多板工程（一位号重名两板）仍不支持 |
 

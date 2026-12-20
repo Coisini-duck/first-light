@@ -55,13 +55,36 @@ F1_MD_VECTORS: Set[str] = _CORE_HANDLERS | {
     "EXTI15_10_IRQHandler", "RTCAlarm_IRQHandler", "USBWakeUp_IRQHandler",
 }
 
+# ─────────────────────────────────────────────────────────────
+# 向量表（STM32F401xB/C，startup_stm32f401xc.s 逐项核对）
+# 数据源：STM32CubeF4 Drivers/CMSIS/.../Templates/gcc/startup_stm32f401xc.s（ST 官方）
+# 和 F1 的差别：DMA 是 Stream 不是 Channel；TIM1 的向量合并成了 TIM1_BRK_TIM9 这种；
+#   ADC 只有一个 ADC_IRQHandler；多了 OTG_FS / SDIO / FPU / SPI4 等。
+# ─────────────────────────────────────────────────────────────
+F4_F401_VECTORS: Set[str] = _CORE_HANDLERS | {
+    "WWDG_IRQHandler", "PVD_IRQHandler", "TAMP_STAMP_IRQHandler", "RTC_WKUP_IRQHandler",
+    "FLASH_IRQHandler", "RCC_IRQHandler", "EXTI0_IRQHandler", "EXTI1_IRQHandler",
+    "EXTI2_IRQHandler", "EXTI3_IRQHandler", "EXTI4_IRQHandler", "DMA1_Stream0_IRQHandler",
+    "DMA1_Stream1_IRQHandler", "DMA1_Stream2_IRQHandler", "DMA1_Stream3_IRQHandler", "DMA1_Stream4_IRQHandler",
+    "DMA1_Stream5_IRQHandler", "DMA1_Stream6_IRQHandler", "ADC_IRQHandler", "EXTI9_5_IRQHandler",
+    "TIM1_BRK_TIM9_IRQHandler", "TIM1_UP_TIM10_IRQHandler", "TIM1_TRG_COM_TIM11_IRQHandler", "TIM1_CC_IRQHandler",
+    "TIM2_IRQHandler", "TIM3_IRQHandler", "TIM4_IRQHandler", "I2C1_EV_IRQHandler",
+    "I2C1_ER_IRQHandler", "I2C2_EV_IRQHandler", "I2C2_ER_IRQHandler", "SPI1_IRQHandler",
+    "SPI2_IRQHandler", "USART1_IRQHandler", "USART2_IRQHandler", "EXTI15_10_IRQHandler",
+    "RTC_Alarm_IRQHandler", "OTG_FS_WKUP_IRQHandler", "DMA1_Stream7_IRQHandler", "SDIO_IRQHandler",
+    "TIM5_IRQHandler", "SPI3_IRQHandler", "DMA2_Stream0_IRQHandler", "DMA2_Stream1_IRQHandler",
+    "DMA2_Stream2_IRQHandler", "DMA2_Stream3_IRQHandler", "DMA2_Stream4_IRQHandler", "OTG_FS_IRQHandler",
+    "DMA2_Stream5_IRQHandler", "DMA2_Stream6_IRQHandler", "DMA2_Stream7_IRQHandler", "USART6_IRQHandler",
+    "I2C3_EV_IRQHandler", "I2C3_ER_IRQHandler", "FPU_IRQHandler", "SPI4_IRQHandler",
+}
+
 # 家族 → 向量表；None = 没有表（跳过该条，不猜）
 VECTOR_TABLES: Dict[str, Optional[Set[str]]] = {
     "f1": F1_MD_VECTORS,
     "f103": F1_MD_VECTORS,
     "stm32f103": F1_MD_VECTORS,
-    "f4": None,     # F4 命名后缀不同（_Stream/_Channel），等有实测基准再加
-    "f401": None,
+    "f4": F4_F401_VECTORS,
+    "f401": F4_F401_VECTORS,
     "l0": None,
     "g0": None,
     "g030": None,
