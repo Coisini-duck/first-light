@@ -57,6 +57,7 @@ python scripts/negative_cases.py     # 确认检查本身是好的（3/3）
 - `PIN_CONFLICT` 同一个脚被两个外设占用 → **错误**，不生成
 - `NET_FUNC_MISMATCH` 网络名暗示的外设该脚上没有 → **错误**，不生成
 - `BUS_SHARED` 多器件挂同一总线 → **提醒**，生成但告知地址需人工确认
+- `MULTI_BOARD` 一工程多块板 / 位号重名 → **错误**，不支持，先按单块板导出
 
 ### 3. 生成 + 编译
 
@@ -66,6 +67,9 @@ python scripts/negative_cases.py     # 确认检查本身是好的（3/3）
 PYTHONPATH=src python scripts/emit_project.py \
     --pins <输入> --sdk <CubeMX 工程目录> --out build/out --build
 ```
+
+**F4（STM32F401CC，Black Pill）**：同一条命令加 `--mcu STM32F401CC`，SDK 换 `E:/MCU/sdk/STM32CubeF4`；
+AF 号表在 `mcu/f401cc_af.py`，时钟走 `clock_f4`（PLLM/N/P/Q → 84 MHz，HSE 25 MHz）。
 
 **ESP32：**
 
@@ -90,6 +94,24 @@ python scripts/verify_all.py --port COM9 --rx dma # DMA 接收版（2026-12-11 �
 
 九项：生成 / 编译 / 烧录 / 上电横幅 / PWM-ADC 自测 / USART 回环 / 波形导出 / I2C 扫描 / 压测。
 **任一项失败退出码非 0。** 没有板子就跳过这一步，并明说"未上板验证"。
+F4：`verify_all.py --mcu STM32F401CC --port COM9`（走 F4 分支，SDK 换 STM32CubeF4）。
+
+### 4.5 改板了？先跑 `revdiff`（改板回归）
+
+```bash
+python scripts/diff_revisions.py --a <旧 pins.json> --b <新 pins.json>   # 退出码 1 = 有漂移
+```
+
+按网络（net → 引脚集合）比两版：`moved` / `removed` → **DRIFT** 并列「旧固件还写着的脚」；
+只有 `added` → PASS。改板后要按 rev B 重新生成初始化，别拿旧固件烧新板。
+
+### 4.6 源码纪律（8 条）
+
+```bash
+python scripts/lint_csrc.py --dir <生成目录> --family f1   # f4 也行
+```
+
+其中 `CLK_NOT_ENABLED`、`UART_IRQ_NOT_ENABLED` 有真机事故背书；`verify_fix.py` 能判修复真假。
 
 ### 5. 不达标就归因，不要瞎调参数
 
