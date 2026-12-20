@@ -16,6 +16,7 @@
 | 解析 | 52 行全进；`mcu_pins` 37（48 脚减电源/晶振/NRST/BOOT0）；`MID` 跨页 2 行；`checks` 0 条 |
 | codegen | `emit_gpio_init` 含 `GPIO_PIN_13`（PC13-TAMPER-RTC）/`GPIO_PIN_0`（PA0-WKUP）/`GPIO_PIN_1`/`GPIO_PIN_9`/`GPIO_PIN_6` |
 | 自动化测试 | `python -m pytest` → **390 passed in 2.28s** |
+| CI | GitHub Actions `CI` → **success**（`2b2a812`，12-20；首推 `0cdebe4` 因 regress 把 design.json 当引脚表失败 → regress 跳过 design*.json）|
 | 边界 | 多板工程（一位号重名两板）仍不支持 |
 
 
