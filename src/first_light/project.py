@@ -39,7 +39,7 @@ from typing import Dict, List, Optional, Tuple
 _TEMPLATE_DIR = Path(__file__).with_name("templates")
 CRLF = chr(34) + chr(92) + "r" + chr(92) + "n" + chr(34)
 
-from . import clock, codegen
+from . import clock, clock_f4, codegen
 from .mcu import detect_target, memory_kb, validate_package
 from .mcu.family import cpu_flags, device_define, family_of
 from .parser import load_netlist, load_pins_json
@@ -61,6 +61,36 @@ COPY_FILES = [
 # 注意真实文件名是 `stm32f1xx_hal.c` + `stm32f1xx_hal_<模块>.c`
 HAL_MODULES = ["rcc", "rcc_ex", "cortex", "gpio", "gpio_ex", "uart", "i2c",
                "tim", "tim_ex", "adc", "adc_ex", "dma", "pwr"]
+
+
+# ── 家族差异：文件名 / HAL 模块 / 头文件，全部按家族查这张表 ─────────────
+# 只支持 F1 / F4 的代码生成；别的家族在 emit_project 里直接拒绝（不猜）。
+FAMILY_GEN = {
+    "F1": {
+        "hal_dir": "STM32F1xx_HAL_Driver", "hal_pref": "stm32f1xx", "cmsis": "STM32F1xx",
+        "hal_header": "stm32f1xx_hal.h", "startup": "startup_stm32f103c8tx.s",
+        "it": "stm32f1xx_it.c", "system": "system_stm32f1xx.c", "hal_modules": HAL_MODULES,
+    },
+    "F4": {
+        "hal_dir": "STM32F4xx_HAL_Driver", "hal_pref": "stm32f4xx", "cmsis": "STM32F4xx",
+        "hal_header": "stm32f4xx_hal.h", "startup": "startup_stm32f401xc.s",
+        "it": "stm32f4xx_it.c", "system": "system_stm32f4xx.c",
+        "hal_modules": ["rcc", "rcc_ex", "cortex", "gpio", "uart", "i2c", "i2c_ex",
+                        "tim", "tim_ex", "adc", "adc_ex", "dma", "dma_ex",
+                        "pwr", "pwr_ex", "flash", "flash_ex", "exti"],
+    },
+}
+
+COPY_FILES_FAMILY = {
+    "F1": COPY_FILES,
+    "F4": [
+        ("Core/Startup/startup_stm32f401xc.s", "Core/Startup"),
+        ("Core/Inc/stm32f4xx_hal_conf.h", "Core/Inc"),
+        ("Core/Src/system_stm32f4xx.c", "Core/Src"),
+        ("Core/Src/syscalls.c", "Core/Src"),
+        ("Core/Src/sysmem.c", "Core/Src"),
+    ],
+}
 
 
 def _af_items(plan) -> List[Tuple[str, str, str, Optional[str], str]]:
@@ -98,8 +128,21 @@ def _af_items(plan) -> List[Tuple[str, str, str, Optional[str], str]]:
     return items
 
 
-def emit_periph_gpio(plan) -> str:
-    """生成 `MX_Periph_GPIO_Init()`：把外设占用的脚配成 AF / 模拟。"""
+def _af_lookup(port: str, num: str, note: str) -> int:
+    """F4 的复用功能号：P{port}{num} 做 {note} 要写 GPIO_AF?_{inst}。缺数据就报错，不猜 0。"""
+    from .mcu import f401cc_af
+    af = f401cc_af.AF.get((port, int(num)), {}).get(note)
+    if af is None:
+        raise ValueError(f"F4 AF 号表里没有 P{port}{num} ← {note}（src/first_light/mcu/f401cc_af.py 缺这条）")
+    return af
+
+
+def emit_periph_gpio(plan, family: str = "F1") -> str:
+    """生成 `MX_Periph_GPIO_Init()`：把外设占用的脚配成 AF / 模拟。
+
+    F4 必须写 `GPIO_InitStruct.Alternate = GPIO_AFx_<inst>`（F4 的 AF 号按脚×功能查表，
+    F1 没有这个字段、靠 AFIO 重映射）。
+    """
     items = _af_items(plan)
     if not items:
         return ("/* 没有检测到需要复用配置的外设引脚 */\n"
@@ -110,7 +153,8 @@ def emit_periph_gpio(plan) -> str:
     # 外设自己的时钟也必须开：HAL_xxx_Init 会调弱函数 HAL_xxx_MspInit，
     # CubeMX 工程里那是它负责的事。我们没复制 mspInit，就必须在这里补上——
     # 否则是往"时钟没开"的寄存器写配置：不报错、不工作、串口一个字都不发。
-    clocks: List[str] = ["__HAL_RCC_AFIO_CLK_ENABLE();"]
+    # F1 的复用要开 AFIO 时钟；F4 没有 AFIO（AF 号直接写进 GPIO_InitStruct.Alternate）
+    clocks: List[str] = [] if family == "F4" else ["__HAL_RCC_AFIO_CLK_ENABLE();"]
     for name in (plan.usarts or {}):
         clocks.append(f"__HAL_RCC_{name}_CLK_ENABLE();")
     for name in (plan.i2cs or {}):
@@ -136,6 +180,9 @@ def emit_periph_gpio(plan) -> str:
         L.append(f"  GPIO_InitStruct.Pin = GPIO_PIN_{num};")
         L.append(f"  GPIO_InitStruct.Mode = {mode};")
         L.append(f"  GPIO_InitStruct.Pull = {pull};")
+        if family == "F4" and mode.startswith("GPIO_MODE_AF"):
+            afnum = _af_lookup(port, num, note)
+            L.append(f"  GPIO_InitStruct.Alternate = GPIO_AF{afnum}_{note.split('_')[0]};")
         if mode != "GPIO_MODE_ANALOG":
             L.append("  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;")
         L.append(f"  HAL_GPIO_Init(GPIO{port}, &GPIO_InitStruct);")
@@ -243,8 +290,27 @@ def pick_trigger_timer(plan) -> str:
     return "TIM3"
 
 
-def emit_sysclock(target_mhz: int = 72) -> str:
-    """按时钟推导结果生成 SystemClock_Config（替代原来硬编码的 ×9）。"""
+def emit_sysclock(target_mhz: int = 72, family: str = "F1", hse_mhz: float = 8.0) -> str:
+    """按时钟推导结果生成 SystemClock_Config（替代原来硬编码的 ×9）。
+
+    F1 走 clock.plan（PLLMUL）；F4 走 clock_f4.plan_f4（PLLM/N/P/Q），两套公式不同。
+    """
+    if family == "F4":
+        ck4 = clock_f4.plan_f4(target_mhz, hse_mhz)
+        tpl = (_TEMPLATE_DIR / "sysclock_f4.c.in").read_text(encoding="utf-8")
+        summ = (f"SYSCLK {ck4.sysclk_mhz:g} MHz / APB1 {ck4.pclk1_mhz:g} / "
+                f"APB2 {ck4.pclk2_mhz:g} / USB {ck4.usb48_mhz:g} MHz")
+        return (tpl.replace("{{HSE_MHZ}}", f"{ck4.hse_mhz:g}")
+                   .replace("{{M}}", str(ck4.pll_m))
+                   .replace("{{N}}", str(ck4.pll_n))
+                   .replace("{{P}}", str(ck4.pll_p))
+                   .replace("{{Q}}", str(ck4.pll_q))
+                   .replace("{{SYSCLK}}", f"{ck4.sysclk_mhz:g}")
+                   .replace("{{SUMMARY}}", summ)
+                   .replace("{{AHB}}", str(ck4.ahb_div))
+                   .replace("{{APB1}}", str(ck4.apb1_div))
+                   .replace("{{APB2}}", str(ck4.apb2_div))
+                   .replace("{{LAT}}", str(ck4.latency)))
     ck = clock.plan(target_mhz)
     tpl = (_TEMPLATE_DIR / "sysclock.c.in").read_text(encoding="utf-8")
     if ck.source == "HSE":
@@ -493,28 +559,32 @@ void SysTick_Handler(void)
 def makefile(sdk_default: str, ld_name: str = "STM32F103C8_FLASH.ld",
              model: str = "STM32F103C8") -> str:
     # 家族的编译选项与容量宏集中取自 mcu.family，任何地方都不许再写死 cortex-m3
+    fam = family_of(model) or "F1"
+    g = FAMILY_GEN[fam]
     cpu = cpu_flags(model)
     dev = device_define(model)
     dev_flag = f" -D{dev}" if dev else ""
-    return f"""# 由 first-light 生成
+    hal_dir, pref, cmsis = g["hal_dir"], g["hal_pref"], g["cmsis"]
+    hal_mods = " ".join(m + ".c" for m in g["hal_modules"])
+    return f"""# 由 first-light 生成（{fam}）
 TARGET  = app
 SDK_DIR ?= {sdk_default}
 BUILD   = build
 
 C_SOURCES  = Core/Src/main.c \\
-             Core/Src/stm32f1xx_it.c \\
-             Core/Src/system_stm32f1xx.c \\
+             Core/Src/{g["it"]} \\
+             Core/Src/{g["system"]} \\
              Core/Src/syscalls.c \\
              Core/Src/sysmem.c
-HAL_SOURCES = $(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c \\
-              $(addprefix $(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_, \\
-                {' '.join(m + '.c' for m in HAL_MODULES)})
-ASM_SOURCES = Core/Startup/startup_stm32f103c8tx.s
+HAL_SOURCES = $(SDK_DIR)/Drivers/{hal_dir}/Src/{pref}_hal.c \\
+              $(addprefix $(SDK_DIR)/Drivers/{hal_dir}/Src/{pref}_hal_, \\
+                {hal_mods})
+ASM_SOURCES = Core/Startup/{g["startup"]}
 
 C_INCLUDES = -ICore/Inc \\
-             -I$(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Inc \\
-             -I$(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Inc/Legacy \\
-             -I$(SDK_DIR)/Drivers/CMSIS/Device/ST/STM32F1xx/Include \\
+             -I$(SDK_DIR)/Drivers/{hal_dir}/Inc \\
+             -I$(SDK_DIR)/Drivers/{hal_dir}/Inc/Legacy \\
+             -I$(SDK_DIR)/Drivers/CMSIS/Device/ST/{cmsis}/Include \\
              -I$(SDK_DIR)/Drivers/CMSIS/Include
 
 CFLAGS = {cpu} -std=gnu11 -O1 -g3 -Wall -Wextra \\
@@ -524,9 +594,9 @@ LDFLAGS = {cpu} -T{ld_name} \\
 
 OBJECTS = $(addprefix $(BUILD)/,$(notdir $(C_SOURCES:.c=.o)))
 OBJECTS += $(addprefix $(BUILD)/,$(notdir $(HAL_SOURCES:.c=.o)))
-OBJECTS += $(BUILD)/startup_stm32f103c8tx.o
+OBJECTS += $(BUILD)/{g["startup"].replace(".s", ".o")}
 
-vpath %.c Core/Src $(SDK_DIR)/Drivers/STM32F1xx_HAL_Driver/Src
+vpath %.c Core/Src $(SDK_DIR)/Drivers/{hal_dir}/Src
 vpath %.s Core/Startup
 
 all: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).hex
@@ -559,7 +629,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                  roles: Optional[Dict[str, str]] = None, selftest: bool = False,
                  pwm_freq: int = 1000, pwm_duty: int = 50,
                  sysclk_mhz: int = 72, baud: int = 115200,
-                 rx_mode: str = "irq") -> dict:
+                 rx_mode: str = "irq", hse_mhz: Optional[float] = None) -> dict:
     """生成完整工程。
 
     `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
@@ -595,6 +665,15 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     mcu_name = target
     pkg_problems = validate_package(mcu_name, prj.pins)
 
+    fam = family_of(mcu_name) or "F1"
+    if fam not in FAMILY_GEN:
+        raise SystemExit(f"暂不支持 {fam} 家族的代码生成（目前只支持 F1 / F4）—— 不猜。")
+    if fam == "F4":
+        if hse_mhz is None:
+            hse_mhz = 25.0        # Black Pill（WeAct F401CCU6）板载 25 MHz 晶振
+        if sysclk_mhz == 72:      # F4 的默认主频是 84，不是 F1 的 72
+            sysclk_mhz = 84
+
     mcu = mcu_pins(prj)
     if not mcu:
         raise SystemExit("没有识别到 MCU 引脚，无法生成工程")
@@ -612,9 +691,13 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
 
     gpio = codegen.emit_gpio_init(prj.pins, mcu_name=mcu_name,
                                   exclude=claimed, assignments=assignments)
-    ck = clock.plan(sysclk_mhz)
-    # 定时器时钟 = APB1×2（APB1 分频不为 1 时），F103 定则
-    tim_clk_mhz = int(round(ck.pclk1_mhz * (2 if ck.apb1_div != 1 else 1)))
+    if fam == "F4":
+        ck4 = clock_f4.plan_f4(sysclk_mhz, hse_mhz)
+        tim_clk_mhz = int(round(ck4.pclk1_mhz * (2 if ck4.apb1_div != 1 else 1)))
+    else:
+        ck = clock.plan(sysclk_mhz)
+        # 定时器时钟 = APB1×2（APB1 分频不为 1 时），F103 定则
+        tim_clk_mhz = int(round(ck.pclk1_mhz * (2 if ck.apb1_div != 1 else 1)))
     trig = pick_trigger_timer(plan) if (selftest and getattr(plan, "adc", None)) else None
     fs_hz = pick_sample_hz(pwm_freq) if trig else 0
     n_samp = pick_sample_count(pwm_freq, fs_hz) if trig else 512
@@ -634,7 +717,7 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
 
     # 从 SDK 复制启动文件、链接脚本等小文件
     copied, missing = [], []
-    for rel, dest in COPY_FILES:
+    for rel, dest in COPY_FILES_FAMILY[fam]:
         src = Path(sdk_dir) / rel
         if not src.exists():
             missing.append(rel)
@@ -661,14 +744,16 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                    + "  selftest_run();")
 
     main_c = compose_main(prj, mcu_name, plan, gpio, periph,
-                          emit_periph_gpio(plan), board=target_note,
+                          emit_periph_gpio(plan, fam), board=target_note,
                           selftest_code=st_code, selftest_call=st_call,
-                          sysclock_code=emit_sysclock(sysclk_mhz), n_samp=n_samp,
-                          rx_mode=rx_mode)
+                          sysclock_code=emit_sysclock(sysclk_mhz, fam, hse_mhz if hse_mhz else 8.0),
+                          n_samp=n_samp, rx_mode=rx_mode)
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
-    (out / "Core" / "Inc" / "main.h").write_text(MAIN_H, encoding="utf-8", newline="\n")
-    (out / "Core" / "Src" / "stm32f1xx_it.c").write_text(IT_C, encoding="utf-8", newline="\n")
+    (out / "Core" / "Inc" / "main.h").write_text(
+        MAIN_H.replace("stm32f1xx_hal.h", FAMILY_GEN[fam]["hal_header"]), encoding="utf-8", newline="\n")
+    (out / "Core" / "Src" / FAMILY_GEN[fam]["it"]).write_text(
+        IT_C.replace("stm32f1xx_it.c", FAMILY_GEN[fam]["it"]), encoding="utf-8", newline="\n")
     (out / "Makefile").write_text(makefile(sdk_for_makefile or sdk_dir, ld_name, target),
                                   encoding="utf-8", newline="\n")
 

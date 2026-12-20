@@ -521,8 +521,15 @@ def report_tree(out_dir, mcu: str = "") -> str:
         family = "l0"
     else:
         family = "f1"
-    files = [p for p in Path(out_dir).rglob("*.c")
-             if not any(part in ("Drivers", "CMSIS", "Middlewares", "build") for part in p.parts)]
+    root = Path(out_dir)
+    # 厂商文件不查：Drivers/CMSIS/中间产物，以及 ST 模板自带的 system_*/syscalls/sysmem
+    # （F4 的 system_stm32f4xx.c 里有 #if defined(DATA_IN_ExtSRAM) 的 GPIOD-> 代码，
+    #  文本上会误报 CLK_NOT_ENABLED —— 那是被预处理器关掉的死代码）
+    _vendor = {"syscalls.c", "sysmem.c"}
+    files = [p for p in root.rglob("*.c")
+             if not any(part in ("Drivers", "CMSIS", "Middlewares", "build")
+                        for part in p.relative_to(root).parts)
+             and p.name not in _vendor and not p.name.startswith("system_")]
     if not files:
         return "源码纪律检查：没有找到生成的 .c 文件（跳过）"
     return summarise(lint_files(files, family=family))
