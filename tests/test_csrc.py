@@ -102,12 +102,12 @@ void Error_Handler(void) { while (1) {} }
 def test_unknown_family_skips_vector_rule_without_false_positive():
     """没有向量表的家族：跳过并说明，不能把每个中断都判成拼错。"""
     src = "void WWDG_IRQHandler(void) { }\n"
-    f = lint_text(src, "main.c", family="g030")
+    f = lint_text(src, "main.c", family="l0")
     assert "ISR_VECTOR_UNKNOWN" not in _codes(f)
     assert "VECTOR_TABLE_MISSING" in _codes(lint_files_source(src))
 
 
-def lint_files_source(src: str, family: str = "g030"):
+def lint_files_source(src: str, family: str = "l0"):
     import tempfile, os
     d = tempfile.mkdtemp()
     p = os.path.join(d, "main.c")
@@ -454,5 +454,34 @@ def test_f4_typo_isr_name_flagged_with_hint():
 def test_f4_known_isr_no_vector_table_missing(tmp_path):
     p = _write(tmp_path, "it.c", "void USART1_IRQHandler(void)\n{\n}\n")
     f = lint_files([p], family="f4")
+    assert "ISR_VECTOR_UNKNOWN" not in _codes(f)
+    assert "VECTOR_TABLE_MISSING" not in _codes(f)
+
+
+# ── G0 向量表（2026-12-21 补：startup_stm32g030xx.s，ST CubeG0 官方）──────────
+
+def test_g0_vector_table_is_loaded():
+    from first_light import csrc
+    t = csrc.VECTOR_TABLES.get("g0")
+    assert t and csrc.VECTOR_TABLES.get("g030") is t
+    for name in ("TIM1_BRK_UP_TRG_COM_IRQHandler", "EXTI0_1_IRQHandler",
+                 "DMA1_Channel2_3_IRQHandler", "DMA1_Ch4_5_DMAMUX1_OVR_IRQHandler",
+                 "USART1_IRQHandler", "TIM14_IRQHandler", "ADC1_IRQHandler"):
+        assert name in t, name
+    assert "TIM2_IRQHandler" not in t        # G0 没有 TIM2
+    assert "USART3_IRQHandler" not in t      # G030 只有 USART1/2
+    assert "TIM1_BRK_IRQHandler" not in t    # F1 的写法
+
+
+def test_g0_f1_style_isr_name_is_flagged():
+    src = "void TIM1_BRK_IRQHandler(void)\n{\n}\n"
+    f = lint_text(src, "it.c", family="g0")
+    hit = [x for x in f if x.code == "ISR_VECTOR_UNKNOWN"]
+    assert hit
+
+
+def test_g0_known_isr_no_vector_table_missing(tmp_path):
+    p = _write(tmp_path, "it.c", "void USART1_IRQHandler(void)\n{\n}\n")
+    f = lint_files([p], family="g0")
     assert "ISR_VECTOR_UNKNOWN" not in _codes(f)
     assert "VECTOR_TABLE_MISSING" not in _codes(f)

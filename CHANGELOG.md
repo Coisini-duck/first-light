@@ -1,5 +1,20 @@
 # Changelog
 
+## 未发布（2026-12-21）— G0 向量表（csrc 向量名核对支持 G030）
+
+- **`G0_G030_VECTORS`**（23 个 IRQ + 9 个核异常）：数据源 `STM32CubeG0/Drivers/CMSIS/.../Templates/gcc/startup_stm32g030xx.s` 逐项抄入；`VECTOR_TABLES["g0"]` / `["g030"]` 由 `None` → 表
+- G0 的合并向量照抄：`EXTI0_1_IRQHandler` / `EXTI2_3_IRQHandler` / `EXTI4_15_IRQHandler`、`DMA1_Channel2_3_IRQHandler`、`DMA1_Ch4_5_DMAMUX1_OVR_IRQHandler`、`TIM1_BRK_UP_TRG_COM_IRQHandler`；**没有** TIM2/TIM4、只有 USART1/2、I2C1/2、SPI1/2、ADC1
+- 旧测试 `test_unknown_family_skips_vector_rule_without_false_positive` / `test_csrc_missing_vector_table_is_unknown` 用的 `family="g030"` 已不再是「无表家族」→ 改 `family="l0"`
+- 新增 3 个测试（表内容 / F1 写法在 G0 上报 ISR_VECTOR_UNKNOWN / G0 已知 ISR 不报 VECTOR_TABLE_MISSING）→ **414 passed in 2.9 s**
+- README：向量表说明与五态示例的 `--family g0` → `--family l0`；F4 对比表的 csrc 行补 G0
+
+| 验证 | 本次结果 |
+|---|---|
+| 表格数据来源 | `startup_stm32g030xx.s`（ST CubeG0 官方）里 `grep -oE '[A-Za-z0-9_]+_IRQHandler'` 去重 = **23 个**，与 `G0_G030_VECTORS` 中的 IRQ 名一一对上 |
+| 自动化测试 | `python -m pytest` → **414 passed in 2.93 s** |
+| 规则回归 | bench_traps 26/26 · negative 3/3 · regress 6/6 · MCP 6/6 |
+
+
 ## 未发布（2026-12-20）— F4 收尾：DMA 接收 / check_compile / 2 通道 ADC / README F4 一节
 
 - **F4 DMA 接收**：`dma_rx.c.in` 参数化（`{{DMA_CH}} {{DMA_CLK}} {{DMA_HT_FLAG}} {{DMA_TC_FLAG}} {{DMA_EXTRA}}`）；F4 用 `DMA2_Stream2 + DMA_CHANNEL_4`（USART1）、`DMA1_Stream5`（USART2），HT/TC 用 `__HAL_DMA_GET_HT_FLAG_INDEX(&g_hdma_rx)`

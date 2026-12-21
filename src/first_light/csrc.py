@@ -78,6 +78,22 @@ F4_F401_VECTORS: Set[str] = _CORE_HANDLERS | {
     "I2C3_EV_IRQHandler", "I2C3_ER_IRQHandler", "FPU_IRQHandler", "SPI4_IRQHandler",
 }
 
+# ─────────────────────────────────────────────────────────────
+# 向量表（STM32G030，startup_stm32g030xx.s 逐项核对）
+# 数据源：STM32CubeG0 Drivers/CMSIS/.../Templates/gcc/startup_stm32g030xx.s（ST 官方）
+# G0 的差别：中断合并得多（EXTI0_1 / EXTI2_3 / EXTI4_15、DMA1_Channel2_3、
+#   TIM1_BRK_UP_TRG_COM），没有 TIM2/TIM4、只有 USART1/2、I2C1/2、SPI1/2、ADC1 单路。
+# ─────────────────────────────────────────────────────────────
+G0_G030_VECTORS: Set[str] = _CORE_HANDLERS | {
+    "WWDG_IRQHandler", "FLASH_IRQHandler", "RCC_IRQHandler",
+    "EXTI0_1_IRQHandler", "EXTI2_3_IRQHandler", "EXTI4_15_IRQHandler",
+    "DMA1_Channel1_IRQHandler", "DMA1_Channel2_3_IRQHandler", "DMA1_Ch4_5_DMAMUX1_OVR_IRQHandler",
+    "ADC1_IRQHandler", "TIM1_BRK_UP_TRG_COM_IRQHandler", "TIM1_CC_IRQHandler",
+    "TIM3_IRQHandler", "TIM14_IRQHandler", "TIM16_IRQHandler", "TIM17_IRQHandler",
+    "I2C1_IRQHandler", "I2C2_IRQHandler", "SPI1_IRQHandler", "SPI2_IRQHandler",
+    "USART1_IRQHandler", "USART2_IRQHandler", "RTC_TAMP_IRQHandler",
+}
+
 # 家族 → 向量表；None = 没有表（跳过该条，不猜）
 VECTOR_TABLES: Dict[str, Optional[Set[str]]] = {
     "f1": F1_MD_VECTORS,
@@ -86,8 +102,8 @@ VECTOR_TABLES: Dict[str, Optional[Set[str]]] = {
     "f4": F4_F401_VECTORS,
     "f401": F4_F401_VECTORS,
     "l0": None,
-    "g0": None,
-    "g030": None,
+    "g0": G0_G030_VECTORS,
+    "g030": G0_G030_VECTORS,
 }
 
 # ─────────────────────────────────────────────────────────────
@@ -489,7 +505,7 @@ def lint_files(paths: Iterable, family: str = "f1") -> List[Finding]:
         out.append(Finding(
             "VECTOR_TABLE_MISSING", "unknown", family or "?",
             f"没有 {family} 家族的中断向量表，向量名核对已跳过（跳过 ≠ 没问题）",
-            ["目前只有 F1 中密度向量表是逐项核对的；F4/L0/G0 待补实测基准"],
+            ["已有表：F1 中密度 / F4 F401xC / G0 G030；L0 无表（还没有 L0 家族支持）"],
         ))
     return out
 

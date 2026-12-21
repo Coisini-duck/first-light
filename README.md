@@ -345,7 +345,7 @@ python scripts/lint_csrc.py --dir Core/Src --json
 
 **两条分寸**：
 
-- 没有该家族向量表（**L0/G0 暂缺**；**F1 与 F4 已有表** —— F4 来自 ST `startup_stm32f401xc.s` 逐项核对）时，向量名这条**跳过并明确说明**，不按空集合比对——
+- 没有该家族向量表（**F1 / F4 / G0 已有表** —— F4 来自 `startup_stm32f401xc.s`、G0 来自 `startup_stm32g030xx.s` 逐项核对；**L0 无表**，也没有 L0 家族支持）时，向量名这条**跳过并明确说明**，不按空集合比对——
   缺数据默认"不确定"，不是"报错"（与 `checks.py` 的 `has_map` 同一原则）。
 - `CLK_NOT_ENABLED` 只在**整份工程**都没有该外设的 `__HAL_RCC_x_CLK_ENABLE()` 时才报：CubeMX 常把 enable 写在 `stm32f1xx_hal_msp.c` 另一个文件里，单文件看会误报。
 - `UART_IRQ_NOT_ENABLED` 同理：`USARTx_IRQHandler` 一般在 `stm32f1xx_it.c`、`HAL_NVIC_EnableIRQ` 在 `msp.c`，整份工程里有任一就不报；纯轮询 `HAL_UART_Receive` 不报。
@@ -381,10 +381,10 @@ python scripts/lint_csrc.py --dir Core/Src --json
 
 ```
 源码纪律检查：0 FAIL / 0 RISK / 1 UNKNOWN（无 FAIL 不等于通过：UNKNOWN 是没查得了）
-  ? [VECTOR_TABLE_MISSING] g0: 没有 g0 家族的中断向量表，向量名核对已跳过（跳过 ≠ 没问题）
+  ? [VECTOR_TABLE_MISSING] l0: 没有 l0 家族的中断向量表，向量名核对已跳过（跳过 ≠ 没问题）
 ```
 
-> 2026-12-16 补：F401CC 的引脚表已由 CubeMX db 生成（`mcu/f401cc.py`），所以「缺引脚表 → PIN_DATA_MISSING」的旧示例改成了仍成立的「缺向量表」（`--family g0`）。
+> 2026-12-16 补：F401CC 的引脚表已由 CubeMX db 生成（`mcu/f401cc.py`），所以「缺引脚表 → PIN_DATA_MISSING」的旧示例改成了仍成立的「缺向量表」（`--family g0`）。**2026-12-21 起 g0 也有向量表了**，示例改为 `--family l0`。
 
 **改动本身很小，意义在这句**：以前「缺引脚功能表、跳过名实核对」写的是 `warn`，
 读起来像"有点小问题"——它其实是"**没查得了**"。把 UNKNOWN 单列，才不会让人把"没查"当成"查过了没问题"。
@@ -473,7 +473,7 @@ F4 和 F1 的差异（不是改几个数字）：
 | ADC | `RCC_PeriphCLKInitTypeDef.AdcClockSelection`、`ADC_SAMPLETIME_55CYCLES_5`、`ADC_REGULAR_RANK_1` | `ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4`、`ADC_SAMPLETIME_56CYCLES`、`Rank = 1`、另填 Resolution / EOCSelection / DMAContinuousRequests |
 | DMA 接收 | `DMA1_Channel5`、`DMA_FLAG_HT5` | `DMA2_Stream2` + `DMA_CHANNEL_4`、`__HAL_DMA_GET_HT_FLAG_INDEX(&g_hdma_rx)`；`dma_rx.c.in` 用 `{{DMA_*}}` 占位符参数化 |
 | 文件 / 库 | `stm32f1xx_it.c`、`system_stm32f1xx.c`、`startup_stm32f103c8tx.s`、`STM32F1xx_HAL_Driver` | `stm32f4xx_it.c`、`system_stm32f4xx.c`、`startup_stm32f401xc.s`、`STM32F4xx_HAL_Driver` |
-| csrc 向量表 | `F1_MD_VECTORS` | `F4_F401_VECTORS`（56 个 IRQ，`startup_stm32f401xc.s` 逐项）|
+| csrc 向量表 | `F1_MD_VECTORS` | `F4_F401_VECTORS`（56 个 IRQ，`startup_stm32f401xc.s` 逐项）；G0：`G0_G030_VECTORS`（23 个 IRQ，`startup_stm32g030xx.s` 逐项，12-21 补）|
 
 实测（12-20，WSL `arm-none-eabi-gcc` 13.2.1，`-Wall -Wextra`，生成代码 0 告警）：
 

@@ -63,7 +63,7 @@ def test_summarise_with_no_unknown_has_no_note():
 def test_csrc_missing_vector_table_is_unknown(tmp_path):
     p = tmp_path / "main.c"
     p.write_text("void WWDG_IRQHandler(void) {}\n", encoding="utf-8")
-    fs = lint_files([p], family="g030")
+    fs = lint_files([p], family="l0")
     hit = [f for f in fs if f.code == "VECTOR_TABLE_MISSING"]
     assert hit and hit[0].level == "unknown"
 
