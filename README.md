@@ -153,7 +153,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 ```
 
-场景 ② 的底座（2026-12-15 20:2x 复跑）：`python -m pytest` → **386 passed in 2.14s**（2.1–2.3 s 浮动，0 failed）。
+场景 ② 的底座（2026-12-23 复跑）：`python -m pytest` → **414 passed in 2.73s**（0 failed）。
 
 > 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
 

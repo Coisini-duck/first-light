@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.2.0 — 2026-12-23（把 v0.1.0 之后的 13 条「未发布」合并发布）
+
+> v0.1.0（12-15）是 352 tests；这一版 **414 passed**。GitHub Release 附源码 zip + `SHA256SUMS.txt`。
+
+**能力**（详见下方未发布条目）
+- **F4（STM32F401CC）**：F4 向量表 → 代码生成适配 → `check_compile --mcu F4` → DMA 接收（Stream+Channel）/ 2 通道 ADC scan → `verify_all --mcu STM32F401CC`
+- **G0 向量表** G0_G030_VECTORS（23 IRQ + 9 核异常，逐项照 `startup_stm32g030xx.s`）
+- **ESP-IDF**：v5.5.7 真 `idf.py build` 跑通（build/esp32_real）
+- **csrc 第 8 条** `UART_IRQ_NOT_ENABLED`（12-20 反应力测试器真事故）→ 8 条源码纪律规则
+- **多页 `.eprj3` 实测**（read-pins.js 适配 4.1.128，52 行/13 跨页网络）+ **MULTI_BOARD** 明确报错（不假装支持）
+- **改板回归** `revdiff`（逐网络 diff → DRIFT 退出码 1）
+- 文档：计数统一 414 + README 首屏导航/定位句；演示视频重录 **375 → 414**
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **414 passed in 2.73 s** |
+| 演示视频 | `first_light_demo.mp4` 重录（卡片数字 375 → 414；pytest 输出 6 行实跑格式）|
+| release | `first-light-0.2.0.zip` + `SHA256SUMS.txt` 附在 GitHub Release |
+
 ## 未发布（2026-12-23）— 文档：计数统一 414 + README 首屏导航 / 定位句
 
 - 过时的 **`411`** 计数统一改为 **414**（README / AGENTS / REVIEW / DELIVERY_GATE / JUDGES_GUIDE / testcases 共 19 处；CHANGELOG 历史条目不动）
