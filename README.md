@@ -1821,10 +1821,10 @@ python scripts/vendor_leaderboard.py
 - [x] 验收表与自动化测试（414 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
-- [ ] 演示视频
+- [x] 演示视频（89.5 s / 414 passed，release v0.2.0 附件）
 - [x] 提交前公开仓库（已公开：https://github.com/Coisini-duck/first-light ，MIT，2026-12-05 起连续提交）
 
-> 仓库已公开；演示视频待录（视频奖 1/15）。
+> 仓库已公开；演示视频已录（89.5 s，见 release v0.2.0 附件；视频奖 1/15 前发布）。
 
 ## 参赛信息
 
