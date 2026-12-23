@@ -1,5 +1,16 @@
 # Changelog
 
+## 未发布（2026-12-23）— 文档：计数统一 414 + README 首屏导航 / 定位句
+
+- 过时的 **`411`** 计数统一改为 **414**（README / AGENTS / REVIEW / DELIVERY_GATE / JUDGES_GUIDE / testcases 共 19 处；CHANGELOG 历史条目不动）
+- README 顶部新增导航锚点行（3 分钟导览 · 30 秒看懂 · 快速开始 · 验收表 · 交付门禁 · Skill · REVIEW）+ 定位句「**别人的 AI 停在画布上，我们的停在板子上**」
+- 借鉴同赛道 Power-Budget（EDA 电源树扩展）的 README 首屏结构（定位句 + 锚点导航）；其 CHANGELOG 验证表格式我们已在用
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **414 passed in 2.90 s** |
+| 文档一致性 | `grep -rn "\b411\b"` 只剩 CHANGELOG 历史条目（有意保留）|
+
 ## 未发布（2026-12-21）— G0 向量表（csrc 向量名核对支持 G030）
 
 - **`G0_G030_VECTORS`**（23 个 IRQ + 9 个核异常）：数据源 `STM32CubeG0/Drivers/CMSIS/.../Templates/gcc/startup_stm32g030xx.s` 逐项抄入；`VECTOR_TABLES["g0"]` / `["g030"]` 由 `None` → 表
