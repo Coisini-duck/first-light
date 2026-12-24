@@ -3,7 +3,7 @@ import first_light
 
 
 def test_version():
-    assert first_light.__version__.startswith("0.1")
+    assert first_light.__version__.startswith("0.2")
 
 
 def test_import_pipeline_modules():

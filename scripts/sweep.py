@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from first_light import __version__ as FL_VERSION    # noqa: E402
 from first_light.project import emit_project        # noqa: E402
 import e2e                                          # noqa: E402
 
@@ -286,9 +287,9 @@ code {{ background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px;
 </style></head><body>
 
 <h1>first-light · 上板实测报告</h1>
-<div class="sub">生成时间 {stamp}　·　STM32F103C8T6 蓝板　·　PA0→PA1 硬件回环　·　sysclk={sysclk} MHz</div>
+<div class="sub">生成时间 {stamp}　·　first-light v{FL_VERSION}　·　STM32F103C8T6 蓝板　·　PA0→PA1 硬件回环　·　sysclk={sysclk} MHz</div>
 
-<div class="verdict">✓ {total_ok}/{total} 个测试点在容差内</div>
+<div class="verdict">✓ 已通过 {total_ok}/{total} 项（测试点在容差内）</div>
 
 <div class="grid">
   <div class="card">
@@ -325,7 +326,9 @@ code {{ background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px;
 测量原理：固件按 fs 采样 PA1（与 PA0 短接），数上升沿求频率、用均值与摆幅求占空比。<br>
 I2C 总线扫描（'S' 探针）：{i2c_line} —— 总线上没有从机时全 NACK 才是对的，
 能扫完 112 个地址本身就说明 I2C 外设真的在发时钟。<br>
-容差：占空比 ±2 个点、频率 ±1%。超出时标黄/红，不修饰。
+容差：占空比 ±2 个点、频率 ±1%。超出时标黄/红，不修饰。<br>
+<b>未验证（明写）</b>：F401 真板 · ESP32 上板 · 多板工程 —— 本页只覆盖 F103 蓝板 PA0→PA1 回环，
+其余见 <code>docs/testcases.md</code> 第六节「明确未覆盖」。
 </div>
 </body></html>"""
 

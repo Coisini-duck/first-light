@@ -1,5 +1,22 @@
 # Changelog
 
+## 未发布（2026-12-24 · 报告页）— 首屏加版本号 +「已通过 N/M 项」；未验证正面明写
+
+> 借鉴同赛道 ProbePilot 的报告页写法（它首屏写「调试基线 · 已通过 1/8 项」+ 版本号 + 生成时间）。
+
+- `docs/report.html`（`scripts/sweep.py` 的 `render()` 生成）：
+  - sub 行加**版本号**：`生成时间 … · first-light v0.2.0 · STM32F103C8T6 蓝板 · …`
+  - 判定徽章改成进度口径：`✓ 已通过 N/M 项（测试点在容差内）`
+  - 页脚新增「**未验证（明写）**」：F401 真板 · ESP32 上板 · 多板工程 → 指向 `docs/testcases.md` 第六节
+- `first_light.__version__`：`0.1.0-dev` → **`0.2.0`**（与 tag/release 对齐；`test_smoke` 的断言随之改 `0.2`）
+- 新测试 `tests/test_report_render.py`（3 条）：版本号在 / 3/3 通过 / 超容差算 0/2 未过 / 未验证行在 → **423 passed**
+- README「30 秒看懂」：边界后新增「**未验证（正面公示，不藏）**」一条；「看这里」Release 链接 v0.1.0 → **v0.2.0**；F4 状态更新为「F401 板 12-24 到货、未上板」
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **423 passed in 2.9 s** |
+| 报告重渲染 | `python scripts/sweep.py --render-only` → 首屏 `first-light v0.2.0` + `已通过 7/7 项`；页脚「未验证（明写）」 |
+
 ## 未发布（2026-12-24）— MCP 只读工具 5 → 8（check_design / diff_revisions / lint_csrc）
 
 - MCP Server 新增 3 个**只读**工具，都是已有能力的对外开口（不新造逻辑）：

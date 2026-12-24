@@ -1,11 +1,11 @@
 # 验收表 · Testcases
 
 > 每条都要能当场复现。**状态只有两种：通过 / 未覆盖**，没有"基本可用"。
-> 全量 420 项自动化测试，一条命令跑完。
+> 全量 423 项自动化测试，一条命令跑完。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest tests -q        # 420 passed
+python -m pytest tests -q        # 423 passed
 ```
 
 > 测试里**不发任何网络请求**：厂商层用 monkeypatch 替掉 `urlopen`，测协议拼接与错误处理。
@@ -100,7 +100,7 @@ wsl -d Ubuntu-24.04 -- bash -lc \
 | **CLI 全链路进 CI** | 需要运行中的 EDA 客户端，CI 里起不来 | 导出结果靠一次性手工验证 + 夹具快照兜住 |
 | **链接 / 烧录 / 真板（进不了 CI）** | CI 没有工具链与板子 —— 这层只在本地手工跑（`verify_all.py` 计分卡 **9/9**，12-20 复验；F4 只到**编译**，`verify_all --mcu STM32F401CC` 生成+编译已过）| CI 抓不到链接期 / 上电后的错 |
 | **多页原理图** | ✅ **真实两页 `.eprj3` 已验**（`samples/two_page_f103/` + `tests/test_multipage_real.py` 4 项，12-20）：52 行导出全进、`MID` 跨页合并、37 个 GPIO 认出、checks 0 条、codegen 覆盖 `GPIO_PIN_13/0/1/9/6`；合成表 4 项保留（`tests/test_multipage.py`）| **多板（位号重名）仍不支持**，但现在 `checks` 会报 `MULTI_BOARD`（12-20：≥2 个位号各 ≥3 个端口脚，或同一位号同脚号不同引脚名）|
-| **F4 代码生成** | ✅ 已适配并编译（12-20）：AF 号表 `mcu/f401cc_af.py`（46 条，STM32duino 生成自 CubeMX DB 6.0.180）→ `GPIO_InitStruct.Alternate = GPIO_AFx_<inst>`；F4 时钟 `clock_f4.plan_f4` → PLLM=25/N=336/P=4/Q=7 → 84 MHz；F4 HAL 模块 / startup / it 文件名；`arm-none-eabi-gcc -Wall -Wextra` 生成代码 0 告警，app.elf text **58,288 B**；带 ADC 自测的 F4 工程也编过（text **64,316 B**）；`verify_all.py --mcu STM32F401CC` 走 F4 分支（生成+编译已过）| **未上板**（无 F4 板）→ 买板后烧录 + verify_all 9 项 |
+| **F4 代码生成** | ✅ 已适配并编译（12-20）：AF 号表 `mcu/f401cc_af.py`（46 条，STM32duino 生成自 CubeMX DB 6.0.180）→ `GPIO_InitStruct.Alternate = GPIO_AFx_<inst>`；F4 时钟 `clock_f4.plan_f4` → PLLM=25/N=336/P=4/Q=7 → 84 MHz；F4 HAL 模块 / startup / it 文件名；`arm-none-eabi-gcc -Wall -Wextra` 生成代码 0 告警，app.elf text **58,288 B**；带 ADC 自测的 F4 工程也编过（text **64,316 B**）；`verify_all.py --mcu STM32F401CC` 走 F4 分支（生成+编译已过）| **未上板**（F401 Black Pill 2026-12-24 到货）→ 烧录 + `verify_all --mcu STM32F401CC` 9 项 |
 | **非 STM32 系列** | 只有 STM32 的命名规则被验证 | GD32/CH32 的引脚名写法若有差异，需另加用例 |
 
 ## 七、复现步骤（全部手工可走一遍）
