@@ -32,7 +32,8 @@ from typing import Any, Callable, Dict, List
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from first_light.checks import check, summarise          # noqa: E402
+from first_light.checks import check, states, state_of, summarise   # noqa: E402
+from first_light.revdiff import diff_pins, summarise as revdiff_summarise   # noqa: E402
 from first_light.diagnose import diagnose               # noqa: E402
 from first_light.mcu import detect_target               # noqa: E402
 from first_light.parser import load_netlist, load_pins_json   # noqa: E402
@@ -163,6 +164,96 @@ def tool_bench(providers: list = None, confirm_cost: bool = False) -> dict:
             "note": "规则侧与模型侧同题同口径；口径差异（如 T05 共用总线）不应算作能力差距。"}
 
 
+def tool_check_design(path: str, mcu: str = "",
+                      roles: Dict[str, str] | None = None) -> dict:
+    """完整反向检查：逐条返回 Finding（引脚冲突 / 网络名与功能不符 / 总线 / 多板…）。
+
+    与 read_pins 的区别：read_pins 给的是摘要（一行一条的 str），这里给**结构化**的
+    每条问题（code / level / state / target / message / evidence），外加五态计数。
+    只读：不生成、不烧录、不碰硬件。
+    """
+    prj = _load(path)
+    model = mcu or ""
+    if not model:
+        model, _why, _hard = detect_target(prj)
+        model = model or ""
+    findings = check(prj, model, roles=roles or None)
+    st = states(findings)
+    return {
+        "path": path,
+        "mcu": model or "(未识别)",
+        "pass": not findings,
+        "fail": st["FAIL"],
+        "risk": st["RISK"],
+        "unknown": st["UNKNOWN"],
+        "findings": [{
+            "code": f.code,
+            "level": f.level,
+            "state": state_of(f.level),
+            "target": f.target,
+            "message": f.message,
+            "evidence": list(f.evidence)[:5],
+        } for f in findings],
+        "summary": summarise(findings),
+    }
+
+
+def tool_diff_revisions(path_a: str, path_b: str) -> dict:
+    """改板回归：比两版工程/引脚表（旧 → 新），回报漂移。
+
+    改板后旧固件不会自己知道脚换了 —— 先跑这个：moved/removed → DRIFT，
+    列出「旧固件还写着哪些脚」，该按新引脚表重新生成初始化。
+    """
+    a, b = _load(path_a), _load(path_b)
+    d = diff_pins(a, b)
+    out = d.as_dict()
+    out["summary"] = revdiff_summarise(d)
+    return out
+
+
+def tool_lint_csrc(path: str, family: str = "f1") -> dict:
+    """源码纪律检查（8 条规则）：对 .c/.h 文件或整个工程目录做只读静态检查。
+
+    family 决定中断向量表（f1 / f4 / g030 / l0）。源码类问题编译常常能过、上板才炸，
+    所以单独成一个工具让 Agent 在「生成完」之后还能再自检一次。
+    """
+    from first_light import csrc
+
+    p = Path(path)
+    skip = {"Drivers", "CMSIS", "Middlewares", "build", "out", "logs"}
+    if p.is_dir():
+        files = [q for q in sorted(list(p.rglob("*.c")) + list(p.rglob("*.h")))
+                 if not skip & set(q.relative_to(p).parts)]
+    elif p.is_file():
+        files = [p]
+    else:
+        return {"error": f"路径不存在：{path}"}
+    if not files:
+        return {"error": f"{path} 下没有 .c/.h 文件"}
+
+    findings = csrc.lint_files(files, family=family)
+    st = states(findings)
+    return {
+        "path": path,
+        "family": family,
+        "n_files": len(files),
+        "files": [q.name for q in files][:20],
+        "pass": not findings,
+        "fail": st["FAIL"],
+        "risk": st["RISK"],
+        "unknown": st["UNKNOWN"],
+        "codes": sorted({f.code for f in findings}),
+        "findings": [{
+            "code": f.code,
+            "level": f.level,
+            "state": state_of(f.level),
+            "target": f.target,
+            "message": f.message,
+        } for f in findings][:50],
+        "summary": csrc.summarise(findings),
+    }
+
+
 TOOLS: Dict[str, Dict[str, Any]] = {
     "read_pins": {
         "fn": tool_read_pins,
@@ -208,6 +299,35 @@ TOOLS: Dict[str, Dict[str, Any]] = {
         "schema": {"type": "object", "properties": {
             "port": {"type": "string"}, "confirm_board": {"type": "boolean"}},
             "required": ["port"]},
+    },
+    "check_design": {
+        "fn": tool_check_design,
+        "desc": "完整反向检查：逐条返回 Finding（code/level/state/target/message/evidence）+ 五态计数。"
+                "比 read_pins 细：read_pins 只给摘要，这里给结构化问题列表。只读，不生成不烧录。",
+        "schema": {"type": "object", "properties": {
+            "path": {"type": "string", "description": ".eprj3 目录 / .net / .ioc / pins.json"},
+            "mcu": {"type": "string", "description": "可选：芯片型号，如 STM32F103C8；省略则自动识别"},
+            "roles": {"type": "object", "description": '引脚角色覆盖，如 {"PA1":"ADC1_IN1"}'}},
+            "required": ["path"]},
+    },
+    "diff_revisions": {
+        "fn": tool_diff_revisions,
+        "desc": "改板回归：比两版工程/引脚表（旧 → 新），回报 moved/added/removed 与 DRIFT；"
+                "DRIFT 时列出「旧固件还写着的脚」——该重新生成固件。只读。",
+        "schema": {"type": "object", "properties": {
+            "path_a": {"type": "string", "description": "旧版：.eprj3 目录 / .net / .ioc / pins.json"},
+            "path_b": {"type": "string", "description": "新版：同上"}},
+            "required": ["path_a", "path_b"]},
+    },
+    "lint_csrc": {
+        "fn": tool_lint_csrc,
+        "desc": "源码纪律检查（8 条规则：向量名/volatile/ISR 阻塞/SysTick 冲突/printf 重定向/"
+                "时钟使能/UART IRQ 入口/引脚重复初始化）。传 .c/.h 或工程目录（自动跳过 Drivers/build）。",
+        "schema": {"type": "object", "properties": {
+            "path": {"type": "string", "description": ".c/.h 文件，或一个工程目录"},
+            "family": {"type": "string", "enum": ["f1", "f4", "g030", "l0"],
+                       "description": "中断向量表家族，默认 f1"}},
+            "required": ["path"]},
     },
 }
 
@@ -280,6 +400,12 @@ def selftest() -> int:
          "params": {"name": "bench", "arguments": {}}},
         {"jsonrpc": "2.0", "id": 6, "method": "tools/call",
          "params": {"name": "verify", "arguments": {"port": "COM9"}}},
+        {"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+         "params": {"name": "check_design", "arguments": {"path": "samples/f103_diag/pins.json"}}},
+        {"jsonrpc": "2.0", "id": 8, "method": "tools/call",
+         "params": {"name": "diff_revisions", "arguments": {
+             "path_a": "samples/f103_diag/pins.json",
+             "path_b": "samples/f103_diag_revb/pins.json"}}},
     ]
     bad = 0
     for c in calls:
@@ -301,6 +427,13 @@ def selftest() -> int:
         if c["id"] == 6 and r:
             payload = json.loads(r["result"]["content"][0]["text"])
             print(f"      未确认时被拒：{payload['error'][:40]}…")
+        if c["id"] == 7 and r:
+            payload = json.loads(r["result"]["content"][0]["text"])
+            print(f"      检查：{payload['fail']} FAIL / {payload['risk']} RISK / "
+                  f"{payload['unknown']} UNKNOWN")
+        if c["id"] == 8 and r:
+            payload = json.loads(r["result"]["content"][0]["text"])
+            print(f"      改板回归：{payload['verdict']}（moved {len(payload['moved'])}）")
     print(f"\n{len(calls) - bad}/{len(calls)} 通过")
     return 0 if bad == 0 else 1
 

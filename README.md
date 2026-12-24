@@ -37,14 +37,14 @@ PCB 打样寄到了，板上电，灯不亮。
 ## 30 秒看懂
 
 - **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
-- **一条命令**：`python -m pytest` → **414 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
+- **一条命令**：`python -m pytest` → **420 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
 - **两条真事故**：① 真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE` → csrc 第 7 条规则 `CLK_NOT_ENABLED`；② 反应力测试器串口发命令没回应，根因 `HAL_UART_Receive_IT` 挂了但 USART 中断没开 → 第 8 条规则 `UART_IRQ_NOT_ENABLED`
 - **三个场景**：见下节「三个场景：直接复制给 AI 的一句话」（①上电前 ②生成后 ③上电后）
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
 - **改板回归**：`python scripts/diff_revisions.py --a <旧 pins> --b <新 pins>` 逐网络 diff → 网络换脚/删网络判 **DRIFT**（退出码 1，可进 CI），并列出「旧固件还写着的脚」——改板后按 rev B 重新生成
 - **多页原理图**：真实两页 `.eprj3` 已验（`samples/two_page_f103/`：P1 分压 + P2 STM32F103C8T6，52 行 / 13 个网络跨页合并；`scripts/read-pins.js` 适配客户端 4.1.128）
 - **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成；**F4 生成已适配 12-20**：AF 号表 + F4 时钟 + F4 HAL，gcc 编译过（text 58,288 B），**未上板**）；ESP-IDF **真 `idf.py build` 已通过**（12-20，v5.5.7，first_light.bin 168 KB；上板未测）；非 STM32 按设计拒绝
-- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（414 项 + 4 项明确未覆盖）
+- **看这里**：[Release v0.1.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.1.0) · [`docs/testcases.md`](docs/testcases.md)（420 项 + 4 项明确未覆盖）
 - **交付门禁**：[`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md) —— 提交前必过：`pytest` 全绿 + CHANGELOG 带验证表 + `verify_fix` 真修复（**告警归零 ≠ 修好了**）
 
 ## 为什么不是 CubeMX
@@ -153,7 +153,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 ```
 
-场景 ② 的底座（2026-12-23 复跑）：`python -m pytest` → **414 passed in 2.73s**（0 failed）。
+场景 ② 的底座（2026-12-24 复跑）：`python -m pytest` → **420 passed in 2.7s**（0 failed）。
 
 > 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
 
@@ -174,7 +174,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 414 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 420 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -188,7 +188,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`414 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`420 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -996,7 +996,7 @@ python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
 **零依赖**：MCP 的传输层就是 JSON-RPC 2.0 over stdio，手写约 200 行，
 不为它引入 SDK 依赖树——这个仓库全程只用标准库，理由是"评委 clone 下来就能跑"。
 
-### 五个工具
+### 八个工具（5 个做事 + 3 个只读审计）
 
 | 工具 | 作用 | 备注 |
 |---|---|---|
@@ -1005,6 +1005,12 @@ python scripts/mcp_server.py --selftest  # 本地走一遍握手与调用
 | `diagnose` | 设计与实测对比后归因 | 返回 `may_tune_params`，GEN 时为 false |
 | `bench` | 跑陷阱题基线（26 条）| 默认只跑规则（零成本）；跑模型需 `confirm_cost=true` |
 | `verify` | 烧录 + 九项验收 | **需要 `confirm_board=true`** |
+| `check_design` | 结构化反向检查：每条 Finding 的 `code/level/state/target/message/evidence` + 五态计数 | 只读（`read_pins` 的详细版）|
+| `diff_revisions` | 改板回归：`moved/added/removed` → DRIFT + 「旧固件还写着的脚」| 只读（= `revdiff`）|
+| `lint_csrc` | 源码纪律检查（8 条规则），对 `.c/.h` 或工程目录（自动跳过 Drivers/build）| 只读（= `csrc`）|
+
+> 后 3 个是 2026-12-24 加的：同赛道 OhmWatch 有 18 个工具，我们之前只有 5 个，
+> 补齐的是**已有能力（checks / revdiff / csrc）的对外开口**，没有为凑数新造逻辑。
 
 ### 修复验收：`verify_fix`（告警归零 ≠ 修好了）
 
@@ -1731,11 +1737,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4203}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-414 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+420 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 414 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 420 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商
@@ -1818,10 +1824,10 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（414 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（420 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
-- [x] 演示视频（89.5 s / 414 passed，release v0.2.0 附件）
+- [x] 演示视频（89.5 s，录制时 414 passed；release v0.2.0 附件）
 - [x] 提交前公开仓库（已公开：https://github.com/Coisini-duck/first-light ，MIT，2026-12-05 起连续提交）
 
 > 仓库已公开；演示视频已录（89.5 s，见 release v0.2.0 附件；视频奖 1/15 前发布）。

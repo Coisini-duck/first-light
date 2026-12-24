@@ -15,8 +15,9 @@ description: Use when a PCB has come back from the fab and needs to run — turn
 
 ## 优先用 MCP，其次用 CLI
 
-如果宿主支持 MCP，直接用 `scripts/mcp_server.py` 暴露的五个工具
-（`read_pins` / `generate` / `diagnose` / `verify` / `bench`）——不用拼命令行，参数由 schema 约束。
+如果宿主支持 MCP，直接用 `scripts/mcp_server.py` 暴露的八个工具
+（`read_pins` / `generate` / `diagnose` / `verify` / `bench` / `check_design` / `diff_revisions` / `lint_csrc`）——不用拼命令行，参数由 schema 约束。
+只读三件套：`check_design`（结构化 Finding + 五态）、`diff_revisions`（改板漂移）、`lint_csrc`（8 条源码纪律）。
 
 `bench` 是自检用的：跑 26 条陷阱题规则基线（零 API、只读），宿主可以随手问一句
 「你的检查还行吗」，拿到 `26/26` 或具体哪几条失败。上板类工具（`verify`）必须带

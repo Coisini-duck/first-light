@@ -1,5 +1,21 @@
 # Changelog
 
+## 未发布（2026-12-24）— MCP 只读工具 5 → 8（check_design / diff_revisions / lint_csrc）
+
+- MCP Server 新增 3 个**只读**工具，都是已有能力的对外开口（不新造逻辑）：
+  - `check_design(path, mcu?, roles?)` → 结构化 Finding 列表（code/level/state/target/message/evidence）+ 五态计数 + summary（`read_pins` 只给一行摘要，这个给可点的明细）
+  - `diff_revisions(path_a, path_b)` → revdiff：moved/added/removed、DRIFT、`old_pins`（旧固件还写着的脚）+ summary
+  - `lint_csrc(path, family?)` → 8 条源码纪律规则；传 `.c/.h` 或工程目录（自动跳过 Drivers/CMSIS/Middlewares/build/out/logs），返回 codes + findings
+- `--selftest` 6 → **8 个调用**（+ `check_design`、+ `diff_revisions`），多打印一行结果
+- 测试：`test_mcp_server.py` 5 工具 → 8 工具 + 6 个新用例（坏引脚报 NET_FUNC_MISMATCH / 无型号是 UNKNOWN 不是 PASS / DRIFT 6 条 moved + old_pins / 同一文件 PASS / ISR 非 volatile / 跳过 Drivers 目录）→ **420 passed**
+- 计数统一 414 → **420**（README / AGENTS / REVIEW / DELIVERY_GATE / JUDGES_GUIDE / testcases；演示视频那一行注明「录制时 414 passed」）
+- 动机：同赛道 OhmWatch 有 18 个 MCP 工具，我们只有 5 个 → 工具面偏薄
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **420 passed in 2.7 s** |
+| MCP 自检 | `python scripts/mcp_server.py --selftest` → **8/8 通过**（含 check_design 0 FAIL/0 RISK/1 UNKNOWN、diff_revisions DRIFT moved 6）|
+
 ## v0.2.0 — 2026-12-23（把 v0.1.0 之后的 13 条「未发布」合并发布）
 
 > v0.1.0（12-15）是 352 tests；这一版 **414 passed**。GitHub Release 附源码 zip + `SHA256SUMS.txt`。
