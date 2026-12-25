@@ -1,5 +1,16 @@
 # Changelog
 
+## 未发布（2026-12-25 · 文档）— README：官方 CLI 数据入口提到最前 + 修 `--file` → `--code-file`
+
+- README「这是什么」之后新增「**数据从哪来（官方 CLI）**」：`lceda-pro open --path <工程>.eprj3 --headless true` → `lceda-pro invoke --session <id> --code-file scripts/read-pins.js`；并写明「不自己解析 `.esch2` 几何、不用第三方解析库」
+- 「30 秒看懂」首条新增 **数据从哪来（CLI）**：555 Blinky 读 107 脚 / 多页 294 器件 717 脚 → 评审 30 秒内看得到「赛制指定用 CLI 和 eprj3」的 CLI 这一环
+- 修「用自己的工程」里过时的 `--file` → **`--code-file`**（本机 CLI 4.1.128 的 `--help` 里没有 `--file` 选项）
+- 12-25 实测：headless `open` → `invoke --code-file read-pins.js` → 107 脚，与 `tests/fixtures/lceda_555_pins.json` 的 (ref,pin,name,net) 一致
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → 423 passed in 2.7 s |
+
 ## 未发布（2026-12-24 · 报告页）— 首屏加版本号 +「已通过 N/M 项」；未验证正面明写
 
 > 借鉴同赛道 ProbePilot 的报告页写法（它首屏写「调试基线 · 已通过 1/8 项」+ 版本号 + 生成时间）。

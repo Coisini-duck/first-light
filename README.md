@@ -19,6 +19,13 @@ PCB 打样寄到了，板上电，灯不亮。
 `first-light` 通过嘉立创 EDA 官方 CLI 读取 `.eprj3` 工程，还原出「器件 → 引脚 → 网络」的真实连接关系，
 生成 MCU 的 GPIO 初始化配置和一份上电自检清单，让板子第一次上电时就能看见自己活着。
 
+> **数据从哪来（官方 CLI）**
+> ```bash
+> lceda-pro open --path <工程>.eprj3 --headless true                 # → sessionId
+> lceda-pro invoke --session <id> --code-file scripts/read-pins.js   # → 每脚一行：ref / pin / name / x / y / dir / net
+> ```
+> 只吃官方 CLI 的输出（`src/first_light/parser/cli_pins.py` 解析），**不自己解析 `.esch2` 几何、不用第三方解析库**。
+
 它不是画板工具，不是审图工具，也不生成硬件描述语言。
 它只解决一件事：**把已经做出来的板子，先跑起来。**
 
@@ -36,6 +43,7 @@ PCB 打样寄到了，板上电，灯不亮。
 
 ## 30 秒看懂
 
+- **数据从哪来**：**嘉立创 EDA 官方 CLI** —— `lceda-pro invoke --session <id> --code-file scripts/read-pins.js`（脚本随仓库给）→ 每脚一行「位号/脚号/引脚名/坐标/网络名」；555 Blinky 读 107 脚、多页 294 器件 717 脚。**赛制「指定使用 CLI 和 eprj3」的 CLI 这一环就是它**
 - **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
 - **一条命令**：`python -m pytest` → **423 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
 - **两条真事故**：① 真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE` → csrc 第 7 条规则 `CLK_NOT_ENABLED`；② 反应力测试器串口发命令没回应，根因 `HAL_UART_Receive_IT` 挂了但 USART 中断没开 → 第 8 条规则 `UART_IRQ_NOT_ENABLED`
@@ -248,7 +256,7 @@ lceda-pro doctor                         # 期望 connected: true
 lceda-pro mode query
 
 # 2. 从工程里读引脚（脚本随仓库提供：scripts/read-pins.js）
-lceda-pro invoke --session <session-id>   --file scripts/read-pins.js   --args '{"refs":["U1","U2"]}' > pins.json
+lceda-pro invoke --session <session-id> --code-file scripts/read-pins.js --args '{"refs":["U1","U2"]}' > pins.json
 
 # 3. 生成 GPIO 初始化代码
 python -c "
