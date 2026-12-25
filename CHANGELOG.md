@@ -1,5 +1,15 @@
 # Changelog
 
+## 未发布（2026-12-25 · 文档）— README 顶部「一眼看数字」+「一条命令看结果」
+
+- 借鉴同赛道作品「数字先行」：在 README 导航行下加一个 4 行数字条（全部可当场复现）：423 passed / 555 107 脚 · 多页 294 器件 717 脚 / 真机 9/9 计分卡 · UART 4096 B 零丢包 · 115200 baud 349 ms / 0 告警 · app.hex 158,437 B / 8 条纪律规则 · 8 个 MCP 工具 · 7 家 LLM T1 4/4 / 陷阱题 26 条：规则 26/26、模型 15–26/26
+- 加一行「一条命令看结果」：`python scripts/demo_f103_diag.py`
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → 423 passed（3.5 s）|
+| demo 命令 | `demo_f103_diag.py` → 末尾 `未识别 3 个引脚…：PC13, VSS, VDD`（与文档一致）|
+
 ## 未发布（2026-12-25 · 文档）— README：官方 CLI 数据入口提到最前 + 修 `--file` → `--code-file`
 
 - README「这是什么」之后新增「**数据从哪来（官方 CLI）**」：`lceda-pro open --path <工程>.eprj3 --headless true` → `lceda-pro invoke --session <id> --code-file scripts/read-pins.js`；并写明「不自己解析 `.esch2` 几何、不用第三方解析库」

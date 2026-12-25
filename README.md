@@ -8,6 +8,14 @@
 
 [3 分钟导览](docs/JUDGES_GUIDE.md) · [30 秒看懂](#30-秒看懂) · [快速开始](#快速开始) · [验收表](docs/testcases.md) · [交付门禁](docs/DELIVERY_GATE.md) · [Skill](skills/first-light/SKILL.md) · [REVIEW](REVIEW.md)
 
+> **一眼看数字**（全部可当场复现，不用联网、不用 EDA 客户端、不用 API Key）
+> · **423 passed**（`python -m pytest`，~2 s，CI 绿）· 官方 CLI 读真工程：555 Blinky **107 脚**，多页 **294 器件 717 脚**
+> · 真机：**上板 9/9 计分卡**、UART 4096 B **零丢包**、115200 baud 实测 349 ms · 生成工程 `arm-none-eabi-gcc -Wall -Wextra` **0 告警**（`app.hex` 158,437 B）
+> · **8 条**「编译能过、上板才炸」源码纪律规则 · **8 个 MCP 工具** · **7 家 LLM** T1 4/4
+> · 换问法就分层：同一张引脚表 24 条「该怎么配」7 家全对 → 26 条「哪里配错了」**规则 26/26、模型 15–26/26**（**模型擅长生成，不擅长否定**）
+>
+> **一条命令看结果**：`python scripts/demo_f103_diag.py` → 引脚表 → 认出 USART1 / I2C1 / TIM2 / ADC1 → 生成 `MX_GPIO_Init()` → 上电自检清单
+
 ---
 
 ## 这是什么
