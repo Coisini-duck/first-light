@@ -72,3 +72,10 @@ def test_validate_package_unknown_model():
 def test_functions_of_uses_resolved_model():
     assert "USART1_TX" in mcu.functions_of("STM32F103CBT6", "A", 9)
     assert mcu.functions_of("CH32V203C8T6", "A", 9) == []
+
+
+def test_validate_package_allows_osc_pins_on_lqfp48():
+    """LQFP48 有 PD0/PD1（OSC_IN/OSC_OUT 晶振脚）——
+    2026-12-25 盲测真板时被误报「LQFP48 没有 D 端口」。"""
+    pins = [Pin("U1", "5", "PD0-OSC_IN"), Pin("U1", "6", "PD1-OSC_OUT")]
+    assert mcu.validate_package("STM32F103C8", pins) == []

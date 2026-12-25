@@ -22,7 +22,7 @@
 
 ## 封装校验
 
-LQFP48 只引出 PA0-15、PB0-15、PC13-15。网表里若出现 PC0，
+LQFP48 引出 PA0-15、PB0-15、PC13-15，外加 PD0/PD1（OSC_IN/OSC_OUT 晶振脚）。网表里若出现 PC0，
 说明封装不是 LQFP48（或解析错了）——要报出来，而不是硬生成一个不存在的脚。
 
 数据来源：STM32F103x8/xB 数据手册 Table 5。
@@ -73,6 +73,9 @@ PACKAGE_PORTS: Dict[str, Dict[str, set]] = {
         "A": set(range(16)),                       # PA0-PA15
         "B": set(range(16)),                       # PB0-PB15
         "C": {13, 14, 15},                         # 只有 PC13-PC15
+        # PD0/PD1 = OSC_IN/OSC_OUT（晶振脚，脚名就叫 PD0-OSC_IN / PD1-OSC_OUT）。
+        # 2026-12-25 盲测真板误报「LQFP48 没有 D 端口」→ 补上；不配成 GPIO（roles 判 OSC）。
+        "D": {0, 1},
     },
     "STM32F401CC": _F401CC_PACKAGE,             # UFQFPN48：PA0-15 / PB0-10,12-15 / PC13-15 / PH0-1
 }

@@ -207,3 +207,22 @@ def test_probe_commands_present(fake_sdk, tmp_path):
     src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
     for token in ("WAVE:", "RXSTAT:", "RST:OK", "ECHO:1", "ECHO:0", "I2C:END"):
         assert token in src, f"缺命令 {token}"
+
+
+def test_dump_wave_does_not_use_undeclared_buffer_without_selftest(fake_sdk, tmp_path):
+    """selftest=False 时没有 g_st_buf（它只在 selftest.c.in 里定义）——
+    波形导出必须退成桩，否则 main.c 引用未定义变量编译不过。
+    2026-12-25 盲测一块别人的真板（35 器件 / 163 脚，ADC + USART）抓到的 bug。"""
+    out = tmp_path / "out"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out))       # 默认 selftest=False
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "g_st_buf" not in src
+    assert "WAVE:none" in src
+
+
+def test_dump_wave_uses_buffer_when_selftest_on(fake_sdk, tmp_path):
+    out = tmp_path / "out_st"
+    emit_project(str(FIXTURE_PINS), str(fake_sdk), str(out), selftest=True,
+                 roles={"PA1": "ADC1_IN1"})
+    src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
+    assert "g_st_buf" in src

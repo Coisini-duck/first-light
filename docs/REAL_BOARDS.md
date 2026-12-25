@@ -1,0 +1,56 @@
+# 真实开源板盲测（别人的工程）· 2026-12-25
+
+> 目的：不看自家 `samples/`，拿 **GitHub 上别人的 `.eprj3` 工程** 走一遍完整管线
+> （`lceda-pro open` → `read-pins.js` → 解析 → 识别 → 生成 → 编译）。
+> 结果：**抓出 2 个真 bug，已修 + 加测试**（423 → 426 passed）。
+
+## 板 1 · `ymm23596-gif/EDA-` · `projects/STM32F103C8T6`（STM32F103C8T6 最小系统板）
+
+| 步 | 结果 |
+|---|---|
+| 取工程 | 5 个文件（`.eprj3` 2 KB + `PCB1.epcb2` + 2×`.esch2` + `.ecfg`），~2.4 MB |
+| `lceda-pro open --headless true` | ✅ 拿到 sessionId |
+| `invoke --code-file scripts/read-pins.js` | ✅ **163 行**引脚（位号/脚号/引脚名/坐标/网络名）|
+| 解析 | **35 器件 / 163 脚 / 47 网络**；MCU = U1，**37 个端口脚** |
+| 型号 | 网表没有 PARTTYPE → **「未识别」，按 STM32F103C8 生成**（报告里照实写）|
+| 自动识别外设 | **USART1/2/3、I2C1、TIM1(CH1,CH4)、TIM2(CH1,CH2)、TIM3(CH1–4)、TIM4(CH3,CH4)、ADC1(2 通道)** → 20 个脚 claimed |
+| 生成 + 编译 | `arm-none-eabi-gcc -Wall -Wextra` **0 告警**，`app.hex **180,360 B**` |
+| 上板 | ❌ 没这块板（只到编译）|
+
+**抓到 2 个真 bug（已修、已加测试）**
+1. **`g_st_buf` 未定义 → 编译失败**（`Core/Src/main.c:379`）
+   有 ADC 但 `selftest=False` 时，波形探针 `probe_dump_wave()` 仍引用 `g_st_buf`——而它只定义在 `selftest.c.in` 里（`selftest=True` 才生成）。
+   修：`echo_body(..., has_wave=bool(selftest))`，无自测就退成 `WAVE:none` 桩（和「没有 ADC」同一条路）。
+   测试：`tests/test_project.py::test_dump_wave_does_not_use_undeclared_buffer_without_selftest` / `..._when_selftest_on`。
+2. **`validate_package` 误报 `PD0 / PD1：LQFP48 没有 D 端口`**
+   STM32F103C8 的 LQFP48 **本来就有 PD0/PD1**（脚名 `PD0-OSC_IN` / `PD1-OSC_OUT`，晶振脚）。
+   修：`PACKAGE_PORTS["STM32F103C8"]` 补 `"D": {0,1}`（roles 判为 OSC，不会配成 GPIO）。
+   测试：`tests/test_mcu.py::test_validate_package_allows_osc_pins_on_lqfp48`。
+
+**诚实写下的局限**：这块板的网络名全是 `PA0 / PA1 / …` 这种通用名 → 方向判不出 →
+输出里照实写 **「未识别 143 个引脚（未生成初始化）」**，不硬猜。
+
+## 板 2 · `Aye10032/github-history-3d` · `hardware/LED-Board`（纯 LED 板，无 MCU）
+
+| 步 | 结果 |
+|---|---|
+| 解析 | 15 器件 / 32 脚 / 10 网络；**MCU 脚 = 0** |
+| 行为 | `SystemExit: 没有识别到 MCU 引脚，无法生成工程` —— **优雅拒绝，不崩** |
+
+## 前后对比
+| 项 | 修前 | 修后 |
+|---|---|---|
+| `python -m pytest` | 423 | **426 passed** |
+| 板 1 生成工程编译 | ❌ `g_st_buf` undeclared | ✅ 0 告警 · app.hex 180,360 B |
+| 板 1 package 误报 | 2 条 | **0** |
+
+## 复现
+```bash
+# 1) 下载工程（公开仓）→ 放到 <dir>/
+# 2) 读引脚
+lceda-pro open --path <dir>/STM32F103C8T6.eprj3 --headless true     # → sessionId
+lceda-pro invoke --session <id> --code-file scripts/read-pins.js > pins.json
+# 3) 解析（pins.json 是 {"ok":true,"value":[...]}，取 value 存成数组）
+# 4) 生成 + 编译
+python scripts/emit_project.py --pins pins_array.json --sdk <F103 CubeMX 工程> --out build/b1 --build
+```

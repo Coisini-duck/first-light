@@ -327,7 +327,8 @@ def emit_sysclock(target_mhz: int = 72, family: str = "F1", hse_mhz: float = 8.0
                .replace("{{APB2_DIV}}", str(ck.apb2_div))
                .replace("{{LATENCY}}", str(ck.latency)))
 
-def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq", family: str = "F1") -> str:
+def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq", family: str = "F1",
+              has_wave: bool = True) -> str:
     """生成主循环里的在线探针（回环 / 波形导出 / I2C 扫描）。
 
     横幅证明能发，自测证明跑对了，探针证明能把证据交出来：
@@ -358,7 +359,10 @@ def echo_body(plan, n_samp: int = 512, rx_mode: str = "irq", family: str = "F1")
         ])
         scan_call = "    if (rx == 83) { probe_i2c_scan(); continue; }   /* 83 = ASCII S */"
     # 没有 ADC 就没有 g_st_buf，波形导出要换成桩，否则引用未定义缓冲编译不过
-    if getattr(plan, "adc", None):
+    # 2026-12-25 盲测真板抓到的 bug：**有 ADC 但 selftest=False 时同样没有 g_st_buf**
+    # （g_st_buf 只在 selftest.c.in 里定义）→ 也必须换成桩。判据是「这次有没有生成自测」，
+    # 不是「有没有 ADC」。
+    if getattr(plan, "adc", None) and has_wave:
         dump_fn = chr(10).join([
             "static void probe_dump_wave(void)",
             "{",
@@ -442,7 +446,7 @@ def compose_main(prj, mcu_name: str, plan, gpio_code: str, periph_code: str,
                  periph_gpio_code: str = "", board: str = "",
                  selftest_code: str = "", selftest_call: str = "",
                  sysclock_code: str = "", n_samp: int = 512,
-                 rx_mode: str = "irq") -> str:
+                 rx_mode: str = "irq", has_selftest: bool = False) -> str:
     """拼出 main.c。顺序：HAL → 时钟 → 外设 GPIO → GPIO → 外设 → 主循环。"""
     calls = []
     for name in (plan.usarts or {}):
@@ -481,7 +485,8 @@ int __io_putchar(int ch)
 
     notes = "\n".join(f" *   - {n}" for n in (plan.notes or [])[:12])
     echo = echo_body(plan, n_samp, rx_mode,
-                     family="F4" if "f4" in (mcu_name or "").lower() else "F1")
+                     family="F4" if "f4" in (mcu_name or "").lower() else "F1",
+                     has_wave=has_selftest)
     echo_poll = 'probe_poll();' if echo else ''
     _fn = 'probe_dma_start' if rx_mode == 'dma' else 'probe_rx_start'
     echo_start = ('  ' + _fn + '();   /* 开接收 + 环形缓冲 */') if echo else ''
@@ -775,7 +780,8 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                           emit_periph_gpio(plan, fam), board=target_note,
                           selftest_code=st_code, selftest_call=st_call,
                           sysclock_code=emit_sysclock(sysclk_mhz, fam, hse_mhz if hse_mhz else 8.0),
-                          n_samp=n_samp, rx_mode=rx_mode)
+                          n_samp=n_samp, rx_mode=rx_mode,
+                          has_selftest=bool(st_code))
 
     (out / "Core" / "Src" / "main.c").write_text(main_c, encoding="utf-8", newline="\n")
     (out / "Core" / "Inc" / "main.h").write_text(

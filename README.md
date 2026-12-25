@@ -9,10 +9,11 @@
 [3 分钟导览](docs/JUDGES_GUIDE.md) · [30 秒看懂](#30-秒看懂) · [快速开始](#快速开始) · [验收表](docs/testcases.md) · [交付门禁](docs/DELIVERY_GATE.md) · [Skill](skills/first-light/SKILL.md) · [REVIEW](REVIEW.md)
 
 > **一眼看数字**（全部可当场复现，不用联网、不用 EDA 客户端、不用 API Key）
-> · **423 passed**（`python -m pytest`，~2 s，CI 绿）· 官方 CLI 读真工程：555 Blinky **107 脚**，多页 **294 器件 717 脚**
+> · **426 passed**（`python -m pytest`，~2 s，CI 绿）· 官方 CLI 读真工程：555 Blinky **107 脚**，多页 **294 器件 717 脚**
 > · 真机：**上板 9/9 计分卡**、UART 4096 B **零丢包**、115200 baud 实测 349 ms · 生成工程 `arm-none-eabi-gcc -Wall -Wextra` **0 告警**（`app.hex` 158,437 B）
 > · **8 条**「编译能过、上板才炸」源码纪律规则 · **8 个 MCP 工具** · **7 家 LLM** T1 4/4
 > · 换问法就分层：同一张引脚表 24 条「该怎么配」7 家全对 → 26 条「哪里配错了」**规则 26/26、模型 15–26/26**（**模型擅长生成，不擅长否定**）
+> · **真实开源板盲测 2 块**（别人的工程，`docs/REAL_BOARDS.md`）：F103C8 板 35 器件 163 脚 0 告警编译（180,360 B）；无 MCU 板优雅拒绝；**盲测抓出并修 2 个 bug**（423→426）
 >
 > **一条命令看结果**：`python scripts/demo_f103_diag.py` → 引脚表 → 认出 USART1 / I2C1 / TIM2 / ADC1 → 生成 `MX_GPIO_Init()` → 上电自检清单
 
@@ -53,7 +54,7 @@ PCB 打样寄到了，板上电，灯不亮。
 
 - **数据从哪来**：**嘉立创 EDA 官方 CLI** —— `lceda-pro invoke --session <id> --code-file scripts/read-pins.js`（脚本随仓库给）→ 每脚一行「位号/脚号/引脚名/坐标/网络名」；555 Blinky 读 107 脚、多页 294 器件 717 脚。**赛制「指定使用 CLI 和 eprj3」的 CLI 这一环就是它**
 - **是什么**：读嘉立创 EDA 工程 → 判引脚（占用/复用/时钟/容量）→ 生成 STM32 HAL 工程（0 告警）→ 源码纪律检查 → 上板 9 项计分卡 → 失败归因（GEN/PARAM/HW）。给「打样回来、第一次上电」用。
-- **一条命令**：`python -m pytest` → **423 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
+- **一条命令**：`python -m pytest` → **426 passed**（不联网、不需 EDA 客户端；GitHub Actions 绿）
 - **两条真事故**：① 真机闭环第一次烧录失败，根因是生成代码缺 `__HAL_RCC_TIM2_CLK_ENABLE` → csrc 第 7 条规则 `CLK_NOT_ENABLED`；② 反应力测试器串口发命令没回应，根因 `HAL_UART_Receive_IT` 挂了但 USART 中断没开 → 第 8 条规则 `UART_IRQ_NOT_ENABLED`
 - **三个场景**：见下节「三个场景：直接复制给 AI 的一句话」（①上电前 ②生成后 ③上电后）
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
@@ -61,7 +62,7 @@ PCB 打样寄到了，板上电，灯不亮。
 - **多页原理图**：真实两页 `.eprj3` 已验（`samples/two_page_f103/`：P1 分压 + P2 STM32F103C8T6，52 行 / 13 个网络跨页合并；`scripts/read-pins.js` 适配客户端 4.1.128）
 - **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成；**F4 生成已适配 12-20**：AF 号表 + F4 时钟 + F4 HAL，gcc 编译过（text 58,288 B），**未上板**）；ESP-IDF **真 `idf.py build` 已通过**（12-20，v5.5.7，first_light.bin 168 KB；上板未测）；非 STM32 按设计拒绝
 - **未验证（正面公示，不藏）**：F401 真板（板 12-24 到货、未上板）· ESP32 上板未测 · 多板工程直接报 `MULTI_BOARD` 拒绝 · L0 无家族支持 · 4 项测试明确未覆盖（`docs/testcases.md` 第六节）——**报告页 `docs/report.html` 底部同样明写**
-- **看这里**：[Release v0.2.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.2.0) · [`docs/testcases.md`](docs/testcases.md)（423 项 + 4 项明确未覆盖）
+- **看这里**：[Release v0.2.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.2.0) · [`docs/testcases.md`](docs/testcases.md)（426 项 + 4 项明确未覆盖）
 - **交付门禁**：[`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md) —— 提交前必过：`pytest` 全绿 + CHANGELOG 带验证表 + `verify_fix` 真修复（**告警归零 ≠ 修好了**）
 
 ## 为什么不是 CubeMX
@@ -170,7 +171,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 ```
 
-场景 ② 的底座（2026-12-24 复跑）：`python -m pytest` → **423 passed in 2.9s**（0 failed）。
+场景 ② 的底座（2026-12-24 复跑）：`python -m pytest` → **426 passed in 2.9s**（0 failed）。
 
 > 数字会随提交变化；**以你屏幕上的输出为准**，重点是 0 failed。
 
@@ -191,7 +192,7 @@ export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
-python -m pytest                 # 423 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 426 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ### 三个可运行案例（含预期结果）
@@ -205,7 +206,7 @@ export PYTHONPATH=src
 python -m pytest tests -q
 ```
 
-**预期结果**：`423 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
+**预期结果**：`426 passed`，退出码 0。（数字随测试增加会变，以运行输出为准；重点是 **0 failed**。）
 （测试里不发网络请求：厂商层用 monkeypatch 替掉 `urlopen`，只测协议拼接与错误处理。）
 
 #### 案例 2 · 从 CubeMX 工程生成可编译固件（约 30 秒）
@@ -1754,11 +1755,11 @@ lceda-pro open --headless → {"sessionId":"1f49b9e7-…","durationMs":4233}
 ## 验收表
 
 逐条可复现的验收清单见 **[docs/testcases.md](docs/testcases.md)**：
-423 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
+426 项自动化测试 + 4 项**明确未覆盖**的诚实标注。
 
 ```bash
 export PYTHONPATH=src
-python -m pytest                 # 423 passed（无需装包、无需 PYTHONPATH）
+python -m pytest                 # 426 passed（无需装包、无需 PYTHONPATH）
 ```
 
 ## 支持的模型厂商
@@ -1841,7 +1842,7 @@ python scripts/vendor_leaderboard.py
 - [x] 引脚语义还原（位号 + 引脚号 + 引脚名 + 网络名）
 - [x] GPIO 配置生成器
 - [x] **厂商适配层：7 家实测 4/4 通过**（+ 硅基流动聚合平台，按官方口径不计入厂商数）
-- [x] 验收表与自动化测试（423 项，另有 4 项**明确未覆盖**的诚实标注）
+- [x] 验收表与自动化测试（426 项，另有 4 项**明确未覆盖**的诚实标注）
 - [x] **生成代码编译验证**（arm-none-eabi-gcc 13.2.1，`-Wall -Wextra` **零告警**，目标文件 968 字节）
 - [x] 最小验证固件模板（生成代码替换手写固件，真机 5/5 通过）
 - [x] 演示视频（89.5 s，录制时 414 passed；release v0.2.0 附件）

@@ -1,5 +1,18 @@
 # Changelog
 
+## 未发布（2026-12-25 · 盲测）— 别人的真板盲测：修 2 个 bug（g_st_buf / PD0-PD1），423 → 426 passed
+
+- **真实开源板盲测**（`docs/REAL_BOARDS.md`）：GitHub 上 `ymm23596-gif/EDA-` 的 STM32F103C8T6 最小系统板（35 器件 / 163 脚 / 47 网络）走完整管线：官方 CLI 读引脚 → 识别 USART×3 / I2C1 / TIM1–4 / ADC1（20 脚 claimed）→ 生成 → gcc **0 告警**，`app.hex 180,360 B`；另 `Aye10032/github-history-3d` 的 LED 板（15 器件 / 32 脚，无 MCU）→ 优雅拒绝
+- **修 bug 1**：有 ADC 但 `selftest=False` 时 `probe_dump_wave()` 引用未定义的 `g_st_buf` → 编译失败。改 `echo_body(..., has_wave=bool(selftest))`，无自测退成 `WAVE:none` 桩；+2 测试
+- **修 bug 2**：`validate_package` 误报 `PD0/PD1：LQFP48 没有 D 端口`（LQFP48 有 PD0/PD1 = OSC_IN/OSC_OUT）。`PACKAGE_PORTS["STM32F103C8"]["D"]={0,1}`；+1 测试
+- 同步把 README / JUDGES_GUIDE / testcases / REVIEW 的测试数字 423 → 426
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | `python -m pytest` → **426 passed** |
+| 盲测板 1 | 生成 + 编译 ✅ 0 告警 · app.hex 180,360 B |
+| 盲测板 2 | 无 MCU → 优雅拒绝 |
+
 ## 未发布（2026-12-25 · 文档）— README 顶部「一眼看数字」+「一条命令看结果」
 
 - 借鉴同赛道作品「数字先行」：在 README 导航行下加一个 4 行数字条（全部可当场复现）：423 passed / 555 107 脚 · 多页 294 器件 717 脚 / 真机 9/9 计分卡 · UART 4096 B 零丢包 · 115200 baud 349 ms / 0 告警 · app.hex 158,437 B / 8 条纪律规则 · 8 个 MCP 工具 · 7 家 LLM T1 4/4 / 陷阱题 26 条：规则 26/26、模型 15–26/26
