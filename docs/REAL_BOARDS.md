@@ -85,3 +85,28 @@ python scripts/emit_project.py --pins pins_array.json --sdk <F103 CubeMX 工程>
 | 型号 | PARTTYPE 空 → 未识别 → 兜底 F103C8 → **75 条封装问题**（例：`PE2：STM32F103C8 的封装里没有 E 端口`）|
 | 修后行为 | **被拦住**：`SystemExit: 封装配不上：75 条…`（和板 3 同一条守卫）|
 | 说明 | F1 家族 支持 的 只 有 **F103C8 的 LQFP48 引脚表**（+ F401CC）；ZET6 要 另补 引脚表 才能 生成 —— 这是 P2-2（更多 型号 ）的 缺口，不是 bug |
+
+
+---
+
+# 自己手上这块板：WeAct STM32F401CCU6（2026-12-26）
+
+> 前 4 块是别人的开源工程（盲测）。这块是**真烧真跑**的第一块 F4 板。
+
+| 步 | 结果 |
+|---|---|
+| SWD | ST-Link V2（FW V2J29S7）→ **Device ID 0x433 → STM32F401xD/E · 384 KB**（不是 xC/256 KB） |
+| 生成 | USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1) ADC1(1 ch) ✅ |
+| 编译 | `arm-none-eabi-gcc` **0 告警，181,318 字节** ✅ |
+| 烧录 | `STM32_Programmer_CLI -w -v -rst` → `Download verified successfully` ✅ |
+| 串口 | ❌ 0 字节（CH340 TXD↔RXD 短接回显正常；MCU 侧 CR1=0x202C、BRR=729、PA9 空闲高；PA10 读到 1 但发送时不抖 → 线到 PA10 没通）|
+| 计分卡 | **3/9**（生成 ✅ 编译 ✅ 烧录 ✅）|
+
+**抓到的真 bug**：F4 的 USART **RX 脚被配成 `GPIO_MODE_INPUT`**（F1 的写法）——
+F4 必须 `GPIO_MODE_AF_PP` + `GPIO_AF7_USART1`，否则一个字节都收不到。
+修：`project.py::_af_items(plan, family)`；测试 `test_f4_usart_rx_pin_is_alternate_not_input`。
+
+**工具链坑**：老 `ST-LINK_CLI v3.0.0.0` 对 FW V2J29S7 报 "No ST-LINK detected"，且一跑就把探头打进坏状态
+（要拔插 USB 才能恢复）→ `e2e.do_flash` / `reset_target` 只用 `STM32_Programmer_CLI`。
+
+**环境笔记**：CH340 与 ST-Link 插同一个 USB 集线器时，CH340 一插 ST-Link 就掉；分开插即可。

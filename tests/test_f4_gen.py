@@ -106,3 +106,16 @@ def test_f4_dma_rx_uses_stream_and_channel(fake_sdk_f4, tmp_path):
     assert "DMA_FLAG_HT5" not in src and "DMA_FLAG_TC5" not in src
     assert "__HAL_DMA_GET_HT_FLAG_INDEX" in src
     assert "probe_dma_idle_handler" in src
+
+def test_f4_usart_rx_pin_is_alternate_not_input():
+    """F4 的 USART RX 必须配成复用（AF7）。2026-12-26 真板：PA10 配成 GPIO_MODE_INPUT
+    → 串口一个字节都收不到（回环 0 字节）。
+    """
+    prj = load_pins_json(str(FIXTURE_PINS))
+    plan = codegen.detect(mcu_pins(prj), mcu_name="STM32F401CC")
+    code = emit_periph_gpio(plan, "F4")
+    assert "PA10 ← USART1_RX（GPIO_MODE_AF_PP）" in code
+    assert "GPIO_MODE_INPUT" not in code
+    assert "GPIO_AF7_USART1" in code
+    # F1 不变：RX 是上拉输入
+    assert "USART1_RX（GPIO_MODE_INPUT）" in emit_periph_gpio(plan, "F1")

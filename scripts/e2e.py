@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -30,6 +31,29 @@ from first_light.project import emit_project      # noqa: E402
 
 STLINK = (r"C:\Program Files (x86)\STMicroelectronics\STM32 ST-LINK Utility"
           r"\ST-LINK Utility\ST-LINK_CLI.exe")
+
+# 2026-12-26 真机实测：
+#   * 老 ST-LINK_CLI，v3.0.0.0 对 ST-Link 固件 V2J29S7 报 "No ST-LINK detected"；
+#   * 更要命：它一跑，会把 ST-Link 探头打进坏状态（随后 CubeProgrammer 报
+#     DEV_CONNECT_ERR、`-l` 读出空 FW，必须拔插 USB 才恢复）。
+# → 烧录/复位一律只用 STM32CubeProgrammer 的 CLI，不碰 ST-LINK_CLI。
+PROG = os.path.join(os.environ.get("LOCALAPPDATA", ""),
+                    r"stm32cube\bundles\programmer\2.23.0\bin\STM32_Programmer_CLI.exe")
+
+
+def _d(b) -> str:
+    for enc in ("utf-8", "gbk"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return b.decode("utf-8", "replace")
+
+
+def reset_target() -> None:
+    """复位目标（只用 Programmer）。"""
+    if Path(PROG).exists():
+        subprocess.run([PROG, "-c", "port=SWD", "-rst"], capture_output=True)
 
 
 def wsl_path(p) -> str:
@@ -57,23 +81,16 @@ def do_build(out: Path) -> bool:
 
 
 def do_flash(hex_path: Path) -> bool:
-    if not Path(STLINK).exists():
-        print(f"   找不到 ST-LINK_CLI：{STLINK}")
+    """烧录 + 校验：只用 STM32_Programmer_CLI。"""
+    if not Path(PROG).exists():
+        print(f"   找不到 STM32_Programmer_CLI：{PROG}")
         return False
-    cmd = [STLINK, "-c", "SWD", "-P", str(hex_path), "-V", "-Rst"]
-    # ST-LINK_CLI 在中文 Windows 上输出 GBK，按 UTF-8 解码会 UnicodeDecodeError，
-    # 而且是在子进程的读线程里炸，主流程只看到"失败"没有原因。
+    cmd = [PROG, "-c", "port=SWD", "-w", str(hex_path), "-v", "-rst"]
     p = subprocess.run(cmd, capture_output=True)
-    def _d(b):
-        for enc in ("utf-8", "gbk"):
-            try:
-                return b.decode(enc)
-            except UnicodeDecodeError:
-                continue
-        return b.decode("utf-8", "replace")
     out = _d(p.stdout or b"") + _d(p.stderr or b"")
     print("\n".join(l for l in out.splitlines() if l.strip())[-800:])
-    return "Verification...OK" in out or "Verification OK" in out
+    low = out.lower()
+    return "verified successfully" in low or "download verified" in low
 
 
 def do_verify(port: str, timeout: float = 8.0) -> bool:
@@ -88,8 +105,7 @@ def do_verify(port: str, timeout: float = 8.0) -> bool:
             # 所以要**先开端口、再复位**，否则永远只读到 0 字节。
             time.sleep(0.3)
             s.reset_input_buffer()
-            if Path(STLINK).exists():
-                subprocess.run([STLINK, "-c", "SWD", "-Rst"], capture_output=True)
+            reset_target()
             deadline = time.time() + timeout
             buf = b""
             while time.time() < deadline:

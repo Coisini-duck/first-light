@@ -1,5 +1,27 @@
 # Changelog
 
+## 未发布（2026-12-26 下午 · F401 第一次上真板）— 430 passed
+
+- **真板：WeAct STM32F401CCU6 首次上电**（ST-Link V2 + CH340 + USB-C 供电）
+  - ST-Link 读出的 **Device ID = 0x433 → STM32F401xD/E（384 KB Flash）**，不是 0x431/xC（256 KB）：WeAct 这块板报的是 D/E 家族
+  - `verify_all --mcu STM32F401CC --port COMx`：**生成 ✅ · 编译 0 告警 181,318 B ✅ · 烧录 verify ✅ → 3/9**；
+    串口（横幅/自测/回环/波形/I2C/压测）**未通过**——CH340 段接线在排查中（CH340 自身用 TXD↔RXD 短接过，回显正常）
+- **抓真 bug（F4 代码生成）**：`_af_items` 里 USART 的 RX 脚对 F1/F4 一视同仁写 `GPIO_MODE_INPUT`——
+  **F4 的 RX 必须配成 AF7 复用**（`GPIO_MODE_AF_PP` + `GPIO_AF7_USART1`），配成输入一个字节都收不到
+  → 修 `src/first_light/project.py`（`_af_items(plan, family)`）；+1 测试
+  `tests/test_f4_gen.py::test_f4_usart_rx_pin_is_alternate_not_input` → **430 passed**
+- **工具链坑**：老 `ST-LINK Utility` 的 `ST-LINK_CLI v3.0.0.0`（对 ST-Link FW V2J29S7）报 "No ST-LINK detected"，
+  且**一跑就把 ST-Link 探头打进坏状态**（随后 CubeProgrammer 报 `DEV_CONNECT_ERR`、`-l` 读出空 FW，必须拔插 USB 才恢复）
+  → `scripts/e2e.py` 的 `do_flash` / `reset_target` **只用 `STM32_Programmer_CLI`**（`-c port=SWD -w <hex> -v -rst`）
+- 环境笔记：**CH340 与 ST-Link 不要插同一个 USB 集线器**（Genesys GL850）—— 同 hub 时 CH340 一插 ST-Link 就掉
+
+| 验证 | 本次结果 |
+|---|---|
+| `pytest -q` | **430 passed in 2.83s** |
+| F401 生成/编译 | USART1 + I2C1 + TIM2 + ADC1 · **0 告警 181,318 B** |
+| F401 烧录 | `Download verified successfully` ✅（STM32_Programmer_CLI）|
+| F401 串口 | ❌ 0 字节（CH340 侧接线待查；固件侧 USART1 CR1=0x202C、BRR=729、PA9 空闲高）|
+
 ## 未发布（2026-12-26 · PyPI）— `pip install first-light-eda` 0.3.0 已上线
 
 - **PyPI 已发布**：`first-light-eda` 0.3.0（https://pypi.org/project/first-light-eda/0.3.0/，wheel 151,589 B）

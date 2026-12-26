@@ -93,7 +93,7 @@ COPY_FILES_FAMILY = {
 }
 
 
-def _af_items(plan) -> List[Tuple[str, str, str, Optional[str], str]]:
+def _af_items(plan, family: str = "F1") -> List[Tuple[str, str, str, Optional[str], str]]:
     """从外设计划里取出「需要配成复用/模拟」的引脚：(端口, 脚号, 模式, 上拉, 说明)。"""
     items: List[Tuple[str, str, str, Optional[str], str]] = []
 
@@ -108,8 +108,14 @@ def _af_items(plan) -> List[Tuple[str, str, str, Optional[str], str]]:
     for name, u in (plan.usarts or {}).items():
         add(getattr(u, "tx", None), "GPIO_MODE_AF_PP", "GPIO_NOPULL", "GPIO_SPEED_FREQ_HIGH",
             f"{name}_TX")
-        # RX 在 F1 上配成浮空/上拉输入（不是 AF），这是参考手册的要求
-        add(getattr(u, "rx", None), "GPIO_MODE_INPUT", "GPIO_PULLUP", None, f"{name}_RX")
+        if family == "F4":
+            # F4 的 RX 必须走复用（AF7），配成 GPIO_MODE_INPUT 一个字节都收不到
+            # （2026-12-26 真板实测：F401 上 PA10 被配成输入 → 回环 0 字节）
+            add(getattr(u, "rx", None), "GPIO_MODE_AF_PP", "GPIO_NOPULL",
+                "GPIO_SPEED_FREQ_HIGH", f"{name}_RX")
+        else:
+            # RX 在 F1 上配成浮空/上拉输入（不是 AF），这是参考手册的要求
+            add(getattr(u, "rx", None), "GPIO_MODE_INPUT", "GPIO_PULLUP", None, f"{name}_RX")
 
     for name, i in (plan.i2cs or {}).items():
         add(getattr(i, "scl", None), "GPIO_MODE_AF_OD", "GPIO_NOPULL", "GPIO_SPEED_FREQ_HIGH",
@@ -143,7 +149,7 @@ def emit_periph_gpio(plan, family: str = "F1") -> str:
     F4 必须写 `GPIO_InitStruct.Alternate = GPIO_AFx_<inst>`（F4 的 AF 号按脚×功能查表，
     F1 没有这个字段、靠 AFIO 重映射）。
     """
-    items = _af_items(plan)
+    items = _af_items(plan, family)
     if not items:
         return ("/* 没有检测到需要复用配置的外设引脚 */\n"
                 "static void MX_Periph_GPIO_Init(void)\n{\n}\n")
