@@ -1,5 +1,16 @@
 # Changelog
 
+## 未发布（2026-12-26 · PyPI）— `pip install first-light-eda` 0.3.0 已上线
+
+- **PyPI 已发布**：`first-light-eda` 0.3.0（https://pypi.org/project/first-light-eda/0.3.0/，wheel 151,589 B）
+- 包名说明：`first-light` 上传被拒（**400: too similar to an existing project**——`firstlight` 已存在）→ 改名 `first-light-eda`；import 名仍是 `first_light`
+- 验证：干净目录 `pip install --target ... first-light-eda==0.3.0` → `__version__ 0.3.0`、`codegen.detect` 跑通、`templates/selftest.c.in` 在包内 ✅
+
+| 验证 | 本次结果 |
+|---|---|
+| PyPI JSON | name first-light-eda · version 0.3.0 · wheel 151,589 B |
+| 干净安装 | import first_light 0.3.0 + plan USART1/I2C1/TIM2/ADC1 ✅ |
+
 ## 未发布（2026-12-26 · 多板 --ref / pins→配置对照页 / 第 4 块真板）— 429 passed
 
 - **多板工程支持（--ref）**：≥2 个「像 MCU」的位号时不再猜（以前按票数最多自动挑）→ `SystemExit` 要求 `--ref U1`；`emit_project(..., mcu_ref="U1")` / CLI `--ref`；新 `pinmap.mcu_like_refs()`；+1 测试

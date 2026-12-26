@@ -189,6 +189,9 @@ pip install -r requirements.txt
 export PYTHONPATH=src        # Windows: set PYTHONPATH=src
 ```
 
+> 也可以从 PyPI 装：`pip install first-light-eda`（import 名仍是 `first_light`）。
+> 包名带 `-eda` 是因为 PyPI 上 `first-light` 与已有项目过于相似（被拒），不是笔误。
+
 ### 先跑测试（不需要 EDA 客户端，不联网）
 
 ```bash
