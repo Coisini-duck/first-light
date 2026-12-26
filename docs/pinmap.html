@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>first-light · 引脚 → 配置 对照</title>
+<style>
+:root{--bg:#0b1020;--card:#121a2e;--fg:#e6edf7;--dim:#8ea0b8;--acc:#ffb020;--ok:#5fdc87}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 18px}
+h1{font-size:28px;margin:0 0 6px}.sub{color:var(--dim);margin:0 0 18px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid #1d2942;text-align:left;font-size:14px}
+th{color:var(--dim);font-weight:500;background:#0f1729}
+td code{color:#9ad0ff}
+tr.ok td:nth-child(5){color:var(--ok)}
+tr.dim td{color:#6f7f96}
+.tag{display:inline-block;padding:2px 8px;border:1px solid #2a3a58;border-radius:99px;color:var(--dim);font-size:12px;margin-right:6px}
+.foot{color:var(--dim);font-size:13px;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>引脚 → 配置 · 对照</h1>
+<p class="sub">输入：<code>samples/f103_diag/pins.json</code>（官方 CLI 读出的真实听诊器板引脚表）· MCU：<code>STM32F103C8Tx</code> · 外设：<code>USART1(TX+RX) I2C1(SCL+SDA) TIM2(CH1) ADC1(1 通道)</code></p>
+<table>
+<tr><th>引脚</th><th>脚号</th><th>网络</th><th>角色判定</th><th>生成的初始化</th></tr>
+<tr class="dim"><td><code>PC13</code></td><td>2</td><td>LED_PC13</td><td>未识别</td><td>不生成（只在注释里说明）</td></tr>
+<tr class="ok"><td><code>PA0</code></td><td>10</td><td>PWM_OUT</td><td>TIM2_CH1</td><td>TIM2_CH1 · PWM 1000 Hz / 50%</td></tr>
+<tr class="ok"><td><code>PA1</code></td><td>11</td><td>ADC_IN</td><td>ADC1_IN1</td><td>ADC1 · 通道 1 · 规则组采样</td></tr>
+<tr class="ok"><td><code>PA9</code></td><td>30</td><td>UART1_TX</td><td>USART1_TX</td><td>USART1_TX · 复用推挽 · 115200 baud</td></tr>
+<tr class="ok"><td><code>PA10</code></td><td>31</td><td>UART1_RX</td><td>USART1_RX</td><td>USART1_RX · 复用输入/浮空</td></tr>
+<tr class="dim"><td><code>VSS</code></td><td>47</td><td>GND</td><td>未识别</td><td>不生成（只在注释里说明）</td></tr>
+<tr class="dim"><td><code>VDD</code></td><td>48</td><td>3V3</td><td>未识别</td><td>不生成（只在注释里说明）</td></tr>
+<tr class="ok"><td><code>PB6</code></td><td>42</td><td>I2C1_SCL</td><td>I2C1_SCL</td><td>I2C1_SCL · 复用开漏 · 100 kHz</td></tr>
+<tr class="ok"><td><code>PB7</code></td><td>43</td><td>I2C1_SDA</td><td>I2C1_SDA</td><td>I2C1_SDA · 复用开漏 · 100 kHz</td></tr>
+</table>
+<p class="foot">角色判定三级：<span class="tag">禁区</span>SWD / USB / 晶振 / BOOT / 电源 / 复位 → 一律不配（只在注释里写为什么）　
+<span class="tag">规则</span>LED/EN/CS… → 输出；KEY/INT… → 输入上拉　<span class="tag">大模型</span>规则判不出的才问模型。<br>
+本页由 <code>scripts/gen_pinmap_page.py</code> 从真实 plan 对象生成（不手写）。</p>
+</div></body></html>

@@ -92,3 +92,12 @@ def by_port(pins: List[Pin]) -> Dict[str, Dict[int, Pin]]:
         port, num = pp
         d.setdefault(port, {})[num] = p
     return d
+
+
+def mcu_like_refs(project, min_pins: int = 3) -> List[str]:
+    """哪些位号「像 MCU」（≥3 个端口式引脚）。多板工程用它列候选（--ref 指定用哪个）。"""
+    tally: Dict[str, int] = {}
+    for p in project.pins:
+        if parse_port_pin(getattr(p, "semantic_name", None)):
+            tally[p.designator] = tally.get(p.designator, 0) + 1
+    return sorted(d for d, n in tally.items() if n >= min_pins)

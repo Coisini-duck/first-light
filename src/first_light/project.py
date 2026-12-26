@@ -44,7 +44,7 @@ from .mcu import detect_target, memory_kb, validate_package
 from .mcu.family import cpu_flags, device_define, family_of
 from .parser import load_netlist, load_pins_json
 from .parser.ioc import load_ioc
-from .pinmap import mcu_pins, parse_port_pin
+from .pinmap import mcu_like_refs, mcu_pins, parse_port_pin
 from .pinmap.roles_llm import refine
 
 # 从 SDK 复制的小文件（启动文件、链接脚本、中断向量表这些）
@@ -662,7 +662,8 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
                  roles: Optional[Dict[str, str]] = None, selftest: bool = False,
                  pwm_freq: int = 1000, pwm_duty: int = 50,
                  sysclk_mhz: int = 72, baud: int = 115200,
-                 rx_mode: str = "irq", hse_mhz: Optional[float] = None) -> dict:
+                 rx_mode: str = "irq", hse_mhz: Optional[float] = None,
+                 mcu_ref: Optional[str] = None) -> dict:
     """生成完整工程。
 
     `mcu_name` 不给时按网表里的器件型号自动识别；识别到的型号不支持生成（如 CH32V203）
@@ -717,7 +718,16 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
         if sysclk_mhz == 72:      # F4 的默认主频是 84，不是 F1 的 72
             sysclk_mhz = 84
 
-    mcu = mcu_pins(prj)
+    # 多板工程（≥2 个像 MCU 的位号，如 一块板上 两路 MCU / 两张板 拼在 一个 工程里）：
+    # 不猜，必须 用 --ref 指定 生成 哪 一块（mcu_pins 本来就 支持 designator）。
+    like = mcu_like_refs(prj)
+    if mcu_ref is None and len(like) > 1:
+        raise SystemExit(
+            f"多板工程：检测到 {len(like)} 个像 MCU 的位号（{', '.join(like)}）→ 用 --ref 指定生成哪一块。\n"
+            "pins.json 只有位号没有板名，不指定就会把两块板拼成一颗。")
+    if mcu_ref is not None and mcu_ref not in {p.designator for p in prj.pins}:
+        raise SystemExit(f"--ref {mcu_ref} 不在工程里（位号：{', '.join(sorted({p.designator for p in prj.pins})[:12])}）")
+    mcu = mcu_pins(prj, mcu_ref)
     if not mcu:
         raise SystemExit("没有识别到 MCU 引脚，无法生成工程")
 

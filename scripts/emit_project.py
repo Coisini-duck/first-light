@@ -51,12 +51,13 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--mcu", default=None, help="不给则按网表器件型号自动识别")
     ap.add_argument("--llm", default=None, help="厂商名；给了就让模型判规则认不出的引脚")
+    ap.add_argument("--ref", default=None, help="多板工程：用哪个位号当 MCU（如 U1）；不给则自动")
     ap.add_argument("--build", action="store_true", help="生成后调用 make 编译")
     args = ap.parse_args()
 
     info = emit_project(pins_path=args.pins, sdk_dir=args.sdk, out_dir=args.out,
                         mcu_name=args.mcu, sdk_for_makefile=wsl_path(args.sdk),
-                        use_llm=args.llm)
+                        use_llm=args.llm, mcu_ref=args.ref)
 
     print(f"输出目录   : {info['out']}")
     print(f"目标型号   : {info.get('target')} —— {info.get('target_note')}")

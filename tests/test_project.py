@@ -240,3 +240,24 @@ def test_package_problems_block_generation(fake_sdk, tmp_path):
     with pytest.raises(SystemExit) as ei:
         emit_project(str(p), str(fake_sdk), str(tmp_path / "out"))
     assert "封装配不上" in str(ei.value)
+
+
+def test_multi_board_requires_ref_and_ref_selects(fake_sdk, tmp_path):
+    """多板工程（两个像 MCU 的位号）：不给 --ref 就拒绝；给 --ref U2 只生成 U2。
+
+    以前只在 checks 里报 MULTI_BOARD，生成器会按「票数最多」自己挑一颗（猜）。
+    现在：≥2 个像 MCU 的位号 → 必须 --ref 指定（mcu_pins 本来就支持 designator）。
+    """
+    import json
+    pins = []
+    for ref, names in (("U1", ["PA0", "PA1", "PA9", "PA10"]), ("U2", ["PB6", "PB7", "PB8", "PB9"])):
+        for i, n in enumerate(names, 1):
+            pins.append({"sheet": "P1", "ref": ref, "pin": str(i), "name": n,
+                         "x": 0, "y": 0, "dir": "", "net": n})
+    p = tmp_path / "pins.json"
+    p.write_text(json.dumps(pins), encoding="utf-8")
+    with pytest.raises(SystemExit) as ei:
+        emit_project(str(p), str(fake_sdk), str(tmp_path / "out0"))
+    assert "多板工程" in str(ei.value) and "--ref" in str(ei.value)
+    info = emit_project(str(p), str(fake_sdk), str(tmp_path / "out1"), mcu_ref="U2")
+    assert info["mcu_pins"] == 4

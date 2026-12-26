@@ -32,13 +32,14 @@ code{color:#9ad0ff}
     <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/JUDGES_GUIDE.md"><b>3 分钟评委导览</b><span>30 秒看懂 · 三条离线命令 · 证据 · 边界</span></a>
     <a class="card" href="report.html"><b>上板实测报告</b><span>PWM/ADC 线性度 · 频率精度 · UART 压测 · 波特率</span></a>
     <a class="card" href="evidence.html"><b>证据页</b><span>真机闭环 · 计分卡</span></a>
-    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/REAL_BOARDS.md"><b>真实板盲测</b><span>别人的 .eprj3：35 器件 163 脚；抓出 2 个 bug</span></a>
+    <a class="card" href="pinmap.html"><b>引脚 → 配置 对照</b><span>逐脚：网表 → 角色判定 → 生成的初始化</span></a>
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/REAL_BOARDS.md"><b>真实板盲测</b><span>别人的 .eprj3：3 块；抓出 3 个 bug</span></a>
   </div>
 
   <h2>数字（都可当场复现）</h2>
   <table>
     <tr><th>项</th><th>结果</th></tr>
-    <tr><td>离线测试</td><td><code>python -m pytest</code> → <b>428 passed</b></td></tr>
+    <tr><td>离线测试</td><td><code>python -m pytest</code> → <b>429 passed</b></td></tr>
     <tr><td>官方 CLI 读工程</td><td>555 Blinky <b>107 脚</b> · 多页 294 器件 <b>717 脚</b></td></tr>
     <tr><td>上板 9 项计分卡</td><td>STM32F103C8T6 <b>9/9</b> · UART 4096 B 零丢包 · 115200 baud 349 ms</td></tr>
     <tr><td>编译</td><td><code>arm-none-eabi-gcc -Wall -Wextra</code> 0 告警 · app.hex 158,437 B</td></tr>
@@ -48,7 +49,7 @@ code{color:#9ad0ff}
 
   <h2>其它</h2>
   <div class="grid">
-    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/testcases.md"><b>验收表 testcases</b><span>428 项 + 4 项明确未覆盖</span></a>
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/testcases.md"><b>验收表 testcases</b><span>429 项 + 4 项明确未覆盖</span></a>
     <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/verified"><b>厂商验证记录</b><span>docs/verified/*.json</span></a>
     <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/README.md"><b>README</b><span>完整说明</span></a>
     <a class="card" href="https://github.com/Coisini-duck/first-light/releases"><b>Releases</b><span>v0.3.0</span></a>

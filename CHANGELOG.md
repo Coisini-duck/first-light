@@ -1,5 +1,18 @@
 # Changelog
 
+## 未发布（2026-12-26 · 多板 --ref / pins→配置对照页 / 第 4 块真板）— 429 passed
+
+- **多板工程支持（--ref）**：≥2 个「像 MCU」的位号时不再猜（以前按票数最多自动挑）→ `SystemExit` 要求 `--ref U1`；`emit_project(..., mcu_ref="U1")` / CLI `--ref`；新 `pinmap.mcu_like_refs()`；+1 测试
+- **`docs/pinmap.html`**：引脚 → 角色 → 初始化 的静态对照页（`scripts/gen_pinmap_page.py` 从真实 plan 生成）；展台首页加卡片
+- **第 4 块真板盲测**：`ymm23596-gif/EDA-` 的 STM32F103ZET6 板（49 器件 / 355 脚 / 124 网络）→ 未识别 → 兜底 F103C8 → 75 条封装问题 → **被拦住**（正确行为；要生成得补 ZET6 引脚表 → P2-2）
+- README 数字条：盲测 3 → 4 块；数字 428 → 429
+- **P2-2 新家族（G0/GD32/CH32）本轮没做**（G0 要补 时钟树 + startup + HAL 模块 一整条，4–8 h）
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | **429 passed** |
+| 多板 | 不给 --ref → 拒绝；`--ref U2` → 只生成 U2（4 脚）|
+
 ## 未发布（2026-12-26 · 外部 Agent 实调 + 分发门面）— 428 passed；版本 0.3.0
 
 - **外部 Agent 实调**（`docs/AGENT_CALLS.md`）：Claude Code 2.1.291 经 `claude mcp add --scope project` 接 `scripts/mcp_server.py`（写入 `.mcp.json`），真调 `read_pins` / `check_design` 成功（9 pin；0 FAIL/0 RISK/1 UNKNOWN）
