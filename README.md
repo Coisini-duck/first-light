@@ -60,8 +60,8 @@ PCB 打样寄到了，板上电，灯不亮。
 - **修复验收**：`python scripts/verify_fix.py --before <修前> --after <修后>` 对两棵树做语义 Diff（resolved / remaining / new），并抓三种假修复：删函数、删代码、加抑制注释——**告警归零 ≠ 修好了**
 - **改板回归**：`python scripts/diff_revisions.py --a <旧 pins> --b <新 pins>` 逐网络 diff → 网络换脚/删网络判 **DRIFT**（退出码 1，可进 CI），并列出「旧固件还写着的脚」——改板后按 rev B 重新生成
 - **多页原理图**：真实两页 `.eprj3` 已验（`samples/two_page_f103/`：P1 分压 + P2 STM32F103C8T6，52 行 / 13 个网络跨页合并；`scripts/read-pins.js` 适配客户端 4.1.128）
-- **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成；**F4 生成已适配 12-20**：AF 号表 + F4 时钟 + F4 HAL，gcc 编译过（text 58,288 B），**未上板**）；ESP-IDF **真 `idf.py build` 已通过**（12-20，v5.5.7，first_light.bin 168 KB；上板未测）；非 STM32 按设计拒绝
-- **未验证（正面公示，不藏）**：F401 真板（板 12-24 到货、未上板）· ESP32 上板未测 · 多板工程直接报 `MULTI_BOARD` 拒绝 · L0 无家族支持 · 4 项测试明确未覆盖（`docs/testcases.md` 第六节）——**报告页 `docs/report.html` 底部同样明写**
+- **边界（诚实）**：引脚表 **F103C8 + F401CC**（F4 表由 CubeMX db 自动生成；**F4 生成已适配 12-20**：AF 号表 + F4 时钟 + F4 HAL，gcc 编译过（text 58,288 B），**12-26 首次上板：生成✅/编译 0 告警 181,318 B✅/烧录 verify✅ = 3/9，串口段待接线**）；ESP-IDF **真 `idf.py build` 已通过**（12-20，v5.5.7，first_light.bin 168 KB；上板未测）；非 STM32 按设计拒绝
+- **未验证（正面公示，不藏）**：F401 真板串口段（已烧录 3/9，串口 0 字节待接线）· ESP32 上板未测 · 多板工程直接报 `MULTI_BOARD` 拒绝 · L0 无家族支持 · 4 项测试明确未覆盖（`docs/testcases.md` 第六节）——**报告页 `docs/report.html` 底部同样明写**
 - **看这里**：[Release v0.2.0](https://github.com/Coisini-duck/first-light/releases/tag/v0.2.0) · [`docs/testcases.md`](docs/testcases.md)（430 项 + 4 项明确未覆盖）
 - **交付门禁**：[`docs/DELIVERY_GATE.md`](docs/DELIVERY_GATE.md) —— 提交前必过：`pytest` 全绿 + CHANGELOG 带验证表 + `verify_fix` 真修复（**告警归零 ≠ 修好了**）
 
@@ -463,7 +463,7 @@ python scripts/lint_csrc.py --dir Core/Src --json
 | 情况 | 行为 |
 |---|---|
 | `STM32F103C8 / C6 / CB`（同 die 同 LQFP48） | 生成 |
-| `STM32F401CC / F401CB`（Black Pill，UFQFPN48） | 引脚表 + **F4 生成已适配**（12-20）：`mcu/f401cc_af.py`（AF 号，STM32duino 生成自 CubeMX DB）、`clock_f4` + `sysclock_f4.c.in`（PLLM/N/P/Q → 84 MHz）、F4 HAL 模块/启动文件 → `arm-none-eabi-gcc` 编译 **0 告警**，app.elf text **58,288 B**；**未上板**（F401 Black Pill 2026-12-24 到货，待上板）|
+| `STM32F401CC / F401CB`（Black Pill，UFQFPN48） | 引脚表 + **F4 生成已适配**（12-20）：`mcu/f401cc_af.py`（AF 号，STM32duino 生成自 CubeMX DB）、`clock_f4` + `sysclock_f4.c.in`（PLLM/N/P/Q → 84 MHz）、F4 HAL 模块/启动文件 → `arm-none-eabi-gcc` 编译 **0 告警**，app.elf text **58,288 B**；**12-26 首次上板 3/9**：生成✅ 编译 0 告警 181,318 B✅ 烧录 verify✅（STM32_Programmer_CLI），串口段待接线 |
 | `STM32F103RB`（LQFP64）、`STM32F401RE` 等其它 F4 | **拒绝**，说明缺什么 |
 | `CH32V203` / `GD32F103` / `APM32` / `AT32` | **拒绝**，说明引脚兼容但库不同 |
 | 网表无 PARTTYPE（CLI 读出的 pins.json） | 按默认型号生成，但标注"⚠️ 未识别" |

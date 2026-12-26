@@ -86,8 +86,23 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 
 ## 7. 真实限制（写死，别信「全都能」）
 
-1. 引脚表：**STM32F103C8 + STM32F401CC**（F4 表由 CubeMX 6.18.1 的 MCU db 自动生成；**F4 代码生成 12-20 已适配并 gcc 编译通过，未上板**）；其它 F4 / G0 未做。
+1. 引脚表：**STM32F103C8 + STM32F401CC**（F4 表由 CubeMX 6.18.1 的 MCU db 自动生成；**F4 代码生成 12-20 已适配并 gcc 编译通过；12-26 首次上真板（WeAct F401CCU6，SWD 报 0x433→F401xD/E 384K）：生成✅ / 编译 0 告警 181,318 B✅ / 烧录 verify✅ = 3/9，串口段待接线收尾**）；其它 F4 / G0 未做。
 2. **ESP-IDF** 生成 + 桩编译 + **真 `idf.py build` 已通过**（12-20，v5.5.7 → `first_light.bin` 168 KB）；上板未测。
-3. 多页原理图：**真实两页 `.eprj3` 已验**（12-20，`samples/two_page_f103/`，52 行导出 / 37 GPIO / checks 0 条）；合成多页表 4 项保留；多板工程（位号重名）不支持。
+3. 多页原理图：**真实两页 `.eprj3` 已验**（12-20，`samples/two_page_f103/`，52 行导出 / 37 GPIO / checks 0 条）；合成多页表 4 项保留；多板工程（位号重名）需 `--ref` 指定（12-26）。
 4. 非 STM32 家族（GD32 / CH32 …）**按设计拒绝**（`samples/555_badge` 是 CH32V203，被 guard 拦下）。
 5. 「校验位/时序」这类上板后的行为不在静态检查范围——要靠 `verify_all` 上板采样（无板即跳过）。
+
+## 8. 实测分账（哪一层真跑过、哪一层没跑）
+
+| 层 | 证据 | 状态 |
+|---|---|---|
+| L1 解析 + 生成（离线）| 430 passed；555 Blinky 107 脚；多页 294 器件/717 脚 | ✅ |
+| L2 编译 `arm-none-eabi-gcc -Wall -Wextra` | 0 告警；F103 `app.hex` 158,437 B；F401 181,318 B | ✅ |
+| L3 烧录 + 上电 9 项（**F103C8T6 真板**）| 9/9；UART 4096 B 零丢包；115200 baud 349 ms | ✅ |
+| L4 **F401 真板**（WeAct F401CCU6）| 生成 ✅ / 编译 ✅ / 烧录 verify ✅ → **3/9**；串口 0 字节（CH340 接线待收尾）| ◐ |
+| L5 ESP32（ESP-IDF 真 `idf.py build`）| 168 KB bin | ✅ 编译；上板未测 |
+| L6 盲测别人的真板（4 块）| b1：0 告警编译 180,360 B + 抓 2 个真 bug；b3/b4 封装问题被拦；b2 无 MCU 被拒 | ✅（到编译/拒绝）|
+| L7 外部 Agent（MCP）| Claude Code 2.1.291 实调 `read_pins` / `check_design` | ✅ |
+| 未做 | 画板 / 布线 / DRC / 仿真 / 热 / EMC | — |
+
+> 口径同竞品（PinBridge-EDA 也是「5 套 HAL 分账」的写法）：**没跑的层写「没跑」，不混进 ✅**。
