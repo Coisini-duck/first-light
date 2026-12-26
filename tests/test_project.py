@@ -226,3 +226,17 @@ def test_dump_wave_uses_buffer_when_selftest_on(fake_sdk, tmp_path):
                  roles={"PA1": "ADC1_IN1"})
     src = (out / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
     assert "g_st_buf" in src
+
+
+def test_package_problems_block_generation(fake_sdk, tmp_path):
+    """封装对不上时不能默默生成（2026-12-26 第三块真板 STM32F407ZGT6 抓到的口子）：
+    网表没有 PARTTYPE → 兜底按 F103C8 → 109 个端口脚里 77 个 LQFP48 没有，照样生成了。"""
+    import json
+    pins = [{"sheet": "P1", "ref": "U3", "pin": str(i), "name": n, "x": 0, "y": 0,
+             "dir": "", "net": n}
+            for i, n in enumerate(["PD7", "PD6", "PD5", "PC12", "PA9", "PA10"], start=1)]
+    p = tmp_path / "pins.json"
+    p.write_text(json.dumps(pins, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(SystemExit) as ei:
+        emit_project(str(p), str(fake_sdk), str(tmp_path / "out"))
+    assert "封装配不上" in str(ei.value)

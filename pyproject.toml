@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "first-light"
+version = "0.3.0"
+description = "first-light: 从嘉立创 EDA .eprj3 工程到能上板的 STM32 固件（引脚→固件→上板验收）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Coisini-duck" }]
+keywords = ["easyeda", "eprj3", "stm32", "firmware", "lceda-pro"]
+
+[project.urls]
+Homepage = "https://github.com/Coisini-duck/first-light"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+first_light = ["templates/*"]

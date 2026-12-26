@@ -2,7 +2,7 @@
 
 > 目的：不看自家 `samples/`，拿 **GitHub 上别人的 `.eprj3` 工程** 走一遍完整管线
 > （`lceda-pro open` → `read-pins.js` → 解析 → 识别 → 生成 → 编译）。
-> 结果：**抓出 2 个真 bug，已修 + 加测试**（423 → 426 passed）。
+> 结果：**抓出 3 个真 bug，已修 + 加测试**（423 → 428 passed）。
 
 ## 板 1 · `ymm23596-gif/EDA-` · `projects/STM32F103C8T6`（STM32F103C8T6 最小系统板）
 
@@ -54,3 +54,24 @@ lceda-pro invoke --session <id> --code-file scripts/read-pins.js > pins.json
 # 4) 生成 + 编译
 python scripts/emit_project.py --pins pins_array.json --sdk <F103 CubeMX 工程> --out build/b1 --build
 ```
+
+
+## 板 3 · `jzwsbdem/Balance-Car` · `PCB/STM32F407ZGT6`（STM32F407ZGT6 平衡车板）
+
+| 步 | 结果 |
+|---|---|
+| 解析 | **76 器件 / 507 脚 / 141 网络**；MCU = U3，**109 个端口脚** |
+| 型号 | 网表 PARTTYPE 全空 → `detect_target` = 未识别 → **兜底按 STM32F103C8** |
+| 结果（修前）| **77 条封装问题**（`PD7 … PC12：LQFP48 未引出`）却**照样生成**了工程 —— 危险默认 |
+| 修后 | `emit_project` 遇到 `package_problems > 0` **直接 SystemExit 拒绝**（除非 `allow_unsupported=True`）→ 已挡住：`封装配不上：77 条（例：PD7：…）` |
+
+**bug 3（2026-12-26）**：兜底型号只是假设、不是识别。封装对不上还默默生成，等于把 F407 的 109 脚板当成 48 脚 F103 出代码。
+修：`src/first_light/project.py` 加封装配不上就拒绝；测试 `tests/test_project.py::test_package_problems_block_generation`。
+
+## 数字（最新）
+| 项 | 修前 | 修后 |
+|---|---|---|
+| `python -m pytest` | 423 | **428 passed** |
+| 板 1 编译 | ❌ `g_st_buf` | ✅ 0 告警 · 180,360 B |
+| 板 1 封装误报 | 2 条 | 0 |
+| 板 3 F407 | 默默生成 | **拒绝（77 条封装问题）** |

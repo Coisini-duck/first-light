@@ -1,5 +1,19 @@
 # Changelog
 
+## 未发布（2026-12-26 · 外部 Agent 实调 + 分发门面）— 428 passed；版本 0.3.0
+
+- **外部 Agent 实调**（`docs/AGENT_CALLS.md`）：Claude Code 2.1.291 经 `claude mcp add --scope project` 接 `scripts/mcp_server.py`（写入 `.mcp.json`），真调 `read_pins` / `check_design` 成功（9 pin；0 FAIL/0 RISK/1 UNKNOWN）
+- **修**：Windows 管道首行 UTF-8 BOM → 第一条 JSON-RPC 解析失败 → `serve()` 加 `lstrip("\ufeff")`；+1 测试
+- **修（第三块真板）**：`jzwsbdem/Balance-Car` STM32F407ZGT6（76 器件/507 脚/141 网络）无 PARTTYPE → 兜底 F103C8 → 77 条封装问题**照样生成** → 现在 `package_problems>0` 直接拒绝（`allow_unsupported` 可显式放行）；+1 测试；`docs/REAL_BOARDS.md` 加板 3
+- **门面**：`pyproject.toml`（`first-light` 0.3.0，包名 PyPI 未被占）+ 已构建 `first_light-0.3.0-py3-none-any.whl`；**GitHub Pages 已开**（main /docs）→ `docs/index.html` 展台；`scripts/preflight_f401.py`（上板前一条命令自检）
+- `__version__` 0.2.0 → **0.3.0**
+
+| 验证 | 本次结果 |
+|---|---|
+| 自动化测试 | **428 passed** |
+| preflight | 关键项全 ✅（ST-LINK/Programmer/F4 SDK/WSL gcc/串口 COM3-6）|
+| 外部 Agent | Claude Code 走 MCP：read_pins + check_design 成功 |
+
 ## 未发布（2026-12-25 · 盲测）— 别人的真板盲测：修 2 个 bug（g_st_buf / PD0-PD1），423 → 426 passed
 
 - **真实开源板盲测**（`docs/REAL_BOARDS.md`）：GitHub 上 `ymm23596-gif/EDA-` 的 STM32F103C8T6 最小系统板（35 器件 / 163 脚 / 47 网络）走完整管线：官方 CLI 读引脚 → 识别 USART×3 / I2C1 / TIM1–4 / ADC1（20 脚 claimed）→ 生成 → gcc **0 告警**，`app.hex 180,360 B`；另 `Aye10032/github-history-3d` 的 LED 板（15 器件 / 32 脚，无 MCU）→ 优雅拒绝

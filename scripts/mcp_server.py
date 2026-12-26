@@ -370,7 +370,9 @@ def handle(req: dict) -> dict:
 
 def serve() -> int:
     for line in sys.stdin:
-        line = line.strip()
+        # Windows 下经 PowerShell 管道时，首行可能带 UTF-8 BOM（\ufeff）→ json 解析会失败。
+        # 2026-12-26 外部 Agent（Claude Code）实调时踩到：第一条 read_pins 被 BOM 打成解析失败。
+        line = line.strip().lstrip("\ufeff")
         if not line:
             continue
         try:

@@ -697,6 +697,16 @@ def emit_project(pins_path: str, sdk_dir: str, out_dir: str,
     raw_part = (mcu_name or (prj.parts[0].parttype if prj.parts else "") or "")
     mcu_name = target
     pkg_problems = validate_package(mcu_name, prj.pins)
+    # 2026-12-26 第三块真板（STM32F407ZGT6，76 器件 / 507 脚）抓到的口子：
+    # 网表没有 PARTTYPE → 兜底按 STM32F103C8 → 77 条「LQFP48 未引出 PD7…PC12」照生成不误。
+    # 兜底型号只是假设：封装对不上 >0 时不能默默生成，要拦住（除非显式 allow_unsupported）。
+    if pkg_problems and not allow_unsupported:
+        raise SystemExit(
+            f"封装配不上：{len(pkg_problems)} 条（例：{pkg_problems[0]}）。\n"
+            "最常见原因：网表没有器件型号（PARTTYPE 为空）→ 兜底型号只是假设、不是识别。\n"
+            "确认就是这块型号 → 显式放行（emit_project(..., allow_unsupported=True) 或 CLI 对应开关），\n"
+            "或者给工程补上器件型号后再生成。"
+        )
 
     fam = family_of(mcu_name) or "F1"
     if fam not in FAMILY_GEN:

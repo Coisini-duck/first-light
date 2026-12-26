@@ -153,3 +153,17 @@ def test_lint_csrc_skips_vendor_dirs(tmp_path):
     (tmp_path / "main.c").write_text("int main(void) { return 0; }\n", encoding="utf-8")
     payload = tool("lint_csrc", {"path": str(tmp_path)})
     assert payload["n_files"] == 1 and payload["pass"] is True
+
+
+def test_serve_strips_bom_on_first_line(monkeypatch, capsys):
+    """Windows 管道首行带 UTF-8 BOM 也要能解析。
+
+    2026-12-26 外部 Agent（Claude Code）实调时踩到：第一条 read_pins 被 BOM
+    打成「解析失败」——PowerShell 管道加 BOM 是 Windows 上的老毛病。
+    """
+    import io
+    req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+    monkeypatch.setattr(srv.sys, "stdin", io.StringIO("\ufeff" + req + "\n"))
+    srv.serve()
+    data = json.loads(capsys.readouterr().out.strip().splitlines()[0])
+    assert "result" in data and data["id"] == 1

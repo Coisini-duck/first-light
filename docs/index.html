@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>first-light · 展台</title>
+<style>
+:root{--bg:#0b1020;--card:#121a2e;--fg:#e6edf7;--dim:#8ea0b8;--acc:#ffb020}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:36px 20px}
+h1{font-size:34px;margin:0 0 4px}h2{font-size:18px;color:var(--acc);margin:30px 0 10px}
+.sub{color:var(--dim);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+a.card{display:block;background:var(--card);border:1px solid #22304a;border-radius:12px;padding:14px 16px;color:var(--fg);text-decoration:none}
+a.card:hover{border-color:var(--acc)}
+a.card b{display:block;font-size:16px;margin-bottom:4px}
+a.card span{color:var(--dim);font-size:13px}
+table{width:100%;border-collapse:collapse;margin:8px 0 0}
+td,th{border-bottom:1px solid #22304a;padding:7px 8px;text-align:left;font-size:14px}
+th{color:var(--dim);font-weight:500}
+code{color:#9ad0ff}
+.foot{margin-top:28px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>first-light · 首板点亮</h1>
+  <p class="sub">读嘉立创 EDA 工程 → 判引脚 → 生成 STM32 固件 → 源码纪律 → 上板 9 项验收　·　<a style="color:#9ad0ff" href="https://github.com/Coisini-duck/first-light">GitHub</a></p>
+
+  <h2>先看这个</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/JUDGES_GUIDE.md"><b>3 分钟评委导览</b><span>30 秒看懂 · 三条离线命令 · 证据 · 边界</span></a>
+    <a class="card" href="report.html"><b>上板实测报告</b><span>PWM/ADC 线性度 · 频率精度 · UART 压测 · 波特率</span></a>
+    <a class="card" href="evidence.html"><b>证据页</b><span>真机闭环 · 计分卡</span></a>
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/REAL_BOARDS.md"><b>真实板盲测</b><span>别人的 .eprj3：35 器件 163 脚；抓出 2 个 bug</span></a>
+  </div>
+
+  <h2>数字（都可当场复现）</h2>
+  <table>
+    <tr><th>项</th><th>结果</th></tr>
+    <tr><td>离线测试</td><td><code>python -m pytest</code> → <b>428 passed</b></td></tr>
+    <tr><td>官方 CLI 读工程</td><td>555 Blinky <b>107 脚</b> · 多页 294 器件 <b>717 脚</b></td></tr>
+    <tr><td>上板 9 项计分卡</td><td>STM32F103C8T6 <b>9/9</b> · UART 4096 B 零丢包 · 115200 baud 349 ms</td></tr>
+    <tr><td>编译</td><td><code>arm-none-eabi-gcc -Wall -Wextra</code> 0 告警 · app.hex 158,437 B</td></tr>
+    <tr><td>多模型</td><td>7 家 T1 <b>4/4</b>；26 条陷阱题：规则 26/26，模型 15–26/26</td></tr>
+    <tr><td>源码纪律</td><td><b>8 条</b>「编译能过、上板才炸」规则 · MCP <b>8 工具</b></td></tr>
+  </table>
+
+  <h2>其它</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/testcases.md"><b>验收表 testcases</b><span>428 项 + 4 项明确未覆盖</span></a>
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/docs/verified"><b>厂商验证记录</b><span>docs/verified/*.json</span></a>
+    <a class="card" href="https://github.com/Coisini-duck/first-light/blob/main/README.md"><b>README</b><span>完整说明</span></a>
+    <a class="card" href="https://github.com/Coisini-duck/first-light/releases"><b>Releases</b><span>v0.3.0</span></a>
+  </div>
+  <p class="foot">边界：引脚表只有 F103C8 + F401CC；F401 真板未上板；ESP-IDF 已 build 未上板；非 STM32 按设计拒绝。<br>#嘉立创EDA AI生态热身赛 · MIT</p>
+</div>
+</body>
+</html>
