@@ -6,6 +6,8 @@
   每条挂到已有 pytest 用例 —— 无 MCU 优雅降级 / CH32 硬拦截 / 其他 F4 型号拒绝 / 不支持型号有原因 /
   MULTI_BOARD 不猜 / 真实 F407·ZET6 封装对不上被拦 / SUSPECT 三种假修复 / 时钟不悄悄 clamp /
   缺 key 报变量名 / MCP verify·bench 需人工确认 / install_skill 不覆盖 / ESP-IDF flash 引脚 block
+- **`examples/`**（对齐赛规「≥3 个可运行案例 + 预期结果」的交付形态）：`examples/README.md` + `case-01-f103-diag` / `case-02-fake-fix` / `case-03-regress`，每个含 `prompt.md`（任务原话）+ `README.md` + `expected_output.txt`（12-29 实跑快照）
+- 修正 README 案例 3 的过时预期（样本 4 个 → **6 个**，实跑输出里 6 行）与 AGENTS.md 同处
 - `scripts/make_evidence_sums.py`：16 个证据文件（`docs/*.json` 6 + `docs/verified/*.json` 8 + `report.html` + `evidence.html`）
   → `docs/evidence/SHA256SUMS`（LF，`sha256sum -c` 可核）；`--verify` 不一致退出码 1；`docs/evidence/README.md` 说明口径
 

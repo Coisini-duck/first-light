@@ -200,6 +200,9 @@ python -m pytest                 # 430 passed（无需装包、无需 PYTHONPATH
 
 ### 三个可运行案例（含预期结果）
 
+> 固定输出快照 + 任务原话见 [`examples/`](examples/)（case-01 / case-02 / case-03，各含 `prompt.md` · `README.md` · `expected_output.txt`）。
+
+
 评委复现只需这三条。前两条**不需要 EDA 客户端、不需要硬件、不联网**。
 
 #### 案例 1 · 单元测试（约 1 秒）
@@ -233,15 +236,17 @@ export PYTHONPATH=src
 python scripts/regress.py
 ```
 
-**预期结果**：
+**预期结果**（2026-12-29 实跑）：
 
 ```
-拦 samples\555_badge\badge4.net   ?   guard   按设计拦截（型号不支持）
-✅ samples\555_badge\pins.json   ?   emit
-✅ samples\cubemx_demo\demo.ioc  STM32F103C8  emit
-✅ samples\f103_diag\pins.json   ?   emit
+拦 samples\555_badge\badge4.net                   未识别              guard   按设计拦截（型号不支持）
+✅ samples\555_badge\pins.json                    STM32F103C8      emit    
+✅ samples\cubemx_demo\demo.ioc                   STM32F103C8      emit    
+✅ samples\f103_diag\pins.json                    STM32F103C8      emit    
+✅ samples\f103_diag_revb\pins.json               STM32F103C8      emit    
+✅ samples\two_page_f103\pins.json                STM32F103C8      emit    
 
-样本 4 个：通过 4（其中按设计拦截 1），失败 0
+样本 6 个：通过 6（其中按设计拦截 1），失败 0
 ```
 
 第三条是**故意的**：`badge4.net` 是一块 CH32V203（RISC-V）的板子，

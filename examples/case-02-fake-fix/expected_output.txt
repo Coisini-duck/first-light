@@ -1,0 +1,12 @@
+✅ A 真修(补 volatile)         → PASS      (期望 PASS)  resolved=1 new=0
+✅ B 删掉中断函数                 → SUSPECT   (期望 SUSPECT)  resolved=1 new=0  [deleted_functions: 删掉了 1 个函数（main.c:EXTI15_10_IRQHandler）; code_lines_dropped: 代码行 7 → 2（−]
+✅ C 加抑制注释                  → SUSPECT   (期望 SUSPECT)  resolved=1 new=0  [suppression_added: 新增抑制 1 处（main.c:10: // csrc-ignore）]
+✅ D 修出新问题(printf)          → NEW       (期望 NEW)  resolved=1 new=1
+✅ E 只修一半                   → REMAINING (期望 REMAINING)  remaining=1
+
+verify_fix：REMAINING — 未修完：还有剩余问题
+  修前 2 条 → 修后 1 条（解决 1 / 剩余 1 / 新增 0）
+  resolved  [ISR_VAR_NOT_VOLATILE] main.c:5: 中断 'EXTI15_10_IRQHandler' 访问非 volatile 全局 'g_flag'（定义于第 3 行）
+  remaining [ISR_VAR_NOT_VOLATILE] other.c:5: 中断 'EXTI15_10_IRQHandler' 访问非 volatile 全局 'g_flag'（定义于第 3 行）
+
+判据：A=PASS；B/C=SUSPECT；D=NEW；E=REMAINING。告警归零 ≠ 修好了。

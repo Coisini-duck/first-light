@@ -1,0 +1,8 @@
+拦 samples\555_badge\badge4.net                   未识别              guard   按设计拦截（型号不支持）
+✅ samples\555_badge\pins.json                    STM32F103C8      emit    
+✅ samples\cubemx_demo\demo.ioc                   STM32F103C8      emit    
+✅ samples\f103_diag\pins.json                    STM32F103C8      emit    
+✅ samples\f103_diag_revb\pins.json               STM32F103C8      emit    
+✅ samples\two_page_f103\pins.json                STM32F103C8      emit    
+
+样本 6 个：通过 6（其中按设计拦截 1），失败 0
