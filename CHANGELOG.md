@@ -1,5 +1,14 @@
 # Changelog
 
+## 未发布（2026-12-29）· 拒绝路径验收表 + 证据哈希清单（430 passed 不变）
+
+- `docs/testcases.md` 新增「**八、拒绝路径 · 拦下来=通过**」12 条（RC-01…RC-12）：
+  每条挂到已有 pytest 用例 —— 无 MCU 优雅降级 / CH32 硬拦截 / 其他 F4 型号拒绝 / 不支持型号有原因 /
+  MULTI_BOARD 不猜 / 真实 F407·ZET6 封装对不上被拦 / SUSPECT 三种假修复 / 时钟不悄悄 clamp /
+  缺 key 报变量名 / MCP verify·bench 需人工确认 / install_skill 不覆盖 / ESP-IDF flash 引脚 block
+- `scripts/make_evidence_sums.py`：16 个证据文件（`docs/*.json` 6 + `docs/verified/*.json` 8 + `report.html` + `evidence.html`）
+  → `docs/evidence/SHA256SUMS`（LF，`sha256sum -c` 可核）；`--verify` 不一致退出码 1；`docs/evidence/README.md` 说明口径
+
 ## 未发布（2026-12-26 下午 · F401 第一次上真板）— 430 passed
 
 - **真板：WeAct STM32F401CCU6 首次上电**（ST-Link V2 + CH340 + USB-C 供电）

@@ -78,9 +78,10 @@ python scripts/verify_fix.py --before <改之前> --after <改之后>
 ## 6. 验收索引
 
 - `REVIEW.md` — 5 分钟导览（本页的加长版）
-- `docs/testcases.md` — 逐条验收表（430 项 + **4 项明确未覆盖**）
+- `docs/testcases.md` — 逐条验收表（430 项 + **4 项明确未覆盖** + 第八节 **12 条拒绝路径**「拦下来=通过」）
 - `docs/验收_生成代码上岗_20261208.md` — 真机验收记录（含失败那次的根因）
 - `docs/evidence.html` — 证据页（真机闭环、计分卡）
+- `docs/evidence/SHA256SUMS` — 16 个证据文件的 SHA256；`python scripts/make_evidence_sums.py --verify` 复核
 - `docs/verified/*.json` — 厂商实测记录
 - `samples/f103_diag/pins.json` — 离线样本
 

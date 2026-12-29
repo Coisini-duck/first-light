@@ -124,3 +124,29 @@ pins = pinmap.mcu_pins(prj)
 print(codegen.emit_gpio_init(pins))
 "
 ```
+
+
+---
+
+## 八、拒绝路径 · 拦下来 = 通过（2026-12-29 补）
+
+> 这一组的**通过标志是「被拒」**，不是「拿到结果」。
+> 如果有人把某条拒绝改成静默通过（`except: pass` / 悄悄兜底 / 悄悄 clamp），下表每一行都会红。
+> 对应测试全在 `python -m pytest` 的 430 项里。
+
+| 编号 | 场景 | 必须发生什么 | 钉住它的测试 / 证据 | 状态 |
+|---|---|---|---|---|
+| RC-01 | 板子里**没有 MCU**（555 Blinky）| 返回空 + 一行说明，**不抛异常** | `test_555_has_no_mcu_and_codegen_degrades` | ✅ |
+| RC-02 | 目标是 **CH32**（RISC-V）| 直接硬拦截，note 写明 `CH32V203` / `RISC-V` | `test_detect_target_ch32_is_hard_block` | ✅ |
+| RC-03 | 别的 F4 型号（不是 F401CC）| 拒绝并给原因，不猜 | `test_other_f4_models_still_refused_with_reason` | ✅ |
+| RC-04 | 不支持的型号 | 有原因可查、且不在支持名单里 | `test_unsupported_models_have_reasons`、`test_supported_model_not_in_unsupported` | ✅ |
+| RC-05 | 多板（2 颗 MCU / 同槽位不同引脚名）| 报 `MULTI_BOARD`，**不猜用哪颗** | `test_multi_board_two_mcus_flagged`、`test_multi_board_same_slot_different_pin_names_flagged` | ✅ |
+| RC-06 | 封装对不上：**真实** F407 板（507 脚）、F103ZET6 板（355 脚）| `SystemExit` 拒绝（`封装配不上：77 条` / `75 条`）| `test_package_problems_block_generation` + `docs/REAL_BOARDS.md` 板 3 / 板 4 | ✅ |
+| RC-07 | 假修复：**删 ISR** / **加抑制注释** / **代码缩水** | `verdict=SUSPECT`，退出码 1（不是 PASS）| `test_deleting_the_isr_is_suspect_not_pass`、`test_suppression_comment_is_suspect`、`test_shrinking_code_without_deleting_functions_is_suspect` | ✅ |
+| RC-08 | 不可能的时钟（超出 PLL 范围）| 拒绝，**不悄悄 clamp 到边界** | `test_impossible_clock_is_rejected_not_silently_clamped` | ✅ |
+| RC-09 | 厂商缺 API Key | 报出**环境变量名**（`DEEPSEEK_API_KEY`），不静默失败 | `test_missing_key_raises_with_env_name` | ✅ |
+| RC-10 | 没经人确认就调 `verify` / 模型基准 | 工具层拒绝（需 `confirm_*`）| `test_verify_refuses_without_human_confirmation`、`test_bench_model_call_refused_without_human_consent` | ✅ |
+| RC-11 | `install_skill` 不加 `--force` 且已存在 | 拒绝覆盖 | `test_refuses_to_overwrite_without_force` | ✅ |
+| RC-12 | ESP-IDF：flash 引脚出现在要配的列表里 | 跳过并 block（不瞎配）| `test_flash_pin_is_skipped_and_blocks` | ✅ |
+
+**一句话**：`docs/evidence/SHA256SUMS` 管「文件没被改」，这一节管「该拒的真的拒了」。
