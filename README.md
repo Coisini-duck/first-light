@@ -312,6 +312,8 @@ print(codegen.emit_gpio_init(pinmap.mcu_pins(prj), mcu_name='STM32F103C8Tx'))
 
 ### 外设初始化生成（串口 / 定时器 PWM / ADC）
 
+> 外设「积木」速查：`docs/BLOCKS.md` —— 识别依据 / 默认参数 / 生成的函数 / 钉子测试 / 踩过的坑（含 8 条纪律规则）。
+
 GPIO 之外，还能生成 USART、TIM PWM、ADC 的初始化代码。命令：
 
 ```bash

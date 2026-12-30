@@ -1,6 +1,7 @@
 # Changelog
 
 ## 未发布（2026-12-29）· 拒绝路径验收表 + 证据哈希清单（430 passed 不变）
+- **`docs/BLOCKS.md`（外设积木）**：借同赛道「灵鹊·电路积木」的概念，把 first-light 的 4 个外设块（USART / TIM PWM / ADC / I2C）+ GPIO + 8 条 csrc 规则列成表（识别依据 / 默认参数 / 生成函数 / 钉子测试 / 踩过的坑），README 外设节加指针
 
 - `docs/testcases.md` 新增「**八、拒绝路径 · 拦下来=通过**」12 条（RC-01…RC-12）：
   每条挂到已有 pytest 用例 —— 无 MCU 优雅降级 / CH32 硬拦截 / 其他 F4 型号拒绝 / 不支持型号有原因 /
