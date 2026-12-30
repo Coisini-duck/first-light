@@ -68,7 +68,7 @@ python scripts/emit_project.py --pins pins_array.json --sdk <F103 CubeMX 工程>
 **bug 3（2026-12-26）**：兜底型号只是假设、不是识别。封装对不上还默默生成，等于把 F407 的 109 脚板当成 48 脚 F103 出代码。
 修：`src/first_light/project.py` 加封装配不上就拒绝；测试 `tests/test_project.py::test_package_problems_block_generation`。
 
-## 数字（最新）
+## 数字（当时 · 12-25）
 | 项 | 修前 | 修后 |
 |---|---|---|
 | `python -m pytest` | 423 | **428 passed** |
