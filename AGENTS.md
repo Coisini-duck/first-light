@@ -63,6 +63,7 @@ PYTHONPATH=src python scripts/regress.py     # 6 样本，其中 1 个按设计�
 2. **改了东西就更新 CHANGELOG**，并在该版本下补「验证表」一行（数字来自本次实测，不是抄旧表）。
 3. 修 bug 必须过 `scripts/verify_fix.py` 的 `PASS`；删函数 / 删代码 / 塞抑制注释 = 假修复，不算。
 4. 没有实测的数字就写「未验证」，不许编。
+5. 说「跑通」之前走 [`skills/verify/SKILL.md`](skills/verify/SKILL.md) 的四级台阶 —— **`430 passed` 不等于 `9/9`**，站到哪一级说哪一级的话。
 
 > 规矩来自 2026-12-20 对 EasyEdaTool（cc38324/PcbCliTool）CHANGELOG 的借鉴：它每个版本都附
 > 多平台测试数 + Demo 结果——一张表就被人信。我们照这个节奏办。

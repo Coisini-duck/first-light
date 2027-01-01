@@ -6,7 +6,7 @@
 > 参赛话题：`#嘉立创EDA AI生态热身赛`
 > **评审先看**：[`docs/JUDGES_GUIDE.md`](docs/JUDGES_GUIDE.md)（**3 分钟版**：30 秒看懂 / 三条离线命令 / 结果对照 / 真机证据 / 边界）· [`REVIEW.md`](REVIEW.md)（5 分钟导览）
 
-[3 分钟导览](docs/JUDGES_GUIDE.md) · [30 秒看懂](#30-秒看懂) · [快速开始](#快速开始) · [验收表](docs/testcases.md) · [可跑案例](examples/) · [外设积木](docs/BLOCKS.md) · [交付门禁](docs/DELIVERY_GATE.md) · [Skill](skills/first-light/SKILL.md) · [REVIEW](REVIEW.md) · [在线展台](https://coisini-duck.github.io/first-light/)
+[3 分钟导览](docs/JUDGES_GUIDE.md) · [30 秒看懂](#30-秒看懂) · [快速开始](#快速开始) · [验收表](docs/testcases.md) · [可跑案例](examples/) · [外设积木](docs/BLOCKS.md) · [交付门禁](docs/DELIVERY_GATE.md) · [Skill](skills/first-light/SKILL.md) · [verify Skill](skills/verify/SKILL.md) · [REVIEW](REVIEW.md) · [在线展台](https://coisini-duck.github.io/first-light/)
 
 > **一眼看数字**（全部可当场复现，不用联网、不用 EDA 客户端、不用 API Key）
 > · **430 passed**（`python -m pytest`，~2 s，CI 绿）· 官方 CLI 读真工程：555 Blinky **107 脚**，多页 **294 器件 717 脚**
